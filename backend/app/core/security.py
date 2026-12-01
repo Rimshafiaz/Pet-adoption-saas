@@ -60,7 +60,7 @@ def verify_access_token(token: str) -> TokenClaims:
 
     try:
         user_id = uuid.UUID(payload["sub"])
-    except (TypeError, ValueError, AttributeError) as exc:
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise TokenVerificationError("Subject is not a valid UUID") from exc
 
     email = payload.get("email")

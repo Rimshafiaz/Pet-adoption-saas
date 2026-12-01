@@ -84,7 +84,12 @@ Dependencies are defined only in `backend/pyproject.toml` and locked in `backend
 
 ## Testing
 
-*Planned:* `cd backend && uv run pytest` (details in T3; test database via Docker Compose in H7).
+```bash
+cd backend
+uv run pytest
+```
+
+The current suite covers access-token verification using a locally generated signing key, so it needs no network or database. Database-backed tests (onboarding, roles, ownership) will use a disposable Docker PostgreSQL database.
 
 ## Known limitations
 
