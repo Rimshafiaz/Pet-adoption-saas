@@ -74,6 +74,8 @@ uv sync                     # creates .venv and installs exactly what uv.lock sp
 uv run uvicorn app.main:app --reload
 ```
 
+Apply database migrations: `uv run alembic upgrade head`
+
 API docs: http://localhost:8000/docs · Health check: http://localhost:8000/health
 
 Dependencies are defined only in `backend/pyproject.toml` and locked in `backend/uv.lock`. Use `uv add` / `uv remove` to change them; there is no `requirements.txt`.
