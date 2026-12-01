@@ -89,7 +89,13 @@ cd backend
 uv run pytest
 ```
 
-The current suite covers access-token verification using a locally generated signing key, so it needs no network or database. Database-backed tests (onboarding, roles, ownership) will use a disposable Docker PostgreSQL database.
+By default the suite runs offline: token verification (with a locally generated signing key) and schema validation. Database-backed tests are skipped unless `TEST_DATABASE_URL` is set:
+
+```bash
+TEST_DATABASE_URL=postgresql+psycopg://... uv run pytest
+```
+
+Each database test runs inside a transaction that is always rolled back, so no data is left behind. The target database must already be migrated (`uv run alembic upgrade head`).
 
 ## Known limitations
 
