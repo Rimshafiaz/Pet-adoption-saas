@@ -49,7 +49,7 @@ FastAPI is a modular monolith and the only component that reads or writes applic
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Supabase Postgres connection (session pooler) |
-| `SUPABASE_URL` | Used to locate the JWKS for token verification |
+| `SUPABASE_URL` | Project URL; FastAPI derives the JWKS URL and expected token issuer from it |
 | `ALLOWED_ORIGINS` | CORS allowlist |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
 | `RESEND_API_KEY` | Optional email notifications |
