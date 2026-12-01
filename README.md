@@ -1,0 +1,91 @@
+# Pet Adoption Platform
+
+A full-stack SaaS platform connecting adopters with animal shelters, focused on **health transparency** and **responsible adoption**. Shelters publish pets with structured health records (vaccinations, checkups, spay/neuter status, medical conditions), and adopters move through a complete adoption application workflow.
+
+> **Status:** in development. Sections marked *planned* describe the intended setup and will be updated as it is built.
+
+## Features
+
+**Adopters:** sign up and log in · browse and filter pets · view pet profiles and health records · save favourites · submit adoption applications · track application status · view adopted pets
+
+**Shelters:** sign up and log in · statistics dashboard · add, edit and archive pets · upload photos · manage vaccinations and health checkups · review applications · approve or reject applicants · mark pets as adopted
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js (App Router), React, TypeScript, Tailwind CSS |
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy 2.0, Alembic, uv (dependency management) |
+| Database | PostgreSQL (Supabase) |
+| Authentication | Supabase Auth (JWT verified by FastAPI) |
+| Authorisation | Role-based access control + ownership checks in FastAPI |
+| Images | Cloudinary |
+| Email (optional) | Resend |
+| Infrastructure | Docker, Vercel (frontend), Render (backend, provisional), GitHub Actions |
+
+## Architecture
+
+```
+Browser ──▶ Supabase Auth (login, tokens)
+   ├──▶ Next.js (UI, session, route guards)
+   └──▶ FastAPI (Bearer JWT) ──▶ Supabase Postgres
+                              ──▶ Cloudinary
+```
+
+FastAPI is a modular monolith and the only component that reads or writes application data. Supabase Auth handles identity; FastAPI handles permissions.
+
+## Prerequisites (planned)
+
+- Git
+- [uv](https://docs.astral.sh/uv/) (installs and manages Python and backend dependencies; the Python version is pinned in `backend/.python-version`)
+- Node.js 20+ and npm
+- Docker Desktop (for the backend container and the test database)
+- A Supabase project and a Cloudinary account
+
+## Environment variables (planned names; values are never committed)
+
+**Backend (`backend/.env`):**
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Supabase Postgres connection (session pooler) |
+| `SUPABASE_URL` | Used to locate the JWKS for token verification |
+| `ALLOWED_ORIGINS` | CORS allowlist |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
+| `RESEND_API_KEY` | Optional email notifications |
+| `ENV` | `development` / `production` |
+
+**Frontend (`frontend/.env.local`):**
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public (anon/publishable) key only |
+| `NEXT_PUBLIC_API_URL` | FastAPI base URL |
+
+## Installation and running
+
+**Backend (planned, finalised in T1):**
+
+```bash
+cd backend
+cp .env.example .env        # then fill in values locally
+uv sync                     # creates .venv and installs exactly what uv.lock specifies
+uv run uvicorn app.main:app --reload
+```
+
+API docs: http://localhost:8000/docs · Health check: http://localhost:8000/health
+
+Dependencies are defined only in `backend/pyproject.toml` and locked in `backend/uv.lock`. Use `uv add` / `uv remove` to change them; there is no `requirements.txt`.
+
+**Frontend:** *to be written in T7/W1.*
+
+## Testing
+
+*Planned:* `cd backend && uv run pytest` (details in T3; test database via Docker Compose in H7).
+
+## Known limitations
+
+- Under active development; not yet deployed.
+- One staff account per shelter in the MVP.
+- Email notifications (Resend) are optional and, without a verified domain, only reach the account owner's address.
