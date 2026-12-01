@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -15,6 +16,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, enum_column_type
+
+if TYPE_CHECKING:
+    from app.models.health import HealthCheckup, Vaccination
 
 
 class Species(StrEnum):
@@ -102,6 +106,18 @@ class Pet(Base):
 
     photos: Mapped[list["PetPhoto"]] = relationship(
         back_populates="pet", cascade="all, delete-orphan", passive_deletes=True
+    )
+    vaccinations: Mapped[list["Vaccination"]] = relationship(
+        back_populates="pet",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Vaccination.administered_on.desc()",
+    )
+    health_checkups: Mapped[list["HealthCheckup"]] = relationship(
+        back_populates="pet",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="HealthCheckup.checkup_date.desc()",
     )
 
 
