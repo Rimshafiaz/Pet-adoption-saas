@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
 
-from app.core.auth import CurrentClaims
+from app.core.auth import CurrentClaims, CurrentUser
 from app.core.database import DbSession
 from app.models import User
 from app.schemas.user import OnboardingRequest, UserRead
@@ -29,3 +29,8 @@ def complete_onboarding(
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Email address is already registered"
         )
+
+
+@router.get("/me", response_model=UserRead)
+def read_current_user(user: CurrentUser) -> User:
+    return user
