@@ -8,6 +8,7 @@ from app.core.database import DbSession
 from app.models import Pet
 from app.schemas.pet import (
     PetCreate,
+    PetDetail,
     PetListParams,
     PetListResponse,
     PetRead,
@@ -31,7 +32,7 @@ def list_pets(
     )
 
 
-@router.get("/pets/{pet_id}", response_model=PetRead)
+@router.get("/pets/{pet_id}", response_model=PetDetail)
 def read_pet(pet_id: uuid.UUID, db: DbSession) -> Pet:
     try:
         return service.get_public_pet(db, pet_id)
@@ -82,9 +83,9 @@ def list_own_pets(
     )
 
 
-@router.get("/shelter/pets/{pet_id}", response_model=PetRead)
+@router.get("/shelter/pets/{pet_id}", response_model=PetDetail)
 def read_own_pet(pet_id: uuid.UUID, shelter: CurrentShelter, db: DbSession) -> Pet:
     try:
-        return service.get_shelter_pet(db, shelter.id, pet_id)
+        return service.get_shelter_pet(db, shelter.id, pet_id, with_health=True)
     except service.PetNotFoundError:
         raise PET_NOT_FOUND

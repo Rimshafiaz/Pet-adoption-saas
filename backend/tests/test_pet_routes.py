@@ -34,6 +34,7 @@ def set_status(db, pet_id: str, status: str) -> None:
         text(f"UPDATE pets SET status = :s, adopted_at = {adopted_at} WHERE id = :id"),
         {"s": status, "id": pet_id},
     )
+    db.commit()
 
 
 def test_create_requires_shelter_role(api, adopter):

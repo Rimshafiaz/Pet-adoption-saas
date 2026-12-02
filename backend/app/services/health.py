@@ -22,7 +22,10 @@ class PetHealthLockedError(Exception):
 
 
 class InvalidHealthRecordError(Exception):
-    pass
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__(message)
+        self.field = field
+        self.message = message
 
 
 def _lock_editable_pet(db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID) -> Pet:
@@ -45,18 +48,18 @@ def _get_record[HealthRecord: (Vaccination, HealthCheckup)](
     return record
 
 
-def _vaccination_problem(record: Vaccination) -> str | None:
+def _vaccination_problem(record: Vaccination) -> tuple[str, str] | None:
     if record.next_due_on is not None and record.next_due_on < record.administered_on:
-        return "next_due_on cannot be before administered_on"
+        return "next_due_on", "next_due_on cannot be before administered_on"
     return None
 
 
-def _checkup_problem(record: HealthCheckup) -> str | None:
+def _checkup_problem(record: HealthCheckup) -> tuple[str, str] | None:
     if (
         record.next_checkup_date is not None
         and record.next_checkup_date < record.checkup_date
     ):
-        return "next_checkup_date cannot be before checkup_date"
+        return "next_checkup_date", "next_checkup_date cannot be before checkup_date"
     return None
 
 
@@ -87,7 +90,7 @@ def _update[HealthRecord: (Vaccination, HealthCheckup)](
     problem = find_problem(record)
     if problem is not None:
         db.rollback()
-        raise InvalidHealthRecordError(problem)
+        raise InvalidHealthRecordError(*problem)
     db.commit()
     db.refresh(record)
     return record
