@@ -8,7 +8,16 @@ class Settings(BaseSettings):
 
     database_url: str
     supabase_url: str
+    allowed_origins: str = "http://localhost:3000"
     env: str = "development"
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            origin.strip()
+            for origin in self.allowed_origins.split(",")
+            if origin.strip()
+        ]
 
     @property
     def supabase_jwks_url(self) -> str:
