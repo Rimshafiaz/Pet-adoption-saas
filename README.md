@@ -82,6 +82,15 @@ Dependencies are defined only in `backend/pyproject.toml` and locked in `backend
 
 **Frontend:** *to be written in T7/W1.*
 
+### Development seed data
+
+```bash
+cd backend
+uv run python -m scripts.seed
+```
+
+Creates three fictional shelters (Lahore and Gujranwala) and two adopters as Supabase accounts via public sign-up, then inserts 24 pets with health records and a few adoption applications. It is idempotent: records have fixed IDs and existing rows are never overwritten or deleted, so it can be run repeatedly. Requires `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `frontend/.env.local`; generated account passwords are stored in the git-ignored `backend/.env.test-accounts`.
+
 ## Testing
 
 ```bash
