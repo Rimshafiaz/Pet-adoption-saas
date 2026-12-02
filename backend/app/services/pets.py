@@ -1,7 +1,7 @@
 import uuid
 
 from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Pet
 from app.models.pet import PetStatus
@@ -54,9 +54,14 @@ def list_public_pets(db: Session, params: PetListParams) -> tuple[list[Pet], int
     return _paginate(db, statement, params.limit, params.offset)
 
 
+HEALTH_RECORDS = (selectinload(Pet.vaccinations), selectinload(Pet.health_checkups))
+
+
 def get_public_pet(db: Session, pet_id: uuid.UUID) -> Pet:
     pet = db.scalar(
-        select(Pet).where(Pet.id == pet_id, Pet.status != PetStatus.ARCHIVED)
+        select(Pet)
+        .where(Pet.id == pet_id, Pet.status != PetStatus.ARCHIVED)
+        .options(*HEALTH_RECORDS)
     )
     if pet is None:
         raise PetNotFoundError
@@ -73,11 +78,18 @@ def list_shelter_pets(
 
 
 def get_shelter_pet(
-    db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID, *, for_update: bool = False
+    db: Session,
+    shelter_id: uuid.UUID,
+    pet_id: uuid.UUID,
+    *,
+    for_update: bool = False,
+    with_health: bool = False,
 ) -> Pet:
     statement = select(Pet).where(Pet.id == pet_id, Pet.shelter_id == shelter_id)
     if for_update:
         statement = statement.with_for_update()
+    if with_health:
+        statement = statement.options(*HEALTH_RECORDS)
     pet = db.scalar(statement)
     if pet is None:
         raise PetNotFoundError

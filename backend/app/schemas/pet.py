@@ -1,10 +1,11 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 from app.models.pet import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
+from app.schemas.health import CheckupRead, VaccinationRead
 
 MAX_AGE_MONTHS = 600
 
@@ -57,6 +58,30 @@ class PetRead(BaseModel):
     status: PetStatus
     created_at: datetime
     updated_at: datetime
+
+
+class PetDetail(PetRead):
+    vaccinations: list[VaccinationRead]
+    health_checkups: list[CheckupRead]
+
+    @computed_field
+    @property
+    def last_checkup_date(self) -> date | None:
+        latest = self._latest_checkup()
+        return latest.checkup_date if latest else None
+
+    @computed_field
+    @property
+    def next_checkup_date(self) -> date | None:
+        latest = self._latest_checkup()
+        return latest.next_checkup_date if latest else None
+
+    def _latest_checkup(self) -> CheckupRead | None:
+        return max(
+            self.health_checkups,
+            key=lambda checkup: (checkup.checkup_date, checkup.created_at),
+            default=None,
+        )
 
 
 class Pagination(BaseModel):
