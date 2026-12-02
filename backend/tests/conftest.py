@@ -41,23 +41,62 @@ def db(test_engine) -> Iterator[Session]:
         connection.close()
 
 
+def _add_user(db: Session, role: str, name: str) -> uuid.UUID:
+    from app.models import Shelter, User
+    from app.models.user import UserRole
+
+    user_id = uuid.uuid4()
+    user = User(
+        id=user_id,
+        email=f"{user_id}@example.test",
+        display_name=name,
+        role=UserRole(role),
+    )
+    if user.role == UserRole.SHELTER:
+        user.shelter = Shelter(city="Leeds")
+    db.add(user)
+    db.flush()
+    return user_id
+
+
 @pytest.fixture
 def make_shelter(db: Session):
-    def create(name: str = "Test Shelter") -> uuid.UUID:
-        from app.models import Shelter, User
-        from app.models.user import UserRole
+    return lambda name="Test Shelter": _add_user(db, "shelter", name)
 
-        user_id = uuid.uuid4()
-        db.add(
-            User(
-                id=user_id,
-                email=f"{user_id}@example.test",
-                display_name=name,
-                role=UserRole.SHELTER,
-                shelter=Shelter(city="Leeds"),
-            )
+
+@pytest.fixture
+def make_adopter(db: Session):
+    return lambda name="Test Adopter": _add_user(db, "adopter", name)
+
+
+@pytest.fixture
+def api(db: Session):
+    from fastapi.testclient import TestClient
+
+    from app.core.auth import get_token_claims
+    from app.core.database import get_db
+    from app.core.security import TokenClaims
+    from app.main import app
+
+    current = {}
+
+    def login(user_id: uuid.UUID | None) -> None:
+        current["claims"] = (
+            TokenClaims(user_id=user_id, email=None) if user_id else None
         )
-        db.flush()
-        return user_id
 
-    return create
+    def claims():
+        if current.get("claims") is None:
+            from fastapi import HTTPException
+
+            raise HTTPException(401, "Not authenticated")
+        return current["claims"]
+
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_token_claims] = claims
+    client = TestClient(app)
+    client.login = login
+    try:
+        yield client
+    finally:
+        app.dependency_overrides.clear()

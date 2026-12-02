@@ -3,10 +3,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import DbSession
-from app.routers import users
+from app.routers import pets, users
 
 app = FastAPI(title="Pet Adoption API")
 app.include_router(users.router)
+app.include_router(pets.router)
 
 
 @app.get("/health")
