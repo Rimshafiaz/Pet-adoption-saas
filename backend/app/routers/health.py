@@ -2,8 +2,8 @@ import uuid
 
 from fastapi import APIRouter, Response, status
 
-from app.core.auth import CurrentShelter
 from app.core.database import DbSession
+from app.dependencies import CurrentShelter
 from app.models import HealthCheckup, Vaccination
 from app.schemas.health import (
     CheckupCreate,

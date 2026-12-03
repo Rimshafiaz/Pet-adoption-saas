@@ -1,7 +1,8 @@
 from fastapi import APIRouter, status
 
-from app.core.auth import CurrentClaims, CurrentUser
+from app.core.auth import CurrentClaims
 from app.core.database import DbSession
+from app.dependencies import CurrentUser
 from app.models import User
 from app.schemas.user import OnboardingRequest, UserRead
 from app.services.users import onboard_user

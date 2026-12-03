@@ -3,8 +3,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.core.auth import CurrentShelter
 from app.core.database import DbSession
+from app.dependencies import CurrentShelter
 from app.models import Pet
 from app.schemas.pet import (
     PetCreate,
