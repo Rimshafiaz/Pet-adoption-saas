@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Query, status
 
 from app.core.auth import CurrentShelter
 from app.core.database import DbSession
@@ -19,8 +19,6 @@ from app.services import pets as service
 
 router = APIRouter(tags=["pets"])
 
-PET_NOT_FOUND = HTTPException(status.HTTP_404_NOT_FOUND, "Pet not found")
-
 
 @router.get("/pets", response_model=PetListResponse)
 def list_pets(
@@ -34,10 +32,7 @@ def list_pets(
 
 @router.get("/pets/{pet_id}", response_model=PetDetail)
 def read_pet(pet_id: uuid.UUID, db: DbSession) -> Pet:
-    try:
-        return service.get_public_pet(db, pet_id)
-    except service.PetNotFoundError:
-        raise PET_NOT_FOUND
+    return service.get_public_pet(db, pet_id)
 
 
 @router.post("/pets", response_model=PetRead, status_code=status.HTTP_201_CREATED)
@@ -49,26 +44,12 @@ def create_pet(payload: PetCreate, shelter: CurrentShelter, db: DbSession) -> Pe
 def update_pet(
     pet_id: uuid.UUID, payload: PetUpdate, shelter: CurrentShelter, db: DbSession
 ) -> Pet:
-    try:
-        return service.update_pet(db, shelter.id, pet_id, payload)
-    except service.PetNotFoundError:
-        raise PET_NOT_FOUND
-    except service.PetNotEditableError:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Adopted or archived pets cannot be edited"
-        )
+    return service.update_pet(db, shelter.id, pet_id, payload)
 
 
 @router.post("/pets/{pet_id}/archive", response_model=PetRead)
 def archive_pet(pet_id: uuid.UUID, shelter: CurrentShelter, db: DbSession) -> Pet:
-    try:
-        return service.archive_pet(db, shelter.id, pet_id)
-    except service.PetNotFoundError:
-        raise PET_NOT_FOUND
-    except service.PetNotArchivableError:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Only available pets can be archived"
-        )
+    return service.archive_pet(db, shelter.id, pet_id)
 
 
 @router.get("/shelter/pets", response_model=PetListResponse)
@@ -85,7 +66,4 @@ def list_own_pets(
 
 @router.get("/shelter/pets/{pet_id}", response_model=PetDetail)
 def read_own_pet(pet_id: uuid.UUID, shelter: CurrentShelter, db: DbSession) -> Pet:
-    try:
-        return service.get_shelter_pet(db, shelter.id, pet_id, with_health=True)
-    except service.PetNotFoundError:
-        raise PET_NOT_FOUND
+    return service.get_shelter_pet(db, shelter.id, pet_id, with_health=True)

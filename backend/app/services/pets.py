@@ -3,6 +3,7 @@ import uuid
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.exceptions import ConflictError, NotFoundError
 from app.models import Pet
 from app.models.pet import PetStatus
 from app.schemas.pet import (
@@ -15,16 +16,16 @@ from app.schemas.pet import (
 EDITABLE_STATUSES = {PetStatus.AVAILABLE, PetStatus.RESERVED}
 
 
-class PetNotFoundError(Exception):
-    pass
+class PetNotFoundError(NotFoundError):
+    message = "Pet not found"
 
 
-class PetNotEditableError(Exception):
-    pass
+class PetNotEditableError(ConflictError):
+    message = "Adopted or archived pets cannot be edited"
 
 
-class PetNotArchivableError(Exception):
-    pass
+class PetNotArchivableError(ConflictError):
+    message = "Only available pets can be archived"
 
 
 def _paginate(

@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
 from app.core.database import DbSession
+from app.core.exception_handlers import register_exception_handlers
 from app.routers import health, pets, users
 
 app = FastAPI(title="Pet Adoption API")
@@ -14,6 +15,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+register_exception_handlers(app)
 app.include_router(users.router)
 app.include_router(pets.router)
 app.include_router(health.router)

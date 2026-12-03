@@ -3,6 +3,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import ConflictError, FieldValidationError, NotFoundError
 from app.models import HealthCheckup, Pet, Vaccination
 from app.schemas.health import (
     CheckupCreate,
@@ -13,19 +14,16 @@ from app.schemas.health import (
 from app.services.pets import EDITABLE_STATUSES, get_shelter_pet
 
 
-class HealthRecordNotFoundError(Exception):
+class HealthRecordNotFoundError(NotFoundError):
+    message = "Health record not found"
+
+
+class PetHealthLockedError(ConflictError):
+    message = "Health records of adopted or archived pets cannot be changed"
+
+
+class InvalidHealthRecordError(FieldValidationError):
     pass
-
-
-class PetHealthLockedError(Exception):
-    pass
-
-
-class InvalidHealthRecordError(Exception):
-    def __init__(self, field: str, message: str) -> None:
-        super().__init__(message)
-        self.field = field
-        self.message = message
 
 
 def _lock_editable_pet(db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID) -> Pet:
