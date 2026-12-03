@@ -3,6 +3,7 @@ import uuid
 from datetime import UTC, datetime
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.models import Pet
@@ -34,9 +35,32 @@ def other_shelter(make_shelter) -> uuid.UUID:
     return make_shelter("Shelter B")
 
 
-def public_names(db: Session, **params) -> list[str]:
-    items, _ = service.list_public_pets(db, PetListParams(**params))
-    return [pet.name for pet in items]
+def all_public(db: Session, page_size: int = 50, **params) -> list[Pet]:
+    pets: list[Pet] = []
+    while True:
+        page, total = service.list_public_pets(
+            db, PetListParams(limit=page_size, offset=len(pets), **params)
+        )
+        pets.extend(page)
+        if not page or len(pets) >= total:
+            break
+    assert len(pets) == len({pet.id for pet in pets}) == total
+    return pets
+
+
+def own_names(pets: list[Pet], shelter_id: uuid.UUID) -> list[str]:
+    return [pet.name for pet in pets if pet.shelter_id == shelter_id]
+
+
+def available_ids_oracle(db: Session) -> list[uuid.UUID]:
+    return list(
+        db.scalars(
+            text(
+                "SELECT id FROM pets WHERE status = 'available' "
+                "ORDER BY created_at DESC, id DESC"
+            )
+        )
+    )
 
 
 def test_create_sets_owner_and_defaults(db: Session, shelter: uuid.UUID):
@@ -54,10 +78,19 @@ def test_public_list_defaults_to_available_and_never_shows_archived(
     add_pet(db, shelter, name="Adopted", status=PetStatus.ADOPTED)
     add_pet(db, shelter, name="Archived", status=PetStatus.ARCHIVED)
 
-    assert public_names(db) == ["Available"]
-    assert public_names(db, status="reserved") == ["Reserved"]
-    assert public_names(db, status="adopted") == ["Adopted"]
-    assert "Archived" not in public_names(db) + public_names(db, status="reserved")
+    listed = {
+        status: all_public(db, **params)
+        for status, params in [
+            (PetStatus.AVAILABLE, {}),
+            (PetStatus.RESERVED, {"status": "reserved"}),
+            (PetStatus.ADOPTED, {"status": "adopted"}),
+        ]
+    }
+    assert own_names(listed[PetStatus.AVAILABLE], shelter) == ["Available"]
+    assert own_names(listed[PetStatus.RESERVED], shelter) == ["Reserved"]
+    assert own_names(listed[PetStatus.ADOPTED], shelter) == ["Adopted"]
+    for status, pets in listed.items():
+        assert all(pet.status == status for pet in pets)
 
 
 def test_public_list_filters(db: Session, shelter: uuid.UUID):
@@ -84,23 +117,42 @@ def test_public_list_filters(db: Session, shelter: uuid.UUID):
     )
     add_pet(db, shelter, name="Unknown age", species="dog", size="medium", sex="male")
 
-    assert set(public_names(db, species="dog")) == {"Puppy", "Old dog", "Unknown age"}
-    assert set(public_names(db, size="small")) == {"Puppy", "Cat"}
-    assert set(public_names(db, sex="female", species="dog")) == {"Old dog"}
-    assert set(public_names(db, min_age_months=12)) == {"Old dog", "Cat"}
-    assert set(public_names(db, max_age_months=24)) == {"Puppy", "Cat"}
-    assert set(public_names(db, min_age_months=12, max_age_months=48)) == {"Cat"}
+    cases = [
+        ({"species": "dog"}, {"Puppy", "Old dog", "Unknown age"}),
+        ({"size": "small"}, {"Puppy", "Cat"}),
+        ({"sex": "female", "species": "dog"}, {"Old dog"}),
+        ({"min_age_months": 12}, {"Old dog", "Cat"}),
+        ({"max_age_months": 24}, {"Puppy", "Cat"}),
+        ({"min_age_months": 12, "max_age_months": 48}, {"Cat"}),
+    ]
+    for params, expected in cases:
+        pets = all_public(db, **params)
+        assert set(own_names(pets, shelter)) == expected, params
+        for pet in pets:
+            assert pet.status == PetStatus.AVAILABLE
+            for field in ("species", "size", "sex"):
+                if field in params:
+                    assert getattr(pet, field) == params[field]
+            if "min_age_months" in params:
+                assert pet.age_months is not None
+                assert pet.age_months >= params["min_age_months"]
+            if "max_age_months" in params:
+                assert pet.age_months is not None
+                assert pet.age_months <= params["max_age_months"]
 
 
 def test_public_list_paginates_newest_first(db: Session, shelter: uuid.UUID):
-    for index in range(5):
-        add_pet(db, shelter, name=f"Pet {index}")
+    before = available_ids_oracle(db)
+    created = {add_pet(db, shelter, name=f"Pet {index}").id for index in range(5)}
+    expected = available_ids_oracle(db)
+    assert len(expected) == len(before) + 5 and created <= set(expected)
+
     page, total = service.list_public_pets(db, PetListParams(limit=2, offset=2))
-    assert total == 5
-    assert len(page) == 2
-    all_pets, _ = service.list_public_pets(db, PetListParams())
-    assert [p.id for p in page] == [p.id for p in all_pets[2:4]]
-    assert all(a.created_at >= b.created_at for a, b in itertools.pairwise(all_pets))
+    assert total == len(expected)
+    assert [p.id for p in page] == expected[2:4]
+    walked = all_public(db, page_size=2)
+    assert [p.id for p in walked] == expected
+    assert all(a.created_at >= b.created_at for a, b in itertools.pairwise(walked))
 
 
 def test_public_detail_hides_archived(db: Session, shelter: uuid.UUID):

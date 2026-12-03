@@ -98,13 +98,23 @@ cd backend
 uv run pytest
 ```
 
-By default the suite runs offline: token verification (with a locally generated signing key) and schema validation. Database-backed tests are skipped unless `TEST_DATABASE_URL` is set:
+By default the suite runs offline: token verification (with a locally generated signing key) and schema validation. Database-backed tests are skipped unless `TEST_DATABASE_URL` is set, and they only run against a database you explicitly approve as a non-production test target:
 
 ```bash
-TEST_DATABASE_URL=postgresql+psycopg://... uv run pytest
+TEST_DATABASE_URL=postgresql+psycopg://... \
+TEST_DATABASE_APPROVED_TARGET=user@host:port/database \
+uv run pytest
 ```
 
-Each database test runs inside a transaction that is always rolled back, so no data is left behind. The target database must already be migrated (`uv run alembic upgrade head`).
+`TEST_DATABASE_APPROVED_TARGET` contains no password. Before any test touches the database, the run stops if:
+- it isn't set;
+- it doesn't match `TEST_DATABASE_URL`;
+- the connected server reports a different database or user;
+- `ENV` is `production`.
+
+Never point these variables at a production database.
+
+Each database test runs inside a transaction that is always rolled back, so no data is left behind and existing (seed) data is never modified. Tests only make exact claims about records they create, so they pass regardless of existing data. The target database must already be migrated (`uv run alembic upgrade head`).
 
 ## Known limitations
 

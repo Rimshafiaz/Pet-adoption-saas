@@ -16,9 +16,30 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
 @pytest.fixture(scope="session")
 def test_engine():
+    from app.core.config import get_settings
+    from tests.db_guard import (
+        UnapprovedTestDatabaseError,
+        check_configuration,
+        check_server,
+    )
+
     if not TEST_DATABASE_URL:
         pytest.skip("TEST_DATABASE_URL is not set")
     engine = create_engine(TEST_DATABASE_URL)
+    try:
+        check_configuration(
+            TEST_DATABASE_URL,
+            os.environ.get("TEST_DATABASE_APPROVED_TARGET"),
+            get_settings().env,
+        )
+        with engine.connect() as connection:
+            database, user = connection.execute(
+                text("SELECT current_database(), current_user")
+            ).one()
+        check_server(TEST_DATABASE_URL, database, user)
+    except UnapprovedTestDatabaseError as exc:
+        engine.dispose()
+        pytest.exit(f"Refusing to run database tests: {exc}", returncode=2)
     yield engine
     engine.dispose()
 
@@ -80,9 +101,9 @@ def api(db: Session):
 
     current = {}
 
-    def login(user_id: uuid.UUID | None) -> None:
+    def login(user_id: uuid.UUID | None, email: str | None = None) -> None:
         current["claims"] = (
-            TokenClaims(user_id=user_id, email=None) if user_id else None
+            TokenClaims(user_id=user_id, email=email) if user_id else None
         )
 
     def claims():

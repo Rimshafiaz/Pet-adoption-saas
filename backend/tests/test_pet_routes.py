@@ -28,6 +28,23 @@ def create(api, shelter_id: uuid.UUID, **overrides) -> dict:
     return response.json()
 
 
+def all_public_items(api, **params) -> list[dict]:
+    items: list[dict] = []
+    while True:
+        query = {**params, "limit": 50, "offset": len(items)}
+        body = api.get("/pets", params=query).json()
+        items.extend(body["items"])
+        if not body["items"] or len(items) >= body["total"]:
+            break
+    assert len(items) == len({item["id"] for item in items}) == body["total"]
+    return items
+
+
+def public_total(api) -> int:
+    api.login(None)
+    return api.get("/pets").json()["total"]
+
+
 def set_status(db, pet_id: str, status: str) -> None:
     adopted_at = "now()" if status == "adopted" else "NULL"
     db.execute(
@@ -57,11 +74,14 @@ def test_create_rejects_workflow_fields(api, shelter):
 
 
 def test_public_list_and_detail_need_no_login(api, shelter):
+    before = public_total(api)
     pet = create(api, shelter)
     api.login(None)
     listing = api.get("/pets").json()
-    assert listing["total"] == 1 and listing["items"][0]["id"] == pet["id"]
+    assert listing["total"] == before + 1
     assert (listing["limit"], listing["offset"]) == (20, 0)
+    own = [i["id"] for i in all_public_items(api) if i["shelter_id"] == str(shelter)]
+    assert own == [pet["id"]]
     assert api.get(f"/pets/{pet['id']}").status_code == 200
 
 
@@ -77,19 +97,21 @@ def test_public_filters_through_http(api, shelter):
     create(api, shelter, name="Puppy", age_months=4)
     create(api, shelter, name="Cat", species="cat", age_months=30)
     api.login(None)
-    names = [
-        p["name"]
-        for p in api.get("/pets?species=dog&max_age_months=12").json()["items"]
-    ]
-    assert names == ["Puppy"]
+    items = all_public_items(api, species="dog", max_age_months=12)
+    assert [i["name"] for i in items if i["shelter_id"] == str(shelter)] == ["Puppy"]
+    for item in items:
+        assert item["species"] == "dog" and item["status"] == "available"
+        assert item["age_months"] is not None and item["age_months"] <= 12
 
 
 def test_archived_pets_hidden_publicly_but_visible_to_owner(api, db, shelter):
+    before = public_total(api)
     pet = create(api, shelter)
     assert api.post(f"/pets/{pet['id']}/archive").json()["status"] == "archived"
     api.login(None)
     assert api.get(f"/pets/{pet['id']}").status_code == 404
-    assert api.get("/pets").json()["total"] == 0
+    assert api.get("/pets").json()["total"] == before
+    assert pet["id"] not in {item["id"] for item in all_public_items(api)}
     api.login(shelter)
     assert api.get(f"/shelter/pets/{pet['id']}").json()["status"] == "archived"
     own = api.get("/shelter/pets?status=archived").json()
