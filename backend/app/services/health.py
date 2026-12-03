@@ -3,32 +3,29 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ConflictError, FieldValidationError, NotFoundError
+from app.exceptions import (
+    HealthRecordNotFoundError,
+    InvalidHealthRecordError,
+    PetHealthLockedError,
+    PetNotFoundError,
+)
 from app.models import HealthCheckup, Pet, Vaccination
+from app.repositories import pets as pet_repository
+from app.rules import health as health_rules
+from app.rules import pets as pet_rules
 from app.schemas.health import (
     CheckupCreate,
     CheckupUpdate,
     VaccinationCreate,
     VaccinationUpdate,
 )
-from app.services.pets import EDITABLE_STATUSES, get_shelter_pet
-
-
-class HealthRecordNotFoundError(NotFoundError):
-    message = "Health record not found"
-
-
-class PetHealthLockedError(ConflictError):
-    message = "Health records of adopted or archived pets cannot be changed"
-
-
-class InvalidHealthRecordError(FieldValidationError):
-    pass
 
 
 def _lock_editable_pet(db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID) -> Pet:
-    pet = get_shelter_pet(db, shelter_id, pet_id, for_update=True)
-    if pet.status not in EDITABLE_STATUSES:
+    pet = pet_repository.get_for_shelter(db, shelter_id, pet_id, for_update=True)
+    if pet is None:
+        raise PetNotFoundError
+    if not pet_rules.can_edit(pet.status):
         db.rollback()
         raise PetHealthLockedError
     return pet
@@ -47,18 +44,15 @@ def _get_record[HealthRecord: (Vaccination, HealthCheckup)](
 
 
 def _vaccination_problem(record: Vaccination) -> tuple[str, str] | None:
-    if record.next_due_on is not None and record.next_due_on < record.administered_on:
-        return "next_due_on", "next_due_on cannot be before administered_on"
-    return None
+    return health_rules.vaccination_date_problem(
+        record.administered_on, record.next_due_on
+    )
 
 
 def _checkup_problem(record: HealthCheckup) -> tuple[str, str] | None:
-    if (
-        record.next_checkup_date is not None
-        and record.next_checkup_date < record.checkup_date
-    ):
-        return "next_checkup_date", "next_checkup_date cannot be before checkup_date"
-    return None
+    return health_rules.checkup_date_problem(
+        record.checkup_date, record.next_checkup_date
+    )
 
 
 def _add[HealthRecord: (Vaccination, HealthCheckup)](

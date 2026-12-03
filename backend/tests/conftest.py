@@ -63,8 +63,8 @@ def db(test_engine) -> Iterator[Session]:
 
 
 def _add_user(db: Session, role: str, name: str) -> uuid.UUID:
+    from app.enums.users import UserRole
     from app.models import Shelter, User
-    from app.models.user import UserRole
 
     user_id = uuid.uuid4()
     user = User(

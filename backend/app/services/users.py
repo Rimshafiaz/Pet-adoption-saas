@@ -3,22 +3,14 @@ import uuid
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import BadRequestError, ConflictError
+from app.enums.users import UserRole
+from app.exceptions import (
+    AlreadyOnboardedError,
+    EmailAlreadyRegisteredError,
+    EmailRequiredError,
+)
 from app.models import Shelter, User
-from app.models.user import UserRole
 from app.schemas.user import OnboardingRequest
-
-
-class AlreadyOnboardedError(ConflictError):
-    message = "User is already onboarded"
-
-
-class EmailAlreadyRegisteredError(ConflictError):
-    message = "Email address is already registered"
-
-
-class EmailRequiredError(BadRequestError):
-    message = "An email address is required"
 
 
 def onboard_user(

@@ -5,8 +5,9 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from app import exceptions as errors
+from app.enums.pets import PetStatus
 from app.models import HealthCheckup, Vaccination
-from app.models.pet import PetStatus
 from app.schemas.health import (
     CheckupCreate,
     CheckupUpdate,
@@ -101,13 +102,13 @@ def test_pet_detail_loads_health_in_three_queries(db, shelter, pet):
 
 def test_other_shelter_cannot_touch_health_records(db, shelter, other_shelter, pet):
     record = vaccinate(db, shelter, pet)
-    with pytest.raises(pet_service.PetNotFoundError):
+    with pytest.raises(errors.PetNotFoundError):
         vaccinate(db, other_shelter, pet)
-    with pytest.raises(pet_service.PetNotFoundError):
+    with pytest.raises(errors.PetNotFoundError):
         health.update_vaccination(
             db, other_shelter, pet.id, record.id, VaccinationUpdate(vaccine_name="X")
         )
-    with pytest.raises(pet_service.PetNotFoundError):
+    with pytest.raises(errors.PetNotFoundError):
         health.delete_vaccination(db, other_shelter, pet.id, record.id)
     db.refresh(record)
     assert record.vaccine_name == "Rabies"
@@ -118,13 +119,13 @@ def test_record_must_belong_to_the_pet_in_the_url(db, shelter, pet):
         db, shelter, PetCreate(name="Max", species="cat", sex="male", size="small")
     )
     record = check_up(db, shelter, other_pet)
-    with pytest.raises(health.HealthRecordNotFoundError):
+    with pytest.raises(errors.HealthRecordNotFoundError):
         health.update_checkup(
             db, shelter, pet.id, record.id, CheckupUpdate(vet_name="X")
         )
-    with pytest.raises(health.HealthRecordNotFoundError):
+    with pytest.raises(errors.HealthRecordNotFoundError):
         health.delete_checkup(db, shelter, pet.id, record.id)
-    with pytest.raises(health.HealthRecordNotFoundError):
+    with pytest.raises(errors.HealthRecordNotFoundError):
         health.delete_checkup(db, shelter, pet.id, uuid.uuid4())
 
 
@@ -133,13 +134,13 @@ def test_health_records_of_locked_pets_are_read_only(db, shelter, pet, status):
     vaccination = vaccinate(db, shelter, pet)
     checkup = check_up(db, shelter, pet)
     lock(db, pet, status)
-    with pytest.raises(health.PetHealthLockedError):
+    with pytest.raises(errors.PetHealthLockedError):
         vaccinate(db, shelter, pet)
-    with pytest.raises(health.PetHealthLockedError):
+    with pytest.raises(errors.PetHealthLockedError):
         health.update_vaccination(
             db, shelter, pet.id, vaccination.id, VaccinationUpdate(vaccine_name="X")
         )
-    with pytest.raises(health.PetHealthLockedError):
+    with pytest.raises(errors.PetHealthLockedError):
         health.delete_checkup(db, shelter, pet.id, checkup.id)
 
 
@@ -170,7 +171,7 @@ def test_vaccination_partial_update_validates_combined_dates(
     db, shelter, pet, stored, change
 ):
     record = vaccinate(db, shelter, pet, **stored)
-    with pytest.raises(health.InvalidHealthRecordError):
+    with pytest.raises(errors.InvalidHealthRecordError):
         health.update_vaccination(
             db, shelter, pet.id, record.id, VaccinationUpdate(**change)
         )
@@ -199,7 +200,7 @@ def test_checkup_partial_update_validates_combined_dates(
     db, shelter, pet, stored, change
 ):
     record = check_up(db, shelter, pet, **stored)
-    with pytest.raises(health.InvalidHealthRecordError):
+    with pytest.raises(errors.InvalidHealthRecordError):
         health.update_checkup(db, shelter, pet.id, record.id, CheckupUpdate(**change))
     db.refresh(record)
     assert (record.checkup_date, record.next_checkup_date) == (

@@ -5,8 +5,8 @@ from fastapi import Depends, HTTPException, status
 
 from app.core.auth import CurrentClaims
 from app.core.database import DbSession
+from app.enums.users import UserRole
 from app.models import User
-from app.models.user import UserRole
 
 
 def get_current_user(claims: CurrentClaims, db: DbSession) -> User:

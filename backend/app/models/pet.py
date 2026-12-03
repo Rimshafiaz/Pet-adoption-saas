@@ -1,6 +1,5 @@
 import uuid
 from datetime import datetime
-from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
@@ -15,44 +14,11 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 from app.models.base import Base, enum_column_type
 
 if TYPE_CHECKING:
     from app.models.health import HealthCheckup, Vaccination
-
-
-class Species(StrEnum):
-    DOG = "dog"
-    CAT = "cat"
-    RABBIT = "rabbit"
-    BIRD = "bird"
-    OTHER = "other"
-
-
-class PetSex(StrEnum):
-    MALE = "male"
-    FEMALE = "female"
-    UNKNOWN = "unknown"
-
-
-class PetSize(StrEnum):
-    SMALL = "small"
-    MEDIUM = "medium"
-    LARGE = "large"
-    UNKNOWN = "unknown"
-
-
-class SpayNeuterStatus(StrEnum):
-    YES = "yes"
-    NO = "no"
-    UNKNOWN = "unknown"
-
-
-class PetStatus(StrEnum):
-    AVAILABLE = "available"
-    RESERVED = "reserved"
-    ADOPTED = "adopted"
-    ARCHIVED = "archived"
 
 
 class Pet(Base):

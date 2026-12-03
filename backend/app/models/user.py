@@ -1,16 +1,11 @@
 import uuid
 from datetime import datetime
-from enum import StrEnum
 
 from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.enums.users import UserRole
 from app.models.base import Base, enum_column_type
-
-
-class UserRole(StrEnum):
-    ADOPTER = "adopter"
-    SHELTER = "shelter"
 
 
 class User(Base):
