@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
+from app.domain.entities.changes import check_editable_fields
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 from app.domain.exceptions import (
     PetHealthLockedError,
@@ -54,9 +55,7 @@ class Pet:
     def update_details(self, changes: Mapping[str, object]) -> None:
         if not self.is_editable:
             raise PetNotEditableError
-        not_editable = changes.keys() - EDITABLE_FIELDS
-        if not_editable:
-            raise ValueError(f"Pet fields cannot be updated: {sorted(not_editable)}")
+        check_editable_fields("Pet", changes, EDITABLE_FIELDS)
         for name, value in changes.items():
             setattr(self, name, value)
 
