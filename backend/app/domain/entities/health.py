@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from app.domain.entities.changes import check_editable_fields
@@ -31,7 +32,7 @@ class Vaccination:
                 "next_due_on", "next_due_on cannot be before administered_on"
             )
 
-    def change(self, changes: Mapping[str, object]) -> None:
+    def change(self, changes: Mapping[str, Any]) -> None:
         check_editable_fields("Vaccination", changes, VACCINATION_FIELDS)
         replace(self, **changes)
         for name, value in changes.items():
@@ -58,7 +59,7 @@ class HealthCheckup:
                 "next_checkup_date", "next_checkup_date cannot be before checkup_date"
             )
 
-    def change(self, changes: Mapping[str, object]) -> None:
+    def change(self, changes: Mapping[str, Any]) -> None:
         check_editable_fields("Health checkup", changes, CHECKUP_FIELDS)
         replace(self, **changes)
         for name, value in changes.items():
