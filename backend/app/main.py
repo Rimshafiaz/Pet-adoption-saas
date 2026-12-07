@@ -1,12 +1,11 @@
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.dependencies import DbSession
 from app.api.exception_handlers import register_exception_handlers
 from app.api.routers import health, pets, users
 from app.infrastructure.config import get_settings
+from app.infrastructure.persistence.database import database_is_available
 from app.infrastructure.persistence.mapping import start_mappers
 
 start_mappers()
@@ -26,8 +25,6 @@ app.include_router(health.router)
 
 @app.get("/health")
 def health(db: DbSession) -> dict[str, str]:
-    try:
-        db.execute(text("SELECT 1"))
-    except SQLAlchemyError:
+    if not database_is_available(db):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Database unavailable")
     return {"status": "ok", "database": "ok"}

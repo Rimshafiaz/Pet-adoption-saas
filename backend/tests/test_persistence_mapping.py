@@ -5,17 +5,24 @@ from datetime import date
 
 import pytest
 from sqlalchemy import event, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_health_record_service as health_service
 from app.api.dependencies import get_pet_service as pet_service
 from app.api.dependencies import get_user_service
+from app.application.exceptions import (
+    AlreadyOnboardedError,
+    EmailAlreadyRegisteredError,
+)
 from app.application.schemas.health import VaccinationCreate
 from app.application.schemas.pet import PetCreate, PetUpdate
 from app.application.schemas.user import OnboardingRequest
 from app.domain.entities.health import Vaccination
 from app.domain.entities.user import User
+from app.domain.enums.users import UserRole
 from app.domain.exceptions import InvalidHealthRecordError
+from app.infrastructure.persistence.repositories import SqlAlchemyUserRepository
 from app.infrastructure.persistence.tables import shelters, vaccinations
 
 
@@ -146,13 +153,6 @@ def test_rejected_change_on_a_mapped_record_leaves_session_clean(db, shelter):
 
 
 def test_user_repository_translates_only_recognised_duplicates(db):
-    from app.application.exceptions import (
-        AlreadyOnboardedError,
-        EmailAlreadyRegisteredError,
-    )
-    from app.domain.enums.users import UserRole
-    from app.infrastructure.persistence.repositories import SqlAlchemyUserRepository
-
     users = SqlAlchemyUserRepository(db)
     existing = User(
         id=uuid.uuid4(),
@@ -186,11 +186,6 @@ def test_user_repository_translates_only_recognised_duplicates(db):
 
 
 def test_user_repository_passes_through_unrecognised_integrity_errors(db):
-    from sqlalchemy.exc import IntegrityError
-
-    from app.domain.enums.users import UserRole
-    from app.infrastructure.persistence.repositories import SqlAlchemyUserRepository
-
     missing_name = User(
         id=uuid.uuid4(),
         email=f"{uuid.uuid4()}@example.test",
