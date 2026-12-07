@@ -1,12 +1,21 @@
+from collections.abc import Collection
+from datetime import date
 from typing import Protocol
 from uuid import UUID
 
 from app.application.schemas.adoption_application import ShelterApplicationListParams
+from app.application.schemas.dashboard import (
+    ApplicationStatusCounts,
+    OverdueVaccination,
+    PetStatusCounts,
+    UpcomingCheckup,
+)
 from app.application.schemas.pet import PetListParams, ShelterPetListParams
 from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
 from app.domain.entities.user import User
+from app.domain.enums.pets import PetStatus
 
 
 class UnitOfWork(Protocol):
@@ -84,3 +93,28 @@ class AdoptionApplicationRepository(Protocol):
     def list_for_shelter(
         self, shelter_id: UUID, params: ShelterApplicationListParams
     ) -> tuple[list[AdoptionApplication], int]: ...
+
+
+class ShelterDashboardRepository(Protocol):
+    def pet_counts(self, shelter_id: UUID) -> PetStatusCounts: ...
+
+    def application_counts(self, shelter_id: UUID) -> ApplicationStatusCounts: ...
+
+    def upcoming_checkups(
+        self,
+        shelter_id: UUID,
+        *,
+        pet_statuses: Collection[PetStatus],
+        as_of: date,
+        due_by: date,
+        limit: int,
+    ) -> list[UpcomingCheckup]: ...
+
+    def overdue_vaccinations(
+        self,
+        shelter_id: UUID,
+        *,
+        pet_statuses: Collection[PetStatus],
+        as_of: date,
+        limit: int,
+    ) -> list[OverdueVaccination]: ...

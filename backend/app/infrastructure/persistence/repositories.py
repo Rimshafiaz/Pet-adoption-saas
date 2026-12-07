@@ -1,7 +1,20 @@
+from collections.abc import Collection
+from datetime import date
 from uuid import UUID
 
 import psycopg
-from sqlalchemy import ColumnElement, Select, func, select
+from sqlalchemy import (
+    ColumnElement,
+    Select,
+    String,
+    and_,
+    case,
+    cast,
+    func,
+    literal,
+    select,
+)
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, class_mapper, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
@@ -12,6 +25,12 @@ from app.application.exceptions import (
     EmailAlreadyRegisteredError,
 )
 from app.application.schemas.adoption_application import ShelterApplicationListParams
+from app.application.schemas.dashboard import (
+    ApplicationStatusCounts,
+    OverdueVaccination,
+    PetStatusCounts,
+    UpcomingCheckup,
+)
 from app.application.schemas.pet import PetListParams, ShelterPetListParams
 from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
@@ -285,3 +304,129 @@ class SqlAlchemyAdoptionApplicationRepository:
             params.offset,
             _application_summaries("pet", "applicant"),
         )
+
+
+class SqlAlchemyShelterDashboardRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def pet_counts(self, shelter_id: UUID) -> PetStatusCounts:
+        rows = self.session.execute(
+            select(pets.c.status, func.count())
+            .where(pets.c.shelter_id == shelter_id)
+            .group_by(pets.c.status)
+        )
+        return PetStatusCounts(**{str(status): count for status, count in rows})
+
+    def application_counts(self, shelter_id: UUID) -> ApplicationStatusCounts:
+        bucket = case(
+            (
+                and_(
+                    adoption_applications.c.status == ApplicationStatus.APPROVED,
+                    pets.c.status == PetStatus.ADOPTED,
+                ),
+                literal("adopted"),
+            ),
+            else_=cast(adoption_applications.c.status, String),
+        ).label("bucket")
+        rows = self.session.execute(
+            select(bucket, func.count())
+            .select_from(
+                adoption_applications.join(
+                    pets, pets.c.id == adoption_applications.c.pet_id
+                )
+            )
+            .where(pets.c.shelter_id == shelter_id)
+            .group_by(bucket)
+        )
+        return ApplicationStatusCounts(**{name: count for name, count in rows})
+
+    def upcoming_checkups(
+        self,
+        shelter_id: UUID,
+        *,
+        pet_statuses: Collection[PetStatus],
+        as_of: date,
+        due_by: date,
+        limit: int,
+    ) -> list[UpcomingCheckup]:
+        latest = (
+            select(
+                health_checkups.c.pet_id,
+                health_checkups.c.checkup_date,
+                health_checkups.c.next_checkup_date,
+            )
+            .select_from(
+                health_checkups.join(pets, pets.c.id == health_checkups.c.pet_id)
+            )
+            .where(pets.c.shelter_id == shelter_id, pets.c.status.in_(pet_statuses))
+            .ext(distinct_on(health_checkups.c.pet_id))
+            .order_by(
+                health_checkups.c.pet_id,
+                health_checkups.c.checkup_date.desc(),
+                health_checkups.c.created_at.desc(),
+                health_checkups.c.id.desc(),
+            )
+            .cte("latest_checkups")
+        )
+        rows = self.session.execute(
+            select(
+                latest.c.pet_id,
+                pets.c.name.label("pet_name"),
+                pets.c.status.label("pet_status"),
+                latest.c.checkup_date.label("last_checkup_date"),
+                latest.c.next_checkup_date,
+                (latest.c.next_checkup_date < as_of).label("overdue"),
+            )
+            .select_from(latest.join(pets, pets.c.id == latest.c.pet_id))
+            .where(
+                latest.c.next_checkup_date.is_not(None),
+                latest.c.next_checkup_date <= due_by,
+            )
+            .order_by(latest.c.next_checkup_date, pets.c.name, latest.c.pet_id)
+            .limit(limit)
+        ).mappings()
+        return [UpcomingCheckup.model_validate(row) for row in rows]
+
+    def overdue_vaccinations(
+        self,
+        shelter_id: UUID,
+        *,
+        pet_statuses: Collection[PetStatus],
+        as_of: date,
+        limit: int,
+    ) -> list[OverdueVaccination]:
+        vaccine = func.lower(func.btrim(vaccinations.c.vaccine_name))
+        latest = (
+            select(
+                vaccinations.c.pet_id,
+                vaccinations.c.vaccine_name,
+                vaccinations.c.administered_on,
+                vaccinations.c.next_due_on,
+            )
+            .select_from(vaccinations.join(pets, pets.c.id == vaccinations.c.pet_id))
+            .where(pets.c.shelter_id == shelter_id, pets.c.status.in_(pet_statuses))
+            .ext(distinct_on(vaccinations.c.pet_id, vaccine))
+            .order_by(
+                vaccinations.c.pet_id,
+                vaccine,
+                vaccinations.c.administered_on.desc(),
+                vaccinations.c.created_at.desc(),
+                vaccinations.c.id.desc(),
+            )
+            .cte("latest_vaccinations")
+        )
+        rows = self.session.execute(
+            select(
+                latest.c.pet_id,
+                pets.c.name.label("pet_name"),
+                latest.c.vaccine_name,
+                latest.c.administered_on,
+                latest.c.next_due_on,
+            )
+            .select_from(latest.join(pets, pets.c.id == latest.c.pet_id))
+            .where(latest.c.next_due_on < as_of)
+            .order_by(latest.c.next_due_on, pets.c.name, latest.c.pet_id)
+            .limit(limit)
+        ).mappings()
+        return [OverdueVaccination.model_validate(row) for row in rows]

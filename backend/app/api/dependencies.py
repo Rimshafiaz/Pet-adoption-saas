@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.auth import CurrentClaims
 from app.application.services.adoption import AdoptionService
+from app.application.services.dashboard import DashboardService
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
 from app.application.services.users import UserService
@@ -16,6 +17,7 @@ from app.infrastructure.persistence.repositories import (
     SqlAlchemyAdoptionApplicationRepository,
     SqlAlchemyHealthRecordRepository,
     SqlAlchemyPetRepository,
+    SqlAlchemyShelterDashboardRepository,
     SqlAlchemyUserRepository,
 )
 
@@ -70,7 +72,15 @@ def get_adoption_service(db: DbSession) -> AdoptionService:
     )
 
 
+def get_dashboard_service(db: DbSession) -> DashboardService:
+    return DashboardService(
+        SqlAlchemyShelterDashboardRepository(db),
+        SqlAlchemyAdoptionApplicationRepository(db),
+    )
+
+
 PetServiceDep = Annotated[PetService, Depends(get_pet_service)]
+DashboardServiceDep = Annotated[DashboardService, Depends(get_dashboard_service)]
 AdoptionServiceDep = Annotated[AdoptionService, Depends(get_adoption_service)]
 HealthRecordServiceDep = Annotated[
     HealthRecordService, Depends(get_health_record_service)
