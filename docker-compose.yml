@@ -1,0 +1,51 @@
+name: pet-adoption
+
+services:
+  test-db:
+    image: postgres:17.12-bookworm
+    profiles: [test]
+    env_file: .env.test-db
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./docker/test-db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: ./backend
+    image: pet-adoption-api:h7
+    profiles: [test]
+    env_file: .env.test-db
+    environment: &app-environment
+      SUPABASE_URL: https://placeholder.invalid
+      ENV: test
+    command:
+      - sh
+      - -c
+      - export DATABASE_URL="postgresql+psycopg://$$POSTGRES_USER:$$POSTGRES_PASSWORD@test-db:5432/$$POSTGRES_DB"
+        && alembic upgrade head && alembic check
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  api:
+    image: pet-adoption-api:h7
+    profiles: [test]
+    env_file: .env.test-db
+    environment: *app-environment
+    command:
+      - sh
+      - -c
+      - export DATABASE_URL="postgresql+psycopg://$$POSTGRES_USER:$$POSTGRES_PASSWORD@test-db:5432/$$POSTGRES_DB"
+        && exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully

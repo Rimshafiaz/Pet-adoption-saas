@@ -1,4 +1,7 @@
+from sqlalchemy import Connection, text
 from sqlalchemy.engine import make_url
+
+DISPOSABLE_PURPOSE = "pet-adoption-disposable-test-database"
 
 
 class UnapprovedTestDatabaseError(Exception):
@@ -30,3 +33,15 @@ def check_server(test_url: str, current_database: str, current_user: str) -> Non
         raise UnapprovedTestDatabaseError(
             "Connected server does not match the approved target"
         )
+
+
+def is_disposable_database(connection: Connection) -> bool:
+    marker = text("SELECT to_regclass('test_support.disposable_database')")
+    if connection.scalar(marker) is None:
+        return False
+    purposes = list(
+        connection.scalars(text("SELECT purpose FROM test_support.disposable_database"))
+    )
+    if purposes != [DISPOSABLE_PURPOSE]:
+        raise UnapprovedTestDatabaseError("Disposable-database marker is invalid")
+    return True

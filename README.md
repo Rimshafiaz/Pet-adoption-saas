@@ -127,6 +127,34 @@ Never point these variables at a production database.
 
 Each database test runs inside a transaction that is always rolled back, so no data is left behind and existing (seed) data is never modified. Tests only make exact claims about records they create, so they pass regardless of existing data. The target database must already be migrated (`uv run alembic upgrade head`).
 
+The adoption concurrency tests are the exception: they need committed rows visible to parallel connections, so they insert a temporary pet and applications and always delete them afterwards. On a disposable database (see below) they also create, and then delete, their own shelter and adopter accounts. On any other database they reuse existing seed accounts and fail with a clear message if none exist.
+
+### Docker test database
+
+A disposable PostgreSQL 17 database runs in Docker. Its data lives in memory and disappears when the container stops. It's created with a stub `auth.users` table, the `anon` and `authenticated` roles (no login), and a `test_support.disposable_database` marker. The tests check this marker before creating their own accounts, in addition to all the guards above.
+
+1. Create `.env.test-db` in the repository root. It's ignored by Git; never commit it. Use `.env.test-db.example` for the variable names and generate the password locally, for example with `openssl rand -hex 24`.
+2. Start the database, then build the API image, apply the migrations once and start the API:
+
+   ```bash
+   docker compose --profile test up -d --wait test-db
+   docker compose --profile test up -d --build api
+   curl http://127.0.0.1:8001/health
+   ```
+
+   Keep `--build`: without it Compose reuses the existing image, and the API and migrations run stale backend code after changes. `api` starts only after the one-off `migrate` service has run `alembic upgrade head` and `alembic check` successfully. Both ports (`54329` for the database, `8001` for the API) are bound to `127.0.0.1` only.
+3. Run the tests against it, loading the password from the file:
+
+   ```bash
+   set -a; . ./.env.test-db; set +a
+   cd backend
+   TEST_DATABASE_URL="postgresql+psycopg://$POSTGRES_USER:$POSTGRES_PASSWORD@127.0.0.1:54329/$POSTGRES_DB" \
+   TEST_DATABASE_APPROVED_TARGET="$POSTGRES_USER@127.0.0.1:54329/$POSTGRES_DB" \
+   ENV=test uv run pytest
+   ```
+
+To build only the backend image: `docker build -t pet-adoption-api backend`. The image runs as a non-root user and contains only the application code, migrations and runtime dependencies.
+
 ## Known limitations
 
 - Under active development; not yet deployed.

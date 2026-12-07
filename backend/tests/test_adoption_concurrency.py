@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_adoption_service, get_pet_service
 from app.application.services.adoption import AdoptionService
+from app.domain.entities.user import Shelter, User
+from app.domain.enums.users import UserRole
 from app.domain.exceptions import (
     AppError,
     InvalidApplicationTransitionError,
@@ -19,10 +21,12 @@ from app.domain.exceptions import (
 )
 from app.infrastructure.persistence.tables import (
     adoption_applications,
+    auth_users,
     pets,
     shelters,
     users,
 )
+from tests.db_guard import is_disposable_database
 
 TIMEOUT_SECONDS = 30
 
@@ -35,55 +39,125 @@ class TemporaryAdoption:
     application_ids: list[uuid.UUID]
 
 
-@pytest.fixture
-def temporary_adoption(test_engine: Engine) -> Iterator[TemporaryAdoption]:
-    with test_engine.connect() as connection:
-        shelter_id = connection.scalar(select(shelters.c.user_id).limit(1))
-        adopter_ids = list(
-            connection.scalars(
-                select(users.c.id).where(users.c.role == "adopter").limit(2)
-            )
-        )
-    if shelter_id is None or len(adopter_ids) < 2:
-        pytest.skip("needs one existing shelter and two existing adopters")
+SEED_MISSING = (
+    "Concurrency tests need 1 shelter and 2 adopter accounts on this "
+    "non-disposable database. Seed it with `uv run python -m scripts.seed`, "
+    "or run the suite against the Docker test database."
+)
 
-    pet_id = uuid.uuid4()
-    application_ids = [uuid.uuid4(), uuid.uuid4()]
+
+def _test_account(user_id: uuid.UUID, role: UserRole) -> User:
+    return User(
+        id=user_id,
+        email=f"{user_id}@example.test",
+        display_name=f"Concurrency test {role.value}",
+        role=role,
+        shelter=Shelter(city="Concurrency") if role == UserRole.SHELTER else None,
+    )
+
+
+def _insert_adoption(
+    session: Session,
+    shelter_id: uuid.UUID,
+    pet_id: uuid.UUID,
+    adopter_ids: list[uuid.UUID],
+    application_ids: list[uuid.UUID],
+) -> None:
+    session.execute(
+        insert(pets).values(
+            id=pet_id,
+            shelter_id=shelter_id,
+            name=f"Concurrency test {pet_id}",
+            species="dog",
+            sex="male",
+            size="small",
+        )
+    )
+    session.execute(
+        insert(adoption_applications),
+        [
+            {
+                "id": application_id,
+                "pet_id": pet_id,
+                "applicant_id": adopter_id,
+                "housing_type": "house",
+            }
+            for application_id, adopter_id in zip(
+                application_ids, adopter_ids, strict=True
+            )
+        ],
+    )
+
+
+def _cleanup(
+    engine: Engine,
+    pet_id: uuid.UUID,
+    application_ids: list[uuid.UUID],
+    created_accounts: list[uuid.UUID],
+) -> None:
     try:
-        with test_engine.begin() as connection:
-            connection.execute(
-                insert(pets).values(
-                    id=pet_id,
-                    shelter_id=shelter_id,
-                    name=f"Concurrency test {pet_id}",
-                    species="dog",
-                    sex="male",
-                    size="small",
-                )
-            )
-            connection.execute(
-                insert(adoption_applications),
-                [
-                    {
-                        "id": application_id,
-                        "pet_id": pet_id,
-                        "applicant_id": adopter_id,
-                        "housing_type": "house",
-                    }
-                    for application_id, adopter_id in zip(
-                        application_ids, adopter_ids, strict=True
-                    )
-                ],
-            )
-        yield TemporaryAdoption(shelter_id, pet_id, adopter_ids, application_ids)
-    finally:
-        with test_engine.begin() as connection:
+        with engine.begin() as connection:
             connection.execute(
                 delete(adoption_applications).where(
                     adoption_applications.c.pet_id == pet_id
                 )
             )
             connection.execute(delete(pets).where(pets.c.id == pet_id))
+            if created_accounts:
+                connection.execute(
+                    delete(shelters).where(shelters.c.user_id.in_(created_accounts))
+                )
+                connection.execute(
+                    delete(users).where(users.c.id.in_(created_accounts))
+                )
+                connection.execute(
+                    delete(auth_users).where(auth_users.c.id.in_(created_accounts))
+                )
+    except SQLAlchemyError as exc:
+        raise RuntimeError(
+            "Concurrency fixture cleanup failed; remove manually: "
+            f"pet {pet_id}, applications {application_ids}, "
+            f"created accounts {created_accounts}"
+        ) from exc
+
+
+@pytest.fixture
+def temporary_adoption(test_engine: Engine) -> Iterator[TemporaryAdoption]:
+    with test_engine.connect() as connection:
+        disposable = is_disposable_database(connection)
+
+    pet_id = uuid.uuid4()
+    application_ids = [uuid.uuid4(), uuid.uuid4()]
+    created_accounts: list[uuid.UUID] = []
+
+    if disposable:
+        account_ids = [uuid.uuid4() for _ in range(3)]
+        shelter_id, *adopter_ids = account_ids
+        with Session(test_engine) as session, session.begin():
+            session.execute(insert(auth_users), [{"id": i} for i in account_ids])
+            session.add(_test_account(shelter_id, UserRole.SHELTER))
+            session.add_all(_test_account(i, UserRole.ADOPTER) for i in adopter_ids)
+            session.flush()
+            _insert_adoption(session, shelter_id, pet_id, adopter_ids, application_ids)
+        created_accounts = account_ids
+    else:
+        with test_engine.connect() as connection:
+            existing_shelter = connection.scalar(select(shelters.c.user_id).limit(1))
+            adopter_ids = list(
+                connection.scalars(
+                    select(users.c.id).where(users.c.role == "adopter").limit(2)
+                )
+            )
+        if existing_shelter is None or len(adopter_ids) < 2:
+            pytest.fail(SEED_MISSING)
+        shelter_id = existing_shelter
+        with Session(test_engine) as session, session.begin():
+            _insert_adoption(session, shelter_id, pet_id, adopter_ids, application_ids)
+
+    try:
+        yield TemporaryAdoption(shelter_id, pet_id, adopter_ids, application_ids)
+    finally:
+        _cleanup(test_engine, pet_id, application_ids, created_accounts)
 
 
 def race(engine: Engine, *actions: Callable[[Session], object]) -> list[object]:
