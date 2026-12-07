@@ -38,3 +38,15 @@ class PetHealthLockedError(ConflictError):
 
 class InvalidHealthRecordError(FieldValidationError):
     pass
+
+
+class PetNotAvailableError(ConflictError):
+    message = "This pet is not available for adoption"
+
+
+class PetNotReservedError(ConflictError):
+    message = "This pet is not reserved"
+
+
+class InvalidApplicationTransitionError(ConflictError):
+    pass

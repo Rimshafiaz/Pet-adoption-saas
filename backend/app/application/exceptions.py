@@ -19,3 +19,11 @@ class PetNotFoundError(NotFoundError):
 
 class HealthRecordNotFoundError(NotFoundError):
     message = "Health record not found"
+
+
+class AdoptionApplicationNotFoundError(NotFoundError):
+    message = "Application not found"
+
+
+class DuplicateAdoptionApplicationError(ConflictError):
+    message = "You already have a pending application for this pet"

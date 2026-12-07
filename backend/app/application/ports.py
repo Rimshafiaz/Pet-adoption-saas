@@ -1,7 +1,9 @@
 from typing import Protocol
 from uuid import UUID
 
+from app.application.schemas.adoption_application import ShelterApplicationListParams
 from app.application.schemas.pet import PetListParams, ShelterPetListParams
+from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
 from app.domain.entities.user import User
@@ -21,6 +23,10 @@ class UserRepository(Protocol):
 
 class PetRepository(Protocol):
     def add(self, pet: Pet) -> None: ...
+
+    def get(self, pet_id: UUID, *, lock: bool = False) -> Pet | None: ...
+
+    def list_adopted_by(self, adopter_id: UUID) -> list[Pet]: ...
 
     def list_public(self, params: PetListParams) -> tuple[list[Pet], int]: ...
 
@@ -50,3 +56,31 @@ class HealthRecordRepository(Protocol):
     def get_checkup(self, pet_id: UUID, checkup_id: UUID) -> HealthCheckup | None: ...
 
     def delete(self, record: Vaccination | HealthCheckup) -> None: ...
+
+
+class AdoptionApplicationRepository(Protocol):
+    def add(self, application: AdoptionApplication) -> None: ...
+
+    def flush(self) -> None: ...
+
+    def pet_id_of(
+        self, application_id: UUID, *, applicant_id: UUID | None = None
+    ) -> UUID | None: ...
+
+    def get(
+        self, application_id: UUID, *, lock: bool = False
+    ) -> AdoptionApplication | None: ...
+
+    def get_approved_for_pet(
+        self, pet_id: UUID, *, lock: bool = False
+    ) -> AdoptionApplication | None: ...
+
+    def list_pending_for_pet(
+        self, pet_id: UUID, *, lock: bool = False
+    ) -> list[AdoptionApplication]: ...
+
+    def list_for_applicant(self, applicant_id: UUID) -> list[AdoptionApplication]: ...
+
+    def list_for_shelter(
+        self, shelter_id: UUID, params: ShelterApplicationListParams
+    ) -> tuple[list[AdoptionApplication], int]: ...

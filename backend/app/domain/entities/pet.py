@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from app.domain.entities.changes import check_editable_fields
@@ -9,7 +9,9 @@ from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, 
 from app.domain.exceptions import (
     PetHealthLockedError,
     PetNotArchivableError,
+    PetNotAvailableError,
     PetNotEditableError,
+    PetNotReservedError,
 )
 
 EDITABLE_STATUSES = frozenset({PetStatus.AVAILABLE, PetStatus.RESERVED})
@@ -70,3 +72,23 @@ class Pet:
     def ensure_health_records_editable(self) -> None:
         if not self.is_editable:
             raise PetHealthLockedError
+
+    def ensure_accepting_applications(self) -> None:
+        if self.status != PetStatus.AVAILABLE:
+            raise PetNotAvailableError
+
+    def reserve(self) -> None:
+        self.ensure_accepting_applications()
+        self.status = PetStatus.RESERVED
+
+    def release_reservation(self) -> None:
+        if self.status != PetStatus.RESERVED:
+            raise PetNotReservedError
+        self.status = PetStatus.AVAILABLE
+
+    def complete_adoption(self, adopter_id: UUID) -> None:
+        if self.status != PetStatus.RESERVED:
+            raise PetNotReservedError
+        self.status = PetStatus.ADOPTED
+        self.adopter_id = adopter_id
+        self.adopted_at = datetime.now(UTC)

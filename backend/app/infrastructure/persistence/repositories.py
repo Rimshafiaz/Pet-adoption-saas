@@ -1,21 +1,31 @@
 from uuid import UUID
 
 import psycopg
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, class_mapper, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
 
 from app.application.exceptions import (
     AlreadyOnboardedError,
+    DuplicateAdoptionApplicationError,
     EmailAlreadyRegisteredError,
 )
+from app.application.schemas.adoption_application import ShelterApplicationListParams
 from app.application.schemas.pet import PetListParams, ShelterPetListParams
+from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
 from app.domain.entities.user import User
+from app.domain.enums.applications import ApplicationStatus
 from app.domain.enums.pets import PetStatus
-from app.infrastructure.persistence.tables import health_checkups, pets, vaccinations
+from app.domain.exceptions import InvalidApplicationTransitionError
+from app.infrastructure.persistence.tables import (
+    adoption_applications,
+    health_checkups,
+    pets,
+    vaccinations,
+)
 
 
 def _health_records() -> tuple[LoaderOption, LoaderOption]:
@@ -24,6 +34,42 @@ def _health_records() -> tuple[LoaderOption, LoaderOption]:
         selectinload(relationships["vaccinations"].class_attribute),
         selectinload(relationships["health_checkups"].class_attribute),
     )
+
+
+def _constraint_name(exc: IntegrityError) -> str | None:
+    if isinstance(exc.orig, psycopg.Error):
+        return exc.orig.diag.constraint_name
+    return None
+
+
+def _locked[T](statement: Select[T]) -> Select[T]:
+    return statement.with_for_update().execution_options(populate_existing=True)
+
+
+def _page[T](
+    session: Session,
+    statement: Select[T],
+    order_by: tuple[ColumnElement[object], ...],
+    limit: int,
+    offset: int,
+    options: tuple[LoaderOption, ...] = (),
+) -> tuple[list[T], int]:
+    total = session.execute(
+        select(func.count()).select_from(statement.subquery())
+    ).scalar_one()
+    items = session.scalars(
+        statement.order_by(*order_by).options(*options).limit(limit).offset(offset)
+    ).all()
+    return list(items), total
+
+
+PET_ORDER = (pets.c.created_at.desc(), pets.c.id.desc())
+APPLICATION_ORDER = (
+    adoption_applications.c.created_at.desc(),
+    adoption_applications.c.id.desc(),
+)
+ONE_PENDING_PER_APPLICANT = "uq_adoption_applications_one_pending_per_applicant"
+ONE_APPROVED_PER_PET = "uq_adoption_applications_one_approved_per_pet"
 
 
 class SqlAlchemyUserRepository:
@@ -38,11 +84,7 @@ class SqlAlchemyUserRepository:
         try:
             self.session.flush()
         except IntegrityError as exc:
-            constraint = (
-                exc.orig.diag.constraint_name
-                if isinstance(exc.orig, psycopg.Error)
-                else None
-            )
+            constraint = _constraint_name(exc)
             if constraint == "pk_users":
                 raise AlreadyOnboardedError from exc
             if constraint == "uq_users_email":
@@ -57,6 +99,22 @@ class SqlAlchemyPetRepository:
     def add(self, pet: Pet) -> None:
         self.session.add(pet)
 
+    def get(self, pet_id: UUID, *, lock: bool = False) -> Pet | None:
+        statement = select(Pet).where(pets.c.id == pet_id)
+        return self.session.scalar(_locked(statement) if lock else statement)
+
+    def list_adopted_by(self, adopter_id: UUID) -> list[Pet]:
+        return list(
+            self.session.scalars(
+                select(Pet)
+                .where(
+                    pets.c.adopter_id == adopter_id,
+                    pets.c.status == PetStatus.ADOPTED,
+                )
+                .order_by(pets.c.adopted_at.desc(), pets.c.id.desc())
+            )
+        )
+
     def list_public(self, params: PetListParams) -> tuple[list[Pet], int]:
         statement = select(Pet).where(pets.c.status == params.status)
         if params.species is not None:
@@ -69,7 +127,7 @@ class SqlAlchemyPetRepository:
             statement = statement.where(pets.c.age_months >= params.min_age_months)
         if params.max_age_months is not None:
             statement = statement.where(pets.c.age_months <= params.max_age_months)
-        return self._page(statement, params.limit, params.offset)
+        return _page(self.session, statement, PET_ORDER, params.limit, params.offset)
 
     def get_public(self, pet_id: UUID) -> Pet | None:
         return self.session.scalar(
@@ -84,7 +142,7 @@ class SqlAlchemyPetRepository:
         statement = select(Pet).where(pets.c.shelter_id == shelter_id)
         if params.status is not None:
             statement = statement.where(pets.c.status == params.status)
-        return self._page(statement, params.limit, params.offset)
+        return _page(self.session, statement, PET_ORDER, params.limit, params.offset)
 
     def get_for_shelter(
         self,
@@ -98,23 +156,10 @@ class SqlAlchemyPetRepository:
             pets.c.id == pet_id, pets.c.shelter_id == shelter_id
         )
         if lock:
-            statement = statement.with_for_update()
+            statement = _locked(statement)
         if with_health:
             statement = statement.options(*_health_records())
         return self.session.scalar(statement)
-
-    def _page(
-        self, statement: Select[Pet], limit: int, offset: int
-    ) -> tuple[list[Pet], int]:
-        total = self.session.execute(
-            select(func.count()).select_from(statement.subquery())
-        ).scalar_one()
-        items = self.session.scalars(
-            statement.order_by(pets.c.created_at.desc(), pets.c.id.desc())
-            .limit(limit)
-            .offset(offset)
-        ).all()
-        return list(items), total
 
 
 class SqlAlchemyHealthRecordRepository:
@@ -140,3 +185,103 @@ class SqlAlchemyHealthRecordRepository:
 
     def delete(self, record: Vaccination | HealthCheckup) -> None:
         self.session.delete(record)
+
+
+def _application_summaries(*names: str) -> tuple[LoaderOption, ...]:
+    relationships = class_mapper(AdoptionApplication).relationships
+    return tuple(selectinload(relationships[name].class_attribute) for name in names)
+
+
+class SqlAlchemyAdoptionApplicationRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, application: AdoptionApplication) -> None:
+        self.session.add(application)
+        self.flush()
+
+    def flush(self) -> None:
+        try:
+            self.session.flush()
+        except IntegrityError as exc:
+            constraint = _constraint_name(exc)
+            if constraint == ONE_PENDING_PER_APPLICANT:
+                raise DuplicateAdoptionApplicationError from exc
+            if constraint == ONE_APPROVED_PER_PET:
+                raise InvalidApplicationTransitionError(
+                    "This pet already has an approved application"
+                ) from exc
+            raise
+
+    def pet_id_of(
+        self, application_id: UUID, *, applicant_id: UUID | None = None
+    ) -> UUID | None:
+        statement = select(adoption_applications.c.pet_id).where(
+            adoption_applications.c.id == application_id
+        )
+        if applicant_id is not None:
+            statement = statement.where(
+                adoption_applications.c.applicant_id == applicant_id
+            )
+        return self.session.scalar(statement)
+
+    def get(
+        self, application_id: UUID, *, lock: bool = False
+    ) -> AdoptionApplication | None:
+        statement = select(AdoptionApplication).where(
+            adoption_applications.c.id == application_id
+        )
+        return self.session.scalar(_locked(statement) if lock else statement)
+
+    def get_approved_for_pet(
+        self, pet_id: UUID, *, lock: bool = False
+    ) -> AdoptionApplication | None:
+        statement = select(AdoptionApplication).where(
+            adoption_applications.c.pet_id == pet_id,
+            adoption_applications.c.status == ApplicationStatus.APPROVED,
+        )
+        return self.session.scalar(_locked(statement) if lock else statement)
+
+    def list_pending_for_pet(
+        self, pet_id: UUID, *, lock: bool = False
+    ) -> list[AdoptionApplication]:
+        statement = (
+            select(AdoptionApplication)
+            .where(
+                adoption_applications.c.pet_id == pet_id,
+                adoption_applications.c.status == ApplicationStatus.PENDING,
+            )
+            .order_by(adoption_applications.c.created_at, adoption_applications.c.id)
+        )
+        return list(self.session.scalars(_locked(statement) if lock else statement))
+
+    def list_for_applicant(self, applicant_id: UUID) -> list[AdoptionApplication]:
+        return list(
+            self.session.scalars(
+                select(AdoptionApplication)
+                .where(adoption_applications.c.applicant_id == applicant_id)
+                .order_by(*APPLICATION_ORDER)
+                .options(*_application_summaries("pet"))
+            )
+        )
+
+    def list_for_shelter(
+        self, shelter_id: UUID, params: ShelterApplicationListParams
+    ) -> tuple[list[AdoptionApplication], int]:
+        statement = (
+            select(AdoptionApplication)
+            .join(pets, pets.c.id == adoption_applications.c.pet_id)
+            .where(pets.c.shelter_id == shelter_id)
+        )
+        if params.status is not None:
+            statement = statement.where(adoption_applications.c.status == params.status)
+        if params.pet_id is not None:
+            statement = statement.where(adoption_applications.c.pet_id == params.pet_id)
+        return _page(
+            self.session,
+            statement,
+            APPLICATION_ORDER,
+            params.limit,
+            params.offset,
+            _application_summaries("pet", "applicant"),
+        )

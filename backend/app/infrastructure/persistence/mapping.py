@@ -2,10 +2,12 @@ from functools import cache
 
 from sqlalchemy.orm import registry, relationship
 
+from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
 from app.domain.entities.user import Shelter, User
 from app.infrastructure.persistence.tables import (
+    adoption_applications,
     health_checkups,
     pets,
     shelters,
@@ -46,5 +48,14 @@ def start_mappers() -> None:
                 passive_deletes=True,
                 order_by=health_checkups.c.checkup_date.desc(),
             ),
+        },
+    )
+    mapper_registry.map_imperatively(
+        AdoptionApplication,
+        adoption_applications,
+        eager_defaults=True,
+        properties={
+            "pet": relationship(Pet),
+            "applicant": relationship(User),
         },
     )

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.dependencies import DbSession
 from app.api.exception_handlers import register_exception_handlers
-from app.api.routers import health, pets, users
+from app.api.routers import adoption_applications, health, pets, users
 from app.infrastructure.config import get_settings
 from app.infrastructure.persistence.database import database_is_available
 from app.infrastructure.persistence.mapping import start_mappers
@@ -21,6 +21,7 @@ register_exception_handlers(app)
 app.include_router(users.router)
 app.include_router(pets.router)
 app.include_router(health.router)
+app.include_router(adoption_applications.router)
 
 
 @app.get("/health")

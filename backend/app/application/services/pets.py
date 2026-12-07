@@ -1,7 +1,11 @@
 from uuid import UUID
 
 from app.application.exceptions import PetNotFoundError
-from app.application.ports import PetRepository, UnitOfWork
+from app.application.ports import (
+    AdoptionApplicationRepository,
+    PetRepository,
+    UnitOfWork,
+)
 from app.application.schemas.pet import (
     PetCreate,
     PetListParams,
@@ -9,11 +13,18 @@ from app.application.schemas.pet import (
     ShelterPetListParams,
 )
 from app.domain.entities.pet import Pet
+from app.domain.services import adoption
 
 
 class PetService:
-    def __init__(self, pets: PetRepository, uow: UnitOfWork) -> None:
+    def __init__(
+        self,
+        pets: PetRepository,
+        applications: AdoptionApplicationRepository,
+        uow: UnitOfWork,
+    ) -> None:
         self.pets = pets
+        self.applications = applications
         self.uow = uow
 
     def list_public(self, params: PetListParams) -> tuple[list[Pet], int]:
@@ -38,6 +49,9 @@ class PetService:
             raise PetNotFoundError
         return pet
 
+    def list_adopted_by(self, adopter_id: UUID) -> list[Pet]:
+        return self.pets.list_adopted_by(adopter_id)
+
     def create(self, shelter_id: UUID, data: PetCreate) -> Pet:
         pet = Pet(shelter_id=shelter_id, **data.model_dump())
         try:
@@ -61,7 +75,8 @@ class PetService:
     def archive(self, shelter_id: UUID, pet_id: UUID) -> Pet:
         try:
             pet = self._lock(shelter_id, pet_id)
-            pet.archive()
+            pending = self.applications.list_pending_for_pet(pet.id, lock=True)
+            adoption.archive(pet, pending)
             self.uow.commit()
         except Exception:
             self.uow.rollback()

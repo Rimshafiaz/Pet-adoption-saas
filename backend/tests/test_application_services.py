@@ -11,6 +11,7 @@ from app.application.exceptions import (
     HealthRecordNotFoundError,
     PetNotFoundError,
 )
+from app.application.schemas.adoption_application import ShelterApplicationListParams
 from app.application.schemas.health import VaccinationCreate, VaccinationUpdate
 from app.application.schemas.pet import (
     PetCreate,
@@ -22,6 +23,7 @@ from app.application.schemas.user import OnboardingRequest
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
 from app.application.services.users import UserService
+from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
 from app.domain.entities.user import User
@@ -60,6 +62,16 @@ class InMemoryPetRepository:
         items = [pet for pet in self.pets.values() if pet.shelter_id == shelter_id]
         return items, len(items)
 
+    def get(self, pet_id: UUID, *, lock: bool = False) -> Pet | None:
+        if self.error is not None:
+            raise self.error
+        if lock:
+            self.lock_requests.append(pet_id)
+        return self.pets.get(pet_id)
+
+    def list_adopted_by(self, adopter_id: UUID) -> list[Pet]:
+        return [pet for pet in self.pets.values() if pet.adopter_id == adopter_id]
+
     def get_for_shelter(
         self,
         shelter_id: UUID,
@@ -70,10 +82,12 @@ class InMemoryPetRepository:
     ) -> Pet | None:
         if self.error is not None:
             raise self.error
+        pet = self.pets.get(pet_id)
+        if pet is None or pet.shelter_id != shelter_id:
+            return None
         if lock:
             self.lock_requests.append(pet_id)
-        pet = self.pets.get(pet_id)
-        return pet if pet and pet.shelter_id == shelter_id else None
+        return pet
 
 
 class InMemoryHealthRecordRepository:
@@ -99,6 +113,73 @@ class InMemoryHealthRecordRepository:
 
     def delete(self, record: Vaccination | HealthCheckup) -> None:
         self.deleted.append(record)
+
+
+class InMemoryAdoptionApplicationRepository:
+    def __init__(
+        self,
+        *applications: AdoptionApplication,
+        add_error: Exception | None = None,
+        flush_error: Exception | None = None,
+    ) -> None:
+        self.applications = {
+            application.id: application for application in applications
+        }
+        self.added: list[AdoptionApplication] = []
+        self.add_error = add_error
+        self.flush_error = flush_error
+        self.flushes = 0
+
+    def add(self, application: AdoptionApplication) -> None:
+        if self.add_error is not None:
+            raise self.add_error
+        self.added.append(application)
+
+    def flush(self) -> None:
+        self.flushes += 1
+        if self.flush_error is not None:
+            raise self.flush_error
+
+    def pet_id_of(
+        self, application_id: UUID, *, applicant_id: UUID | None = None
+    ) -> UUID | None:
+        application = self.applications.get(application_id)
+        if application is None or applicant_id not in (None, application.applicant_id):
+            return None
+        return application.pet_id
+
+    def get(
+        self, application_id: UUID, *, lock: bool = False
+    ) -> AdoptionApplication | None:
+        return self.applications.get(application_id)
+
+    def get_approved_for_pet(
+        self, pet_id: UUID, *, lock: bool = False
+    ) -> AdoptionApplication | None:
+        return next(
+            (
+                a
+                for a in self.applications.values()
+                if a.pet_id == pet_id and a.is_approved
+            ),
+            None,
+        )
+
+    def list_pending_for_pet(
+        self, pet_id: UUID, *, lock: bool = False
+    ) -> list[AdoptionApplication]:
+        return [
+            a for a in self.applications.values() if a.pet_id == pet_id and a.is_pending
+        ]
+
+    def list_for_applicant(self, applicant_id: UUID) -> list[AdoptionApplication]:
+        return [a for a in self.applications.values() if a.applicant_id == applicant_id]
+
+    def list_for_shelter(
+        self, shelter_id: UUID, params: ShelterApplicationListParams
+    ) -> tuple[list[AdoptionApplication], int]:
+        items = list(self.applications.values())
+        return items, len(items)
 
 
 class FakeUnitOfWork:
@@ -144,7 +225,9 @@ def test_update_locks_the_pet_applies_changes_and_commits_once():
     pet = stored_pet()
     pets, uow = InMemoryPetRepository(pet), FakeUnitOfWork()
 
-    PetService(pets, uow).update(SHELTER, pet.id, PetUpdate(name="Max"))
+    PetService(pets, InMemoryAdoptionApplicationRepository(), uow).update(
+        SHELTER, pet.id, PetUpdate(name="Max")
+    )
 
     assert pet.name == "Max"
     assert pets.lock_requests == [pet.id]
@@ -156,9 +239,9 @@ def test_update_of_adopted_pet_rolls_back_without_committing():
     uow = FakeUnitOfWork()
 
     with pytest.raises(PetNotEditableError):
-        PetService(InMemoryPetRepository(pet), uow).update(
-            SHELTER, pet.id, PetUpdate(name="Max")
-        )
+        PetService(
+            InMemoryPetRepository(pet), InMemoryAdoptionApplicationRepository(), uow
+        ).update(SHELTER, pet.id, PetUpdate(name="Max"))
 
     assert pet.name == "Biscuit"
     assert (uow.commits, uow.rollbacks) == (0, 1)
@@ -169,7 +252,9 @@ def test_archive_of_reserved_pet_rolls_back_without_committing():
     uow = FakeUnitOfWork()
 
     with pytest.raises(PetNotArchivableError):
-        PetService(InMemoryPetRepository(pet), uow).archive(SHELTER, pet.id)
+        PetService(
+            InMemoryPetRepository(pet), InMemoryAdoptionApplicationRepository(), uow
+        ).archive(SHELTER, pet.id)
 
     assert pet.status == PetStatus.RESERVED
     assert (uow.commits, uow.rollbacks) == (0, 1)
@@ -180,7 +265,9 @@ def test_another_shelters_pet_is_not_found_and_rolled_back():
     uow = FakeUnitOfWork()
 
     with pytest.raises(PetNotFoundError):
-        PetService(InMemoryPetRepository(pet), uow).archive(uuid.uuid4(), pet.id)
+        PetService(
+            InMemoryPetRepository(pet), InMemoryAdoptionApplicationRepository(), uow
+        ).archive(uuid.uuid4(), pet.id)
 
     assert pet.status == PetStatus.AVAILABLE
     assert (uow.commits, uow.rollbacks) == (0, 1)
@@ -192,7 +279,9 @@ def test_commit_failure_rolls_back_and_propagates_the_original_error():
     uow = FakeUnitOfWork(commit_error=failure)
 
     with pytest.raises(RuntimeError) as raised:
-        PetService(InMemoryPetRepository(pet), uow).archive(SHELTER, pet.id)
+        PetService(
+            InMemoryPetRepository(pet), InMemoryAdoptionApplicationRepository(), uow
+        ).archive(SHELTER, pet.id)
 
     assert raised.value is failure
     assert (uow.commits, uow.rollbacks) == (1, 1)
@@ -203,7 +292,9 @@ def test_unexpected_repository_error_rolls_back():
     pets = InMemoryPetRepository(error=ConnectionError("database unavailable"))
 
     with pytest.raises(ConnectionError):
-        PetService(pets, uow).update(SHELTER, uuid.uuid4(), PetUpdate(name="Max"))
+        PetService(pets, InMemoryAdoptionApplicationRepository(), uow).update(
+            SHELTER, uuid.uuid4(), PetUpdate(name="Max")
+        )
 
     assert (uow.commits, uow.rollbacks) == (0, 1)
 
@@ -211,7 +302,7 @@ def test_unexpected_repository_error_rolls_back():
 def test_create_adds_the_pet_and_commits():
     pets, uow = InMemoryPetRepository(), FakeUnitOfWork()
 
-    pet = PetService(pets, uow).create(
+    pet = PetService(pets, InMemoryAdoptionApplicationRepository(), uow).create(
         SHELTER, PetCreate(name="Bella", species="cat", sex="female", size="small")
     )
 
@@ -225,7 +316,9 @@ def test_failed_create_commit_rolls_back():
     uow = FakeUnitOfWork(commit_error=RuntimeError("unique violation"))
 
     with pytest.raises(RuntimeError):
-        PetService(InMemoryPetRepository(), uow).create(
+        PetService(
+            InMemoryPetRepository(), InMemoryAdoptionApplicationRepository(), uow
+        ).create(
             SHELTER, PetCreate(name="Bella", species="cat", sex="female", size="small")
         )
 

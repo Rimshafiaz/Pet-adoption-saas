@@ -18,11 +18,16 @@ from app.application.exceptions import (
 from app.application.schemas.health import VaccinationCreate
 from app.application.schemas.pet import PetCreate, PetUpdate
 from app.application.schemas.user import OnboardingRequest
+from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import Vaccination
 from app.domain.entities.user import User
+from app.domain.enums.applications import HousingType
 from app.domain.enums.users import UserRole
 from app.domain.exceptions import InvalidHealthRecordError
-from app.infrastructure.persistence.repositories import SqlAlchemyUserRepository
+from app.infrastructure.persistence.repositories import (
+    SqlAlchemyAdoptionApplicationRepository,
+    SqlAlchemyUserRepository,
+)
 from app.infrastructure.persistence.tables import shelters, vaccinations
 
 
@@ -195,4 +200,17 @@ def test_user_repository_passes_through_unrecognised_integrity_errors(db):
 
     with pytest.raises(IntegrityError, match="display_name"):
         SqlAlchemyUserRepository(db).add(missing_name)
+    db.rollback()
+
+
+def test_adoption_repository_passes_through_unrecognised_integrity_errors(db, shelter):
+    pet = new_pet(db, shelter)
+    unknown_applicant = AdoptionApplication(
+        pet_id=pet.id, applicant_id=uuid.uuid4(), housing_type=HousingType.HOUSE
+    )
+
+    with pytest.raises(
+        IntegrityError, match="fk_adoption_applications_applicant_id_users"
+    ):
+        SqlAlchemyAdoptionApplicationRepository(db).add(unknown_applicant)
     db.rollback()

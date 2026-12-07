@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.auth import CurrentClaims
+from app.application.services.adoption import AdoptionService
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
 from app.application.services.users import UserService
@@ -12,6 +13,7 @@ from app.domain.entities.user import User
 from app.domain.enums.users import UserRole
 from app.infrastructure.persistence.database import get_db
 from app.infrastructure.persistence.repositories import (
+    SqlAlchemyAdoptionApplicationRepository,
     SqlAlchemyHealthRecordRepository,
     SqlAlchemyPetRepository,
     SqlAlchemyUserRepository,
@@ -51,7 +53,9 @@ CurrentShelter = Annotated[User, Depends(require_role(UserRole.SHELTER))]
 
 
 def get_pet_service(db: DbSession) -> PetService:
-    return PetService(SqlAlchemyPetRepository(db), db)
+    return PetService(
+        SqlAlchemyPetRepository(db), SqlAlchemyAdoptionApplicationRepository(db), db
+    )
 
 
 def get_health_record_service(db: DbSession) -> HealthRecordService:
@@ -60,7 +64,14 @@ def get_health_record_service(db: DbSession) -> HealthRecordService:
     )
 
 
+def get_adoption_service(db: DbSession) -> AdoptionService:
+    return AdoptionService(
+        SqlAlchemyPetRepository(db), SqlAlchemyAdoptionApplicationRepository(db), db
+    )
+
+
 PetServiceDep = Annotated[PetService, Depends(get_pet_service)]
+AdoptionServiceDep = Annotated[AdoptionService, Depends(get_adoption_service)]
 HealthRecordServiceDep = Annotated[
     HealthRecordService, Depends(get_health_record_service)
 ]

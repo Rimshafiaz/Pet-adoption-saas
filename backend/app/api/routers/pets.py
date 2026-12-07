@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import CurrentShelter, PetServiceDep
+from app.api.dependencies import CurrentAdopter, CurrentShelter, PetServiceDep
 from app.application.schemas.pet import (
     PetCreate,
     PetDetail,
@@ -74,3 +74,8 @@ def read_own_pet(
     pet_id: uuid.UUID, shelter: CurrentShelter, service: PetServiceDep
 ) -> Pet:
     return service.get_for_shelter(shelter.id, pet_id, with_health=True)
+
+
+@router.get("/me/adopted-pets", response_model=list[PetRead])
+def list_adopted_pets(adopter: CurrentAdopter, service: PetServiceDep) -> list[Pet]:
+    return service.list_adopted_by(adopter.id)
