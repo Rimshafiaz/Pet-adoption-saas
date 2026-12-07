@@ -6,26 +6,21 @@ import pytest
 APP = Path(__file__).resolve().parents[1] / "app"
 
 ALLOWED_APP_IMPORTS = {
-    "core": {"app.core", "app.domain"},
     "domain": set(),
-    "exceptions": {"app.domain"},
-    "infrastructure": {"app.domain"},
-    "schemas": {"app.schemas", "app.domain"},
-    "rules": {"app.domain"},
-    "repositories": {"app.infrastructure", "app.domain"},
-    "services": {
-        "app.repositories",
-        "app.rules",
-        "app.schemas",
-        "app.domain",
-        "app.exceptions",
+    "application": {"app.domain"},
+    "infrastructure": {"app.domain", "app.application"},
+    "core": {"app.core", "app.domain"},
+    "services": {"app.domain", "app.application", "app.core"},
+    "dependencies": {
         "app.core",
+        "app.domain",
+        "app.application",
+        "app.infrastructure",
     },
-    "dependencies": {"app.core", "app.domain"},
     "routers": {
         "app.dependencies",
         "app.services",
-        "app.schemas",
+        "app.application",
         "app.domain",
         "app.core",
     },
@@ -35,12 +30,10 @@ FRAMEWORKS = {"fastapi", "starlette", "sqlalchemy", "pydantic", "pydantic_settin
 
 FORBIDDEN_THIRD_PARTY = {
     "domain": FRAMEWORKS,
-    "exceptions": FRAMEWORKS,
-    "rules": FRAMEWORKS,
-    "repositories": {"fastapi", "starlette"},
+    "application": {"fastapi", "starlette", "sqlalchemy"},
+    "infrastructure": {"fastapi", "starlette", "pydantic"},
     "services": {"fastapi", "starlette"},
     "routers": {"sqlalchemy"},
-    "infrastructure": {"fastapi", "starlette", "pydantic"},
 }
 
 FORBIDDEN_CALLS = {
@@ -53,7 +46,7 @@ FORBIDDEN_CALLS = {
         "scalar",
         "scalars",
     },
-    "repositories": {"commit", "rollback"},
+    "infrastructure": {"commit", "rollback"},
 }
 
 
@@ -69,7 +62,7 @@ def imported_modules(tree: ast.Module) -> set[str]:
             modules.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             modules.add(node.module)
-            if node.module in {"app", "app.services", "app.repositories", "app.rules"}:
+            if node.module in {"app", "app.application", "app.application.services"}:
                 modules.update(f"{node.module}.{alias.name}" for alias in node.names)
     return modules
 
@@ -113,8 +106,10 @@ def test_imports_follow_layer_rules(path: Path):
     disallowed = {
         m for m in app_imports if not within(m, ALLOWED_APP_IMPORTS[layer] | own)
     }
-    if layer == "services":
-        disallowed |= {m for m in app_imports if within(m, {"app.services"})}
+    if path.relative_to(APP).parts[:2] == ("application", "services"):
+        disallowed |= {
+            m for m in app_imports if within(m, {"app.application.services"})
+        }
     frameworks = {
         m for m in imports if within(m, FORBIDDEN_THIRD_PARTY.get(layer, set()))
     }

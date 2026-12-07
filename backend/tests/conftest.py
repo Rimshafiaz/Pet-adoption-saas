@@ -79,7 +79,7 @@ def _add_user(db: Session, role: str, name: str) -> uuid.UUID:
         shelter=Shelter(city="Leeds") if role == UserRole.SHELTER else None,
     )
     db.add(user)
-    db.flush()
+    db.commit()
     return user_id
 
 

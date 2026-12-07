@@ -7,15 +7,15 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
+from app.application.schemas.health import VaccinationCreate
+from app.application.schemas.pet import PetCreate, PetUpdate
+from app.application.schemas.user import OnboardingRequest
+from app.dependencies import get_health_record_service as health_service
+from app.dependencies import get_pet_service as pet_service
 from app.domain.entities.health import Vaccination
 from app.domain.entities.user import User
 from app.domain.exceptions import InvalidHealthRecordError
 from app.infrastructure.persistence.tables import shelters, vaccinations
-from app.schemas.health import VaccinationCreate
-from app.schemas.pet import PetCreate, PetUpdate
-from app.schemas.user import OnboardingRequest
-from app.services import health
-from app.services import pets as pet_service
 from app.services.users import onboard_user
 
 
@@ -40,8 +40,7 @@ def shelter(make_shelter) -> uuid.UUID:
 
 
 def new_pet(db: Session, shelter_id: uuid.UUID):
-    return pet_service.create_pet(
-        db,
+    return pet_service(db).create(
         shelter_id,
         PetCreate(name="Bella", species="dog", sex="female", size="medium"),
     )
@@ -62,7 +61,7 @@ def test_update_returns_updated_at_without_reloading_the_row(db, shelter):
     pet = new_pet(db, shelter)
 
     with recorded_statements(db) as statements:
-        updated = pet_service.update_pet(db, shelter, pet.id, PetUpdate(name="Max"))
+        updated = pet_service(db).update(shelter, pet.id, PetUpdate(name="Max"))
 
     assert [s.split()[0] for s in statements] == ["SELECT", "UPDATE"], statements
     assert "FOR UPDATE" in statements[0]
@@ -110,8 +109,7 @@ def vaccination_rows(db: Session, pet_id: uuid.UUID) -> int:
 
 def test_validated_change_on_a_mapped_record_never_persists_the_copy(db, shelter):
     pet = new_pet(db, shelter)
-    record = health.add_vaccination(
-        db,
+    record = health_service(db).add_vaccination(
         shelter,
         pet.id,
         VaccinationCreate(vaccine_name="Rabies", administered_on=date(2026, 1, 10)),
@@ -128,8 +126,7 @@ def test_validated_change_on_a_mapped_record_never_persists_the_copy(db, shelter
 
 def test_rejected_change_on_a_mapped_record_leaves_session_clean(db, shelter):
     pet = new_pet(db, shelter)
-    record = health.add_vaccination(
-        db,
+    record = health_service(db).add_vaccination(
         shelter,
         pet.id,
         VaccinationCreate(

@@ -2,10 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Response, status
 
-from app.core.database import DbSession
-from app.dependencies import CurrentShelter
-from app.domain.entities.health import HealthCheckup, Vaccination
-from app.schemas.health import (
+from app.application.schemas.health import (
     CheckupCreate,
     CheckupRead,
     CheckupUpdate,
@@ -13,7 +10,8 @@ from app.schemas.health import (
     VaccinationRead,
     VaccinationUpdate,
 )
-from app.services import health as service
+from app.dependencies import CurrentShelter, HealthRecordServiceDep
+from app.domain.entities.health import HealthCheckup, Vaccination
 
 router = APIRouter(tags=["health records"])
 
@@ -27,9 +25,9 @@ def add_vaccination(
     pet_id: uuid.UUID,
     payload: VaccinationCreate,
     shelter: CurrentShelter,
-    db: DbSession,
+    service: HealthRecordServiceDep,
 ) -> Vaccination:
-    return service.add_vaccination(db, shelter.id, pet_id, payload)
+    return service.add_vaccination(shelter.id, pet_id, payload)
 
 
 @router.patch(
@@ -40,9 +38,9 @@ def update_vaccination(
     vaccination_id: uuid.UUID,
     payload: VaccinationUpdate,
     shelter: CurrentShelter,
-    db: DbSession,
+    service: HealthRecordServiceDep,
 ) -> Vaccination:
-    return service.update_vaccination(db, shelter.id, pet_id, vaccination_id, payload)
+    return service.update_vaccination(shelter.id, pet_id, vaccination_id, payload)
 
 
 @router.delete(
@@ -50,9 +48,12 @@ def update_vaccination(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def delete_vaccination(
-    pet_id: uuid.UUID, vaccination_id: uuid.UUID, shelter: CurrentShelter, db: DbSession
+    pet_id: uuid.UUID,
+    vaccination_id: uuid.UUID,
+    shelter: CurrentShelter,
+    service: HealthRecordServiceDep,
 ) -> Response:
-    service.delete_vaccination(db, shelter.id, pet_id, vaccination_id)
+    service.delete_vaccination(shelter.id, pet_id, vaccination_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -62,9 +63,12 @@ def delete_vaccination(
     status_code=status.HTTP_201_CREATED,
 )
 def add_checkup(
-    pet_id: uuid.UUID, payload: CheckupCreate, shelter: CurrentShelter, db: DbSession
+    pet_id: uuid.UUID,
+    payload: CheckupCreate,
+    shelter: CurrentShelter,
+    service: HealthRecordServiceDep,
 ) -> HealthCheckup:
-    return service.add_checkup(db, shelter.id, pet_id, payload)
+    return service.add_checkup(shelter.id, pet_id, payload)
 
 
 @router.patch("/pets/{pet_id}/checkups/{checkup_id}", response_model=CheckupRead)
@@ -73,16 +77,19 @@ def update_checkup(
     checkup_id: uuid.UUID,
     payload: CheckupUpdate,
     shelter: CurrentShelter,
-    db: DbSession,
+    service: HealthRecordServiceDep,
 ) -> HealthCheckup:
-    return service.update_checkup(db, shelter.id, pet_id, checkup_id, payload)
+    return service.update_checkup(shelter.id, pet_id, checkup_id, payload)
 
 
 @router.delete(
     "/pets/{pet_id}/checkups/{checkup_id}", status_code=status.HTTP_204_NO_CONTENT
 )
 def delete_checkup(
-    pet_id: uuid.UUID, checkup_id: uuid.UUID, shelter: CurrentShelter, db: DbSession
+    pet_id: uuid.UUID,
+    checkup_id: uuid.UUID,
+    shelter: CurrentShelter,
+    service: HealthRecordServiceDep,
 ) -> Response:
-    service.delete_checkup(db, shelter.id, pet_id, checkup_id)
+    service.delete_checkup(shelter.id, pet_id, checkup_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,8 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
+from app.application.schemas.pet import PetCreate, PetListParams, PetUpdate
 from app.domain.enums.pets import PetStatus, SpayNeuterStatus
-from app.schemas.pet import PetCreate, PetListParams, PetUpdate
 
 VALID_PET = {"name": " Bella ", "species": "dog", "sex": "female", "size": "medium"}
 

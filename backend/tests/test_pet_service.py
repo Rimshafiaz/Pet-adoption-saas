@@ -4,20 +4,26 @@ from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import exceptions as errors
+from app.application import exceptions as errors
+from app.application.schemas.pet import (
+    PetCreate,
+    PetListParams,
+    PetUpdate,
+    ShelterPetListParams,
+)
+from app.dependencies import get_pet_service as pet_service
 from app.domain import exceptions as domain_errors
 from app.domain.entities.pet import Pet
 from app.domain.enums.pets import PetStatus
-from app.schemas.pet import PetCreate, PetListParams, PetUpdate, ShelterPetListParams
-from app.services import pets as service
 
 
 def add_pet(db: Session, shelter_id: uuid.UUID, **overrides) -> Pet:
     data = {"name": "Pet", "species": "dog", "sex": "female", "size": "medium"}
     data.update({k: v for k, v in overrides.items() if k in PetCreate.model_fields})
-    pet = service.create_pet(db, shelter_id, PetCreate(**data))
+    pet = pet_service(db).create(shelter_id, PetCreate(**data))
     status = overrides.get("status")
     if status is not None:
         pet.status = status
@@ -40,8 +46,8 @@ def other_shelter(make_shelter) -> uuid.UUID:
 def all_public(db: Session, page_size: int = 50, **params) -> list[Pet]:
     pets: list[Pet] = []
     while True:
-        page, total = service.list_public_pets(
-            db, PetListParams(limit=page_size, offset=len(pets), **params)
+        page, total = pet_service(db).list_public(
+            PetListParams(limit=page_size, offset=len(pets), **params)
         )
         pets.extend(page)
         if not page or len(pets) >= total:
@@ -149,7 +155,7 @@ def test_public_list_paginates_newest_first(db: Session, shelter: uuid.UUID):
     expected = available_ids_oracle(db)
     assert len(expected) == len(before) + 5 and created <= set(expected)
 
-    page, total = service.list_public_pets(db, PetListParams(limit=2, offset=2))
+    page, total = pet_service(db).list_public(PetListParams(limit=2, offset=2))
     assert total == len(expected)
     assert [p.id for p in page] == expected[2:4]
     walked = all_public(db, page_size=2)
@@ -160,11 +166,11 @@ def test_public_list_paginates_newest_first(db: Session, shelter: uuid.UUID):
 def test_public_detail_hides_archived(db: Session, shelter: uuid.UUID):
     visible = add_pet(db, shelter, name="Visible")
     archived = add_pet(db, shelter, name="Gone", status=PetStatus.ARCHIVED)
-    assert service.get_public_pet(db, visible.id).id == visible.id
+    assert pet_service(db).get_public(visible.id).id == visible.id
     with pytest.raises(errors.PetNotFoundError):
-        service.get_public_pet(db, archived.id)
+        pet_service(db).get_public(archived.id)
     with pytest.raises(errors.PetNotFoundError):
-        service.get_public_pet(db, uuid.uuid4())
+        pet_service(db).get_public(uuid.uuid4())
 
 
 def test_shelter_list_includes_archived_and_only_own_pets(
@@ -174,13 +180,13 @@ def test_shelter_list_includes_archived_and_only_own_pets(
     add_pet(db, shelter, name="Mine archived", status=PetStatus.ARCHIVED)
     add_pet(db, other_shelter, name="Theirs")
 
-    items, total = service.list_shelter_pets(db, shelter, ShelterPetListParams())
+    items, total = pet_service(db).list_for_shelter(shelter, ShelterPetListParams())
     assert {p.name for p in items} == {"Mine", "Mine archived"} and total == 2
-    archived, _ = service.list_shelter_pets(
-        db, shelter, ShelterPetListParams(status="archived")
+    archived, _ = pet_service(db).list_for_shelter(
+        shelter, ShelterPetListParams(status="archived")
     )
     assert [p.name for p in archived] == ["Mine archived"]
-    own_archived = service.get_shelter_pet(db, shelter, archived[0].id)
+    own_archived = pet_service(db).get_for_shelter(shelter, archived[0].id)
     assert own_archived.status == PetStatus.ARCHIVED
 
 
@@ -189,11 +195,11 @@ def test_other_shelters_pets_look_like_they_do_not_exist(
 ):
     theirs = add_pet(db, other_shelter, name="Theirs")
     with pytest.raises(errors.PetNotFoundError):
-        service.get_shelter_pet(db, shelter, theirs.id)
+        pet_service(db).get_for_shelter(shelter, theirs.id)
     with pytest.raises(errors.PetNotFoundError):
-        service.update_pet(db, shelter, theirs.id, PetUpdate(name="Stolen"))
+        pet_service(db).update(shelter, theirs.id, PetUpdate(name="Stolen"))
     with pytest.raises(errors.PetNotFoundError):
-        service.archive_pet(db, shelter, theirs.id)
+        pet_service(db).archive(shelter, theirs.id)
     db.refresh(theirs)
     assert (theirs.name, theirs.status) == ("Theirs", PetStatus.AVAILABLE)
 
@@ -201,8 +207,8 @@ def test_other_shelters_pets_look_like_they_do_not_exist(
 def test_update_changes_only_sent_fields(db: Session, shelter: uuid.UUID):
     pet = add_pet(db, shelter, name="Bella", age_months=12, temperament="Shy")
     before = pet.updated_at
-    updated = service.update_pet(
-        db, shelter, pet.id, PetUpdate(temperament="Calm", age_months=None)
+    updated = pet_service(db).update(
+        shelter, pet.id, PetUpdate(temperament="Calm", age_months=None)
     )
     assert (updated.name, updated.temperament, updated.age_months) == (
         "Bella",
@@ -218,22 +224,35 @@ def test_adopted_and_archived_pets_are_read_only(
 ):
     pet = add_pet(db, shelter, name="Locked", status=status)
     with pytest.raises(domain_errors.PetNotEditableError):
-        service.update_pet(db, shelter, pet.id, PetUpdate(name="Changed"))
+        pet_service(db).update(shelter, pet.id, PetUpdate(name="Changed"))
 
 
 def test_reserved_pet_can_still_be_edited(db: Session, shelter: uuid.UUID):
     pet = add_pet(db, shelter, name="Reserved", status=PetStatus.RESERVED)
     assert (
-        service.update_pet(db, shelter, pet.id, PetUpdate(name="Renamed")).name
+        pet_service(db).update(shelter, pet.id, PetUpdate(name="Renamed")).name
         == "Renamed"
     )
 
 
 def test_archive_only_available_pets(db: Session, shelter: uuid.UUID):
     pet = add_pet(db, shelter, name="Archive me")
-    assert service.archive_pet(db, shelter, pet.id).status == PetStatus.ARCHIVED
+    assert pet_service(db).archive(shelter, pet.id).status == PetStatus.ARCHIVED
     with pytest.raises(domain_errors.PetNotArchivableError):
-        service.archive_pet(db, shelter, pet.id)
+        pet_service(db).archive(shelter, pet.id)
     reserved = add_pet(db, shelter, name="Reserved", status=PetStatus.RESERVED)
     with pytest.raises(domain_errors.PetNotArchivableError):
-        service.archive_pet(db, shelter, reserved.id)
+        pet_service(db).archive(shelter, reserved.id)
+
+
+def test_failed_commit_rolls_back_and_leaves_the_session_usable(
+    db: Session, shelter: uuid.UUID
+):
+    pet = add_pet(db, shelter, name="Bella", age_months=12)
+    invalid = PetUpdate.model_construct(age_months=-1)
+
+    with pytest.raises(IntegrityError, match="ck_pets_age_months_non_negative"):
+        pet_service(db).update(shelter, pet.id, invalid)
+
+    reloaded = pet_service(db).get_for_shelter(shelter, pet.id)
+    assert reloaded.age_months == 12

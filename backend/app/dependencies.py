@@ -3,10 +3,16 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
 
+from app.application.services.health import HealthRecordService
+from app.application.services.pets import PetService
 from app.core.auth import CurrentClaims
 from app.core.database import DbSession
 from app.domain.entities.user import User
 from app.domain.enums.users import UserRole
+from app.infrastructure.persistence.repositories import (
+    SqlAlchemyHealthRecordRepository,
+    SqlAlchemyPetRepository,
+)
 
 
 def get_current_user(claims: CurrentClaims, db: DbSession) -> User:
@@ -30,3 +36,19 @@ def require_role(role: UserRole) -> Callable[[User], User]:
 
 CurrentAdopter = Annotated[User, Depends(require_role(UserRole.ADOPTER))]
 CurrentShelter = Annotated[User, Depends(require_role(UserRole.SHELTER))]
+
+
+def get_pet_service(db: DbSession) -> PetService:
+    return PetService(SqlAlchemyPetRepository(db), db)
+
+
+def get_health_record_service(db: DbSession) -> HealthRecordService:
+    return HealthRecordService(
+        SqlAlchemyPetRepository(db), SqlAlchemyHealthRecordRepository(db), db
+    )
+
+
+PetServiceDep = Annotated[PetService, Depends(get_pet_service)]
+HealthRecordServiceDep = Annotated[
+    HealthRecordService, Depends(get_health_record_service)
+]

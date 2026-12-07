@@ -5,13 +5,13 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.health import (
+from app.application.schemas.health import (
     CheckupCreate,
     CheckupUpdate,
     VaccinationCreate,
     VaccinationUpdate,
 )
-from app.schemas.pet import PetDetail
+from app.application.schemas.pet import PetDetail
 
 TODAY = date.today()
 TOMORROW = TODAY + timedelta(days=1)

@@ -3,13 +3,13 @@ import uuid
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.domain.entities.user import Shelter, User
-from app.exceptions import (
+from app.application.exceptions import (
     AlreadyOnboardedError,
     EmailAlreadyRegisteredError,
     EmailRequiredError,
 )
-from app.schemas.user import OnboardingRequest
+from app.application.schemas.user import OnboardingRequest
+from app.domain.entities.user import Shelter, User
 
 
 def onboard_user(
