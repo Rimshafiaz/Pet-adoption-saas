@@ -3,11 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core.config import get_settings
-from app.core.database import DbSession
-from app.core.exception_handlers import register_exception_handlers
+from app.api.dependencies import DbSession
+from app.api.exception_handlers import register_exception_handlers
+from app.api.routers import health, pets, users
+from app.infrastructure.config import get_settings
 from app.infrastructure.persistence.mapping import start_mappers
-from app.routers import health, pets, users
 
 start_mappers()
 

@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_pet_service as pet_service
 from app.application import exceptions as errors
 from app.application.schemas.pet import (
     PetCreate,
@@ -14,7 +15,6 @@ from app.application.schemas.pet import (
     PetUpdate,
     ShelterPetListParams,
 )
-from app.dependencies import get_pet_service as pet_service
 from app.domain import exceptions as domain_errors
 from app.domain.entities.pet import Pet
 from app.domain.enums.pets import PetStatus

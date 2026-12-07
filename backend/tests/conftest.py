@@ -20,7 +20,7 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
 @pytest.fixture(scope="session")
 def test_engine():
-    from app.core.config import get_settings
+    from app.infrastructure.config import get_settings
     from tests.db_guard import (
         UnapprovedTestDatabaseError,
         check_configuration,
@@ -97,9 +97,9 @@ def make_adopter(db: Session):
 def api(db: Session):
     from fastapi.testclient import TestClient
 
-    from app.core.auth import get_token_claims
-    from app.core.database import get_db
-    from app.core.security import TokenClaims
+    from app.api.auth import get_token_claims
+    from app.infrastructure.persistence.database import get_db
+    from app.infrastructure.security import TokenClaims
     from app.main import app
 
     current = {}

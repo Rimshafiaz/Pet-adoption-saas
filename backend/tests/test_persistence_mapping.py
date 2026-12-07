@@ -7,12 +7,12 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_health_record_service as health_service
+from app.api.dependencies import get_pet_service as pet_service
+from app.api.dependencies import get_user_service
 from app.application.schemas.health import VaccinationCreate
 from app.application.schemas.pet import PetCreate, PetUpdate
 from app.application.schemas.user import OnboardingRequest
-from app.dependencies import get_health_record_service as health_service
-from app.dependencies import get_pet_service as pet_service
-from app.dependencies import get_user_service
 from app.domain.entities.health import Vaccination
 from app.domain.entities.user import User
 from app.domain.exceptions import InvalidHealthRecordError

@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
+from app.api.dependencies import CurrentShelter, PetServiceDep
 from app.application.schemas.pet import (
     PetCreate,
     PetDetail,
@@ -12,7 +13,6 @@ from app.application.schemas.pet import (
     PetUpdate,
     ShelterPetListParams,
 )
-from app.dependencies import CurrentShelter, PetServiceDep
 from app.domain.entities.pet import Pet
 
 router = APIRouter(tags=["pets"])

@@ -32,21 +32,18 @@ Browser ──▶ Supabase Auth (login, tokens)
                               ──▶ Cloudinary
 ```
 
-FastAPI is a layered monolith and the only component that reads or writes application data. Supabase Auth handles identity; FastAPI handles permissions.
+FastAPI is a monolith organised as an Onion Architecture, and the only component that reads or writes application data. Supabase Auth handles identity; FastAPI handles permissions.
 
-The backend (`backend/app/`) is organised by layer, and each layer depends only on the layers below it:
+The backend (`backend/app/`) has four rings, and every dependency points inwards:
 
-| Folder | Responsibility |
+| Ring | Responsibility |
 |---|---|
-| `routers/` | HTTP endpoints only; no SQL or business logic |
-| `dependencies.py` | Authorisation: the current user and role checks |
-| `services/` | Use cases; each owns its database transaction |
-| `rules/` | Pure business rules (no framework or database code) |
-| `repositories/` | Reusable, complex queries (e.g. pet listing and row locking) |
-| `models/`, `schemas/`, `enums/` | SQLAlchemy tables, Pydantic request/response models, shared enums |
-| `exceptions.py`, `core/` | Business errors; configuration, database session, token verification and the central error handlers |
+| `domain/` | Entities and business rules (e.g. which pets can be edited or archived, health record date rules); plain Python with no framework or database code |
+| `application/` | Use cases (`PetService`, `HealthRecordService`, `UserService`), request/response schemas, and the repository interfaces they depend on; each write owns its transaction |
+| `infrastructure/` | PostgreSQL tables, SQLAlchemy mapping of the domain entities, repository implementations, configuration and Supabase token verification |
+| `api/` | FastAPI routers, authentication and role checks, error responses, and the wiring that connects the application to its infrastructure |
 
-These dependency rules are checked by `backend/tests/test_architecture.py`.
+These rules are checked by `backend/tests/test_architecture.py`. Application services can be tested without a database by substituting in-memory repositories (`backend/tests/test_application_services.py`).
 
 ## Prerequisites (planned)
 

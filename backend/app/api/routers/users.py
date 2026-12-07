@@ -1,8 +1,8 @@
 from fastapi import APIRouter, status
 
+from app.api.auth import CurrentClaims
+from app.api.dependencies import CurrentUser, UserServiceDep
 from app.application.schemas.user import OnboardingRequest, UserRead
-from app.core.auth import CurrentClaims
-from app.dependencies import CurrentUser, UserServiceDep
 from app.domain.entities.user import User
 
 router = APIRouter(tags=["users"])

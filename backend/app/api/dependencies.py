@@ -2,19 +2,22 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
+from app.api.auth import CurrentClaims
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
 from app.application.services.users import UserService
-from app.core.auth import CurrentClaims
-from app.core.database import DbSession
 from app.domain.entities.user import User
 from app.domain.enums.users import UserRole
+from app.infrastructure.persistence.database import get_db
 from app.infrastructure.persistence.repositories import (
     SqlAlchemyHealthRecordRepository,
     SqlAlchemyPetRepository,
     SqlAlchemyUserRepository,
 )
+
+DbSession = Annotated[Session, Depends(get_db)]
 
 
 def get_user_service(db: DbSession) -> UserService:

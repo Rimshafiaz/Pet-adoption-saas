@@ -14,10 +14,10 @@ from fastapi.testclient import TestClient
 from jwt import PyJWKClient
 from jwt.algorithms import ECAlgorithm
 
-from app.core import security
-from app.core.auth import CurrentClaims
-from app.core.config import get_settings
-from app.core.security import (
+from app.api.auth import CurrentClaims
+from app.infrastructure import security
+from app.infrastructure.config import get_settings
+from app.infrastructure.security import (
     SigningKeysUnavailableError,
     TokenVerificationError,
     verify_access_token,

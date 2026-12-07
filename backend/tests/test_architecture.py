@@ -9,47 +9,47 @@ ALLOWED_APP_IMPORTS = {
     "domain": set(),
     "application": {"app.domain"},
     "infrastructure": {"app.domain", "app.application"},
-    "core": {"app.core", "app.domain"},
-    "dependencies": {
-        "app.core",
-        "app.domain",
-        "app.application",
-        "app.infrastructure",
-    },
-    "routers": {
-        "app.dependencies",
-        "app.application",
-        "app.domain",
-        "app.core",
-    },
+    "api": {"app.domain", "app.application"},
+    "main": {"app.api", "app.infrastructure"},
 }
 
-FRAMEWORKS = {"fastapi", "starlette", "sqlalchemy", "pydantic", "pydantic_settings"}
+INFRASTRUCTURE_WIRING = {"api/dependencies.py", "api/auth.py"}
+
+FRAMEWORKS = {
+    "fastapi",
+    "starlette",
+    "sqlalchemy",
+    "psycopg",
+    "pydantic",
+    "pydantic_settings",
+    "jwt",
+}
 
 FORBIDDEN_THIRD_PARTY = {
     "domain": FRAMEWORKS,
-    "application": {"fastapi", "starlette", "sqlalchemy"},
-    "infrastructure": {"fastapi", "starlette", "pydantic"},
-    "routers": {"sqlalchemy"},
+    "application": {"fastapi", "starlette", "sqlalchemy", "psycopg", "jwt"},
+    "infrastructure": {"fastapi", "starlette"},
+    "api": {"psycopg"},
 }
 
-FORBIDDEN_CALLS = {
-    "routers": {
-        "commit",
-        "rollback",
-        "flush",
-        "refresh",
-        "execute",
-        "scalar",
-        "scalars",
-    },
-    "infrastructure": {"commit", "rollback"},
+SESSION_CALLS = {
+    "commit",
+    "rollback",
+    "flush",
+    "refresh",
+    "execute",
+    "scalar",
+    "scalars",
 }
 
 
 def layer_of(path: Path) -> str:
     relative = path.relative_to(APP)
     return relative.parts[0] if len(relative.parts) > 1 else relative.stem
+
+
+def module_id(path: Path) -> str:
+    return str(path.relative_to(APP))
 
 
 def imported_modules(tree: ast.Module) -> set[str]:
@@ -59,7 +59,7 @@ def imported_modules(tree: ast.Module) -> set[str]:
             modules.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             modules.add(node.module)
-            if node.module in {"app", "app.application", "app.application.services"}:
+            if node.module == "app" or node.module.startswith("app."):
                 modules.update(f"{node.module}.{alias.name}" for alias in node.names)
     return modules
 
@@ -78,15 +78,17 @@ def within(module: str, prefixes: set[str]) -> bool:
     )
 
 
-MODULES = sorted(
-    path
-    for path in APP.rglob("*.py")
-    if path.name != "__init__.py" and path.name != "main.py"
-)
+def parsed(path: Path) -> ast.Module:
+    return ast.parse(path.read_text())
 
 
-def module_id(path: Path) -> str:
-    return str(path.relative_to(APP))
+MODULES = sorted(path for path in APP.rglob("*.py") if path.name != "__init__.py")
+
+
+def modules_in(*parts: str) -> list[Path]:
+    return [
+        path for path in MODULES if path.relative_to(APP).parts[: len(parts)] == parts
+    ]
 
 
 def test_every_module_belongs_to_a_known_layer():
@@ -95,32 +97,47 @@ def test_every_module_belongs_to_a_known_layer():
 
 
 @pytest.mark.parametrize("path", MODULES, ids=module_id)
-def test_imports_follow_layer_rules(path: Path):
+def test_imports_point_inwards(path: Path):
     layer = layer_of(path)
-    own = {f"app.{layer}"}
-    imports = imported_modules(ast.parse(path.read_text()))
+    allowed = ALLOWED_APP_IMPORTS[layer] | {f"app.{layer}"}
+    if module_id(path) in INFRASTRUCTURE_WIRING:
+        allowed |= {"app.infrastructure"}
+    imports = imported_modules(parsed(path))
     app_imports = {m for m in imports if m == "app" or m.startswith("app.")}
-    disallowed = {
-        m for m in app_imports if not within(m, ALLOWED_APP_IMPORTS[layer] | own)
-    }
-    if path.relative_to(APP).parts[:2] == ("application", "services"):
-        disallowed |= {
-            m for m in app_imports if within(m, {"app.application.services"})
-        }
-    frameworks = {
+
+    assert {m for m in app_imports if not within(m, allowed)} == set()
+    assert {
         m for m in imports if within(m, FORBIDDEN_THIRD_PARTY.get(layer, set()))
-    }
-    assert disallowed == set()
-    assert frameworks == set()
+    } == set()
 
 
-@pytest.mark.parametrize("layer", sorted(FORBIDDEN_CALLS))
-def test_forbidden_session_calls(layer: str):
-    offenders = {
-        f"{module_id(path)}: {name}"
-        for path in MODULES
-        if layer_of(path) == layer
-        for name in called_attributes(ast.parse(path.read_text()))
-        & FORBIDDEN_CALLS[layer]
-    }
-    assert offenders == set()
+@pytest.mark.parametrize("path", modules_in("application", "services"), ids=module_id)
+def test_application_services_do_not_depend_on_each_other(path: Path):
+    imports = imported_modules(parsed(path))
+    assert {m for m in imports if within(m, {"app.application.services"})} == set()
+
+
+@pytest.mark.parametrize("path", modules_in("api", "routers"), ids=module_id)
+def test_routers_stay_thin(path: Path):
+    tree = parsed(path)
+    imports = imported_modules(tree)
+    assert {
+        m for m in imports if within(m, {"sqlalchemy", "app.infrastructure"})
+    } == set()
+    assert called_attributes(tree) & SESSION_CALLS == set()
+
+
+@pytest.mark.parametrize(
+    "path", modules_in("infrastructure", "persistence"), ids=module_id
+)
+def test_persistence_never_ends_transactions(path: Path):
+    assert called_attributes(parsed(path)) & {"commit", "rollback"} == set()
+
+
+def test_main_only_composes_the_outer_rings():
+    imports = imported_modules(parsed(APP / "main.py"))
+    app_imports = {m for m in imports if m.startswith("app.")}
+    assert app_imports
+    assert {
+        m for m in app_imports if not within(m, {"app.api", "app.infrastructure"})
+    } == set()

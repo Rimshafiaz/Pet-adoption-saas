@@ -2,6 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Response, status
 
+from app.api.dependencies import CurrentShelter, HealthRecordServiceDep
 from app.application.schemas.health import (
     CheckupCreate,
     CheckupRead,
@@ -10,7 +11,6 @@ from app.application.schemas.health import (
     VaccinationRead,
     VaccinationUpdate,
 )
-from app.dependencies import CurrentShelter, HealthRecordServiceDep
 from app.domain.entities.health import HealthCheckup, Vaccination
 
 router = APIRouter(tags=["health records"])

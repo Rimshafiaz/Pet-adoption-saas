@@ -8,8 +8,8 @@ import httpx
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 
-from app.core.config import get_settings
-from app.core.database import SessionLocal
+from app.infrastructure.config import get_settings
+from app.infrastructure.persistence.database import SessionLocal
 from app.infrastructure.persistence.tables import (
     adoption_applications,
     health_checkups,

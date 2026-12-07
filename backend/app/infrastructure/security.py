@@ -5,7 +5,7 @@ from functools import lru_cache
 import jwt
 from jwt import PyJWKClient
 
-from app.core.config import get_settings
+from app.infrastructure.config import get_settings
 
 ALLOWED_ALGORITHMS = ["ES256"]
 EXPECTED_AUDIENCE = "authenticated"

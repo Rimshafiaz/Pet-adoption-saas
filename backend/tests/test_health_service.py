@@ -5,6 +5,8 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_health_record_service as health_service
+from app.api.dependencies import get_pet_service as pet_service
 from app.application import exceptions as errors
 from app.application.schemas.health import (
     CheckupCreate,
@@ -13,8 +15,6 @@ from app.application.schemas.health import (
     VaccinationUpdate,
 )
 from app.application.schemas.pet import PetCreate, PetDetail
-from app.dependencies import get_health_record_service as health_service
-from app.dependencies import get_pet_service as pet_service
 from app.domain import exceptions as domain_errors
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.enums.pets import PetStatus
