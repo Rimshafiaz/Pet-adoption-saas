@@ -2,10 +2,8 @@ from fastapi import APIRouter, status
 
 from app.application.schemas.user import OnboardingRequest, UserRead
 from app.core.auth import CurrentClaims
-from app.core.database import DbSession
-from app.dependencies import CurrentUser
+from app.dependencies import CurrentUser, UserServiceDep
 from app.domain.entities.user import User
-from app.services.users import onboard_user
 
 router = APIRouter(tags=["users"])
 
@@ -14,9 +12,9 @@ router = APIRouter(tags=["users"])
     "/onboarding", response_model=UserRead, status_code=status.HTTP_201_CREATED
 )
 def complete_onboarding(
-    payload: OnboardingRequest, claims: CurrentClaims, db: DbSession
+    payload: OnboardingRequest, claims: CurrentClaims, service: UserServiceDep
 ) -> User:
-    return onboard_user(db, claims.user_id, claims.email, payload)
+    return service.onboard(claims.user_id, claims.email, payload)
 
 
 @router.get("/me", response_model=UserRead)

@@ -12,11 +12,11 @@ from app.application.schemas.pet import PetCreate, PetUpdate
 from app.application.schemas.user import OnboardingRequest
 from app.dependencies import get_health_record_service as health_service
 from app.dependencies import get_pet_service as pet_service
+from app.dependencies import get_user_service
 from app.domain.entities.health import Vaccination
 from app.domain.entities.user import User
 from app.domain.exceptions import InvalidHealthRecordError
 from app.infrastructure.persistence.tables import shelters, vaccinations
-from app.services.users import onboard_user
 
 
 @contextmanager
@@ -80,7 +80,7 @@ def test_shelter_profile_is_saved_with_the_users_id(db):
         shelter={"city": "Lahore", "phone": "0300 0000000"},
     )
 
-    user = onboard_user(db, user_id, f"{user_id}@example.test", request)
+    user = get_user_service(db).onboard(user_id, f"{user_id}@example.test", request)
 
     assert user.created_at is not None
     assert user.shelter is not None
@@ -96,7 +96,7 @@ def test_adopter_is_saved_without_a_shelter_profile(db):
     user_id = uuid.uuid4()
     request = OnboardingRequest(display_name="Ali", role="adopter")
 
-    onboard_user(db, user_id, f"{user_id}@example.test", request)
+    get_user_service(db).onboard(user_id, f"{user_id}@example.test", request)
 
     db.expire_all()
     assert db.get(User, user_id).shelter is None
@@ -143,3 +143,61 @@ def test_rejected_change_on_a_mapped_record_leaves_session_clean(db, shelter):
     assert not db.dirty
     assert record.administered_on == date(2026, 1, 10)
     assert vaccination_rows(db, pet.id) == 1
+
+
+def test_user_repository_translates_only_recognised_duplicates(db):
+    from app.application.exceptions import (
+        AlreadyOnboardedError,
+        EmailAlreadyRegisteredError,
+    )
+    from app.domain.enums.users import UserRole
+    from app.infrastructure.persistence.repositories import SqlAlchemyUserRepository
+
+    users = SqlAlchemyUserRepository(db)
+    existing = User(
+        id=uuid.uuid4(),
+        email=f"{uuid.uuid4()}@example.test",
+        display_name="Ali",
+        role=UserRole.ADOPTER,
+    )
+    users.add(existing)
+    db.commit()
+    db.expunge_all()
+
+    duplicate_id = User(
+        id=existing.id,
+        email=f"{uuid.uuid4()}@example.test",
+        display_name="Twin",
+        role=UserRole.ADOPTER,
+    )
+    with pytest.raises(AlreadyOnboardedError):
+        users.add(duplicate_id)
+    db.rollback()
+
+    duplicate_email = User(
+        id=uuid.uuid4(),
+        email=existing.email,
+        display_name="Copy",
+        role=UserRole.ADOPTER,
+    )
+    with pytest.raises(EmailAlreadyRegisteredError):
+        users.add(duplicate_email)
+    db.rollback()
+
+
+def test_user_repository_passes_through_unrecognised_integrity_errors(db):
+    from sqlalchemy.exc import IntegrityError
+
+    from app.domain.enums.users import UserRole
+    from app.infrastructure.persistence.repositories import SqlAlchemyUserRepository
+
+    missing_name = User(
+        id=uuid.uuid4(),
+        email=f"{uuid.uuid4()}@example.test",
+        display_name=None,
+        role=UserRole.ADOPTER,
+    )
+
+    with pytest.raises(IntegrityError, match="display_name"):
+        SqlAlchemyUserRepository(db).add(missing_name)
+    db.rollback()

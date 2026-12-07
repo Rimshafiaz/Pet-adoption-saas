@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, status
 
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
+from app.application.services.users import UserService
 from app.core.auth import CurrentClaims
 from app.core.database import DbSession
 from app.domain.entities.user import User
@@ -12,11 +13,19 @@ from app.domain.enums.users import UserRole
 from app.infrastructure.persistence.repositories import (
     SqlAlchemyHealthRecordRepository,
     SqlAlchemyPetRepository,
+    SqlAlchemyUserRepository,
 )
 
 
-def get_current_user(claims: CurrentClaims, db: DbSession) -> User:
-    user = db.get(User, claims.user_id)
+def get_user_service(db: DbSession) -> UserService:
+    return UserService(SqlAlchemyUserRepository(db), db)
+
+
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]
+
+
+def get_current_user(claims: CurrentClaims, users: UserServiceDep) -> User:
+    user = users.get(claims.user_id)
     if user is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Onboarding required")
     return user

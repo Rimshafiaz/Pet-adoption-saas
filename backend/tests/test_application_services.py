@@ -4,7 +4,13 @@ from uuid import UUID
 
 import pytest
 
-from app.application.exceptions import HealthRecordNotFoundError, PetNotFoundError
+from app.application.exceptions import (
+    AlreadyOnboardedError,
+    EmailAlreadyRegisteredError,
+    EmailRequiredError,
+    HealthRecordNotFoundError,
+    PetNotFoundError,
+)
 from app.application.schemas.health import VaccinationCreate, VaccinationUpdate
 from app.application.schemas.pet import (
     PetCreate,
@@ -12,10 +18,13 @@ from app.application.schemas.pet import (
     PetUpdate,
     ShelterPetListParams,
 )
+from app.application.schemas.user import OnboardingRequest
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
+from app.application.services.users import UserService
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
+from app.domain.entities.user import User
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, Species
 from app.domain.exceptions import (
     InvalidHealthRecordError,
@@ -302,3 +311,150 @@ def test_failed_delete_commit_rolls_back():
 
     assert store.deleted == [record]
     assert (uow.commits, uow.rollbacks) == (1, 1)
+
+
+class InMemoryUserRepository:
+    def __init__(
+        self,
+        events: list[str],
+        *users: User,
+        add_error: Exception | None = None,
+        stored_after_rollback: User | None = None,
+    ) -> None:
+        self.events = events
+        self.users = {user.id: user for user in users}
+        self.add_error = add_error
+        self.stored_after_rollback = stored_after_rollback
+        self.added: list[User] = []
+
+    def get(self, user_id: UUID) -> User | None:
+        self.events.append("get")
+        if "rollback" in self.events and self.stored_after_rollback is not None:
+            return self.stored_after_rollback
+        return self.users.get(user_id)
+
+    def add(self, user: User) -> None:
+        self.events.append("add")
+        if self.add_error is not None:
+            raise self.add_error
+        self.added.append(user)
+
+
+class RecordingUnitOfWork(FakeUnitOfWork):
+    def __init__(self, events: list[str], commit_error: Exception | None = None):
+        super().__init__(commit_error)
+        self.events = events
+
+    def commit(self) -> None:
+        self.events.append("commit")
+        super().commit()
+
+    def rollback(self) -> None:
+        self.events.append("rollback")
+        super().rollback()
+
+
+SHELTER_SIGNUP = OnboardingRequest(
+    display_name="Happy Paws", role="shelter", shelter={"city": "Lahore"}
+)
+
+
+def existing_user(user_id: UUID) -> User:
+    return User(
+        id=user_id, email="taken@example.test", display_name="Ali", role="adopter"
+    )
+
+
+def onboarding(**repository_options) -> tuple[UserService, list[str]]:
+    events: list[str] = []
+    users = InMemoryUserRepository(events, **repository_options)
+    return UserService(users, RecordingUnitOfWork(events)), events
+
+
+def test_onboarding_creates_the_user_with_profile_and_commits():
+    service, events = onboarding()
+    user_id = uuid.uuid4()
+
+    user = service.onboard(user_id, "paws@example.test", SHELTER_SIGNUP)
+
+    assert user.id == user_id
+    assert user.shelter is not None and user.shelter.city == "Lahore"
+    assert events == ["get", "add", "commit"]
+
+
+def test_onboarding_requires_an_email_claim_before_touching_storage():
+    service, events = onboarding()
+
+    with pytest.raises(EmailRequiredError):
+        service.onboard(uuid.uuid4(), None, SHELTER_SIGNUP)
+
+    assert events == []
+
+
+def test_onboarding_twice_is_rejected_without_writing():
+    user_id = uuid.uuid4()
+    events: list[str] = []
+    service = UserService(
+        InMemoryUserRepository(events, existing_user(user_id)),
+        RecordingUnitOfWork(events),
+    )
+
+    with pytest.raises(AlreadyOnboardedError):
+        service.onboard(user_id, "paws@example.test", SHELTER_SIGNUP)
+
+    assert events == ["get"]
+
+
+def test_primary_key_collision_rolls_back_without_a_fallback_query():
+    service, events = onboarding(add_error=AlreadyOnboardedError())
+
+    with pytest.raises(AlreadyOnboardedError):
+        service.onboard(uuid.uuid4(), "paws@example.test", SHELTER_SIGNUP)
+
+    assert events == ["get", "add", "rollback"]
+
+
+def test_email_taken_by_another_account_rolls_back_then_rechecks():
+    service, events = onboarding(add_error=EmailAlreadyRegisteredError())
+
+    with pytest.raises(EmailAlreadyRegisteredError):
+        service.onboard(uuid.uuid4(), "taken@example.test", SHELTER_SIGNUP)
+
+    assert events == ["get", "add", "rollback", "get"]
+
+
+def test_concurrent_onboarding_of_the_same_user_is_reported_as_already_onboarded():
+    user_id = uuid.uuid4()
+    service, events = onboarding(
+        add_error=EmailAlreadyRegisteredError(),
+        stored_after_rollback=existing_user(user_id),
+    )
+
+    with pytest.raises(AlreadyOnboardedError):
+        service.onboard(user_id, "taken@example.test", SHELTER_SIGNUP)
+
+    assert events == ["get", "add", "rollback", "get"]
+
+
+def test_unrecognised_storage_error_rolls_back_and_is_not_translated():
+    failure = RuntimeError("foreign key violation")
+    service, events = onboarding(add_error=failure)
+
+    with pytest.raises(RuntimeError) as raised:
+        service.onboard(uuid.uuid4(), "paws@example.test", SHELTER_SIGNUP)
+
+    assert raised.value is failure
+    assert events == ["get", "add", "rollback"]
+
+
+def test_onboarding_commit_failure_rolls_back():
+    events: list[str] = []
+    service = UserService(
+        InMemoryUserRepository(events),
+        RecordingUnitOfWork(events, commit_error=RuntimeError("connection lost")),
+    )
+
+    with pytest.raises(RuntimeError):
+        service.onboard(uuid.uuid4(), "paws@example.test", SHELTER_SIGNUP)
+
+    assert events == ["get", "add", "commit", "rollback"]

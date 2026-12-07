@@ -1,12 +1,19 @@
 from uuid import UUID
 
+import psycopg
 from sqlalchemy import Select, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, class_mapper, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
 
+from app.application.exceptions import (
+    AlreadyOnboardedError,
+    EmailAlreadyRegisteredError,
+)
 from app.application.schemas.pet import PetListParams, ShelterPetListParams
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
+from app.domain.entities.user import User
 from app.domain.enums.pets import PetStatus
 from app.infrastructure.persistence.tables import health_checkups, pets, vaccinations
 
@@ -17,6 +24,30 @@ def _health_records() -> tuple[LoaderOption, LoaderOption]:
         selectinload(relationships["vaccinations"].class_attribute),
         selectinload(relationships["health_checkups"].class_attribute),
     )
+
+
+class SqlAlchemyUserRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def get(self, user_id: UUID) -> User | None:
+        return self.session.get(User, user_id)
+
+    def add(self, user: User) -> None:
+        self.session.add(user)
+        try:
+            self.session.flush()
+        except IntegrityError as exc:
+            constraint = (
+                exc.orig.diag.constraint_name
+                if isinstance(exc.orig, psycopg.Error)
+                else None
+            )
+            if constraint == "pk_users":
+                raise AlreadyOnboardedError from exc
+            if constraint == "uq_users_email":
+                raise EmailAlreadyRegisteredError from exc
+            raise
 
 
 class SqlAlchemyPetRepository:

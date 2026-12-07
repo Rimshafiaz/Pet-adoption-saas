@@ -4,12 +4,19 @@ from uuid import UUID
 from app.application.schemas.pet import PetListParams, ShelterPetListParams
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
+from app.domain.entities.user import User
 
 
 class UnitOfWork(Protocol):
     def commit(self) -> None: ...
 
     def rollback(self) -> None: ...
+
+
+class UserRepository(Protocol):
+    def get(self, user_id: UUID) -> User | None: ...
+
+    def add(self, user: User) -> None: ...
 
 
 class PetRepository(Protocol):

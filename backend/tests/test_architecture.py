@@ -10,7 +10,6 @@ ALLOWED_APP_IMPORTS = {
     "application": {"app.domain"},
     "infrastructure": {"app.domain", "app.application"},
     "core": {"app.core", "app.domain"},
-    "services": {"app.domain", "app.application", "app.core"},
     "dependencies": {
         "app.core",
         "app.domain",
@@ -19,7 +18,6 @@ ALLOWED_APP_IMPORTS = {
     },
     "routers": {
         "app.dependencies",
-        "app.services",
         "app.application",
         "app.domain",
         "app.core",
@@ -32,7 +30,6 @@ FORBIDDEN_THIRD_PARTY = {
     "domain": FRAMEWORKS,
     "application": {"fastapi", "starlette", "sqlalchemy"},
     "infrastructure": {"fastapi", "starlette", "pydantic"},
-    "services": {"fastapi", "starlette"},
     "routers": {"sqlalchemy"},
 }
 
