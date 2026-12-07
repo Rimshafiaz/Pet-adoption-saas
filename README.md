@@ -32,7 +32,21 @@ Browser ──▶ Supabase Auth (login, tokens)
                               ──▶ Cloudinary
 ```
 
-FastAPI is a modular monolith and the only component that reads or writes application data. Supabase Auth handles identity; FastAPI handles permissions.
+FastAPI is a layered monolith and the only component that reads or writes application data. Supabase Auth handles identity; FastAPI handles permissions.
+
+The backend (`backend/app/`) is organised by layer, and each layer depends only on the layers below it:
+
+| Folder | Responsibility |
+|---|---|
+| `routers/` | HTTP endpoints only; no SQL or business logic |
+| `dependencies.py` | Authorisation: the current user and role checks |
+| `services/` | Use cases; each owns its database transaction |
+| `rules/` | Pure business rules (no framework or database code) |
+| `repositories/` | Reusable, complex queries (e.g. pet listing and row locking) |
+| `models/`, `schemas/`, `enums/` | SQLAlchemy tables, Pydantic request/response models, shared enums |
+| `exceptions.py`, `core/` | Business errors; configuration, database session, token verification and the central error handlers |
+
+These dependency rules are checked by `backend/tests/test_architecture.py`.
 
 ## Prerequisites (planned)
 
