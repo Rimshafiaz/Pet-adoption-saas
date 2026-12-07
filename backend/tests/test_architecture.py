@@ -9,25 +9,24 @@ ALLOWED_APP_IMPORTS = {
     "core": {"app.core", "app.domain"},
     "domain": set(),
     "exceptions": {"app.domain"},
-    "models": {"app.models", "app.domain"},
+    "infrastructure": {"app.domain"},
     "schemas": {"app.schemas", "app.domain"},
     "rules": {"app.domain"},
-    "repositories": {"app.models", "app.domain"},
+    "repositories": {"app.infrastructure", "app.domain"},
     "services": {
         "app.repositories",
         "app.rules",
-        "app.models",
         "app.schemas",
         "app.domain",
         "app.exceptions",
         "app.core",
     },
-    "dependencies": {"app.core", "app.models", "app.domain"},
+    "dependencies": {"app.core", "app.domain"},
     "routers": {
         "app.dependencies",
         "app.services",
         "app.schemas",
-        "app.models",
+        "app.domain",
         "app.core",
     },
 }
@@ -41,7 +40,7 @@ FORBIDDEN_THIRD_PARTY = {
     "repositories": {"fastapi", "starlette"},
     "services": {"fastapi", "starlette"},
     "routers": {"sqlalchemy"},
-    "models": {"fastapi", "starlette", "pydantic"},
+    "infrastructure": {"fastapi", "starlette", "pydantic"},
 }
 
 FORBIDDEN_CALLS = {

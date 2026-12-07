@@ -4,6 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from app.domain.entities.changes import check_editable_fields
+from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 from app.domain.exceptions import (
     PetHealthLockedError,
@@ -47,6 +48,8 @@ class Pet:
     id: UUID = field(init=False, repr=False)
     created_at: datetime = field(init=False, repr=False)
     updated_at: datetime = field(init=False, repr=False)
+    vaccinations: list[Vaccination] = field(default_factory=list, repr=False)
+    health_checkups: list[HealthCheckup] = field(default_factory=list, repr=False)
 
     @property
     def is_editable(self) -> bool:

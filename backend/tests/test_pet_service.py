@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 
 from app import exceptions as errors
 from app.domain import exceptions as domain_errors
+from app.domain.entities.pet import Pet
 from app.domain.enums.pets import PetStatus
-from app.models import Pet
 from app.schemas.pet import PetCreate, PetListParams, PetUpdate, ShelterPetListParams
 from app.services import pets as service
 

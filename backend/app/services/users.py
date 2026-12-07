@@ -3,13 +3,12 @@ import uuid
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.domain.enums.users import UserRole
+from app.domain.entities.user import Shelter, User
 from app.exceptions import (
     AlreadyOnboardedError,
     EmailAlreadyRegisteredError,
     EmailRequiredError,
 )
-from app.models import Shelter, User
 from app.schemas.user import OnboardingRequest
 
 
@@ -21,9 +20,14 @@ def onboard_user(
     if db.get(User, user_id) is not None:
         raise AlreadyOnboardedError
 
-    user = User(id=user_id, email=email, display_name=data.display_name, role=data.role)
-    if data.role == UserRole.SHELTER:
-        user.shelter = Shelter(**data.shelter.model_dump())
+    shelter = Shelter(**data.shelter.model_dump()) if data.shelter is not None else None
+    user = User(
+        id=user_id,
+        email=email,
+        display_name=data.display_name,
+        role=data.role,
+        shelter=shelter,
+    )
 
     db.add(user)
     try:
@@ -34,5 +38,4 @@ def onboard_user(
             raise AlreadyOnboardedError from exc
         raise EmailAlreadyRegisteredError from exc
 
-    db.refresh(user)
     return user

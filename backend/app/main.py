@@ -6,7 +6,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import get_settings
 from app.core.database import DbSession
 from app.core.exception_handlers import register_exception_handlers
+from app.infrastructure.persistence.mapping import start_mappers
 from app.routers import health, pets, users
+
+start_mappers()
 
 app = FastAPI(title="Pet Adoption API")
 app.add_middleware(

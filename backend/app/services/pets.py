@@ -2,10 +2,10 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+from app.domain.entities.pet import Pet
 from app.domain.enums.pets import PetStatus
 from app.domain.exceptions import PetNotArchivableError, PetNotEditableError
 from app.exceptions import PetNotFoundError
-from app.models import Pet
 from app.repositories import pets as pet_repository
 from app.rules import pets as pet_rules
 from app.schemas.pet import (
@@ -64,7 +64,6 @@ def create_pet(db: Session, shelter_id: uuid.UUID, data: PetCreate) -> Pet:
     pet = Pet(shelter_id=shelter_id, **data.model_dump())
     db.add(pet)
     db.commit()
-    db.refresh(pet)
     return pet
 
 
@@ -85,7 +84,6 @@ def update_pet(
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(pet, field, value)
     db.commit()
-    db.refresh(pet)
     return pet
 
 
@@ -96,5 +94,4 @@ def archive_pet(db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID) -> Pet:
         raise PetNotArchivableError
     pet.status = PetStatus.ARCHIVED
     db.commit()
-    db.refresh(pet)
     return pet

@@ -3,9 +3,10 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.domain.entities.health import HealthCheckup, Vaccination
+from app.domain.entities.pet import Pet
 from app.domain.exceptions import InvalidHealthRecordError, PetHealthLockedError
 from app.exceptions import HealthRecordNotFoundError, PetNotFoundError
-from app.models import HealthCheckup, Pet, Vaccination
 from app.repositories import pets as pet_repository
 from app.rules import health as health_rules
 from app.rules import pets as pet_rules
@@ -54,11 +55,9 @@ def _checkup_problem(record: HealthCheckup) -> tuple[str, str] | None:
 def _add[HealthRecord: (Vaccination, HealthCheckup)](
     db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID, record: HealthRecord
 ) -> HealthRecord:
-    pet = _lock_editable_pet(db, shelter_id, pet_id)
-    record.pet_id = pet.id
+    _lock_editable_pet(db, shelter_id, pet_id)
     db.add(record)
     db.commit()
-    db.refresh(record)
     return record
 
 
@@ -80,7 +79,6 @@ def _update[HealthRecord: (Vaccination, HealthCheckup)](
         db.rollback()
         raise InvalidHealthRecordError(*problem)
     db.commit()
-    db.refresh(record)
     return record
 
 
@@ -99,7 +97,7 @@ def _delete[HealthRecord: (Vaccination, HealthCheckup)](
 def add_vaccination(
     db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID, data: VaccinationCreate
 ) -> Vaccination:
-    return _add(db, shelter_id, pet_id, Vaccination(**data.model_dump()))
+    return _add(db, shelter_id, pet_id, Vaccination(pet_id=pet_id, **data.model_dump()))
 
 
 def update_vaccination(
@@ -129,7 +127,9 @@ def delete_vaccination(
 def add_checkup(
     db: Session, shelter_id: uuid.UUID, pet_id: uuid.UUID, data: CheckupCreate
 ) -> HealthCheckup:
-    return _add(db, shelter_id, pet_id, HealthCheckup(**data.model_dump()))
+    return _add(
+        db, shelter_id, pet_id, HealthCheckup(pet_id=pet_id, **data.model_dump())
+    )
 
 
 def update_checkup(

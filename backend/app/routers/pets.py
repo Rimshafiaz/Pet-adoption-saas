@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query, status
 
 from app.core.database import DbSession
 from app.dependencies import CurrentShelter
-from app.models import Pet
+from app.domain.entities.pet import Pet
 from app.schemas.pet import (
     PetCreate,
     PetDetail,

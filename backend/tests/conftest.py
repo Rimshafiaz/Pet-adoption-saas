@@ -6,6 +6,10 @@ import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
+from app.infrastructure.persistence.mapping import start_mappers
+
+start_mappers()
+
 os.environ["SUPABASE_URL"] = "https://test-project.supabase.co"
 os.environ.setdefault(
     "DATABASE_URL", "postgresql+psycopg://test:test@localhost:5432/test"
@@ -63,8 +67,8 @@ def db(test_engine) -> Iterator[Session]:
 
 
 def _add_user(db: Session, role: str, name: str) -> uuid.UUID:
+    from app.domain.entities.user import Shelter, User
     from app.domain.enums.users import UserRole
-    from app.models import Shelter, User
 
     user_id = uuid.uuid4()
     user = User(
@@ -72,9 +76,8 @@ def _add_user(db: Session, role: str, name: str) -> uuid.UUID:
         email=f"{user_id}@example.test",
         display_name=name,
         role=UserRole(role),
+        shelter=Shelter(city="Leeds") if role == UserRole.SHELTER else None,
     )
-    if user.role == UserRole.SHELTER:
-        user.shelter = Shelter(city="Leeds")
     db.add(user)
     db.flush()
     return user_id

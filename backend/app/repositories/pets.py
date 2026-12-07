@@ -1,12 +1,20 @@
 import uuid
 
 from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, class_mapper, selectinload
+from sqlalchemy.orm.interfaces import LoaderOption
 
+from app.domain.entities.pet import Pet
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, Species
-from app.models import Pet
+from app.infrastructure.persistence.tables import pets
 
-HEALTH_RECORDS = (selectinload(Pet.vaccinations), selectinload(Pet.health_checkups))
+
+def _health_records() -> tuple[LoaderOption, LoaderOption]:
+    relationships = class_mapper(Pet).relationships
+    return (
+        selectinload(relationships["vaccinations"].class_attribute),
+        selectinload(relationships["health_checkups"].class_attribute),
+    )
 
 
 def _paginate(
@@ -14,7 +22,7 @@ def _paginate(
 ) -> tuple[list[Pet], int]:
     total = db.scalar(select(func.count()).select_from(statement.subquery()))
     items = db.scalars(
-        statement.order_by(Pet.created_at.desc(), Pet.id.desc())
+        statement.order_by(pets.c.created_at.desc(), pets.c.id.desc())
         .limit(limit)
         .offset(offset)
     ).all()
@@ -33,25 +41,25 @@ def list_public(
     limit: int,
     offset: int,
 ) -> tuple[list[Pet], int]:
-    statement = select(Pet).where(Pet.status == status)
+    statement = select(Pet).where(pets.c.status == status)
     if species is not None:
-        statement = statement.where(Pet.species == species)
+        statement = statement.where(pets.c.species == species)
     if size is not None:
-        statement = statement.where(Pet.size == size)
+        statement = statement.where(pets.c.size == size)
     if sex is not None:
-        statement = statement.where(Pet.sex == sex)
+        statement = statement.where(pets.c.sex == sex)
     if min_age_months is not None:
-        statement = statement.where(Pet.age_months >= min_age_months)
+        statement = statement.where(pets.c.age_months >= min_age_months)
     if max_age_months is not None:
-        statement = statement.where(Pet.age_months <= max_age_months)
+        statement = statement.where(pets.c.age_months <= max_age_months)
     return _paginate(db, statement, limit, offset)
 
 
 def get_public(db: Session, pet_id: uuid.UUID) -> Pet | None:
     return db.scalar(
         select(Pet)
-        .where(Pet.id == pet_id, Pet.status != PetStatus.ARCHIVED)
-        .options(*HEALTH_RECORDS)
+        .where(pets.c.id == pet_id, pets.c.status != PetStatus.ARCHIVED)
+        .options(*_health_records())
     )
 
 
@@ -63,9 +71,9 @@ def list_for_shelter(
     limit: int,
     offset: int,
 ) -> tuple[list[Pet], int]:
-    statement = select(Pet).where(Pet.shelter_id == shelter_id)
+    statement = select(Pet).where(pets.c.shelter_id == shelter_id)
     if status is not None:
-        statement = statement.where(Pet.status == status)
+        statement = statement.where(pets.c.status == status)
     return _paginate(db, statement, limit, offset)
 
 
@@ -77,9 +85,9 @@ def get_for_shelter(
     for_update: bool = False,
     with_health: bool = False,
 ) -> Pet | None:
-    statement = select(Pet).where(Pet.id == pet_id, Pet.shelter_id == shelter_id)
+    statement = select(Pet).where(pets.c.id == pet_id, pets.c.shelter_id == shelter_id)
     if for_update:
         statement = statement.with_for_update()
     if with_health:
-        statement = statement.options(*HEALTH_RECORDS)
+        statement = statement.options(*_health_records())
     return db.scalar(statement)

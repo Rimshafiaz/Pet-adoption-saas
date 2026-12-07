@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response, status
 
 from app.core.database import DbSession
 from app.dependencies import CurrentShelter
-from app.models import HealthCheckup, Vaccination
+from app.domain.entities.health import HealthCheckup, Vaccination
 from app.schemas.health import (
     CheckupCreate,
     CheckupRead,

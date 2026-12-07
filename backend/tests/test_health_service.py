@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from app import exceptions as errors
 from app.domain import exceptions as domain_errors
+from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.enums.pets import PetStatus
-from app.models import HealthCheckup, Vaccination
 from app.schemas.health import (
     CheckupCreate,
     CheckupUpdate,

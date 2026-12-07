@@ -4,14 +4,14 @@ from sqlalchemy import create_engine, pool
 
 from alembic import context
 from app.core.config import get_settings
-from app.models import Base
+from app.infrastructure.persistence.tables import metadata
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = Base.metadata
+target_metadata = metadata
 
 
 def include_object(object, name, type_, reflected, compare_to):

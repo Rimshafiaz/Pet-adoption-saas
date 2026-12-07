@@ -10,13 +10,13 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal
-from app.models import (
-    AdoptionApplication,
-    HealthCheckup,
-    Pet,
-    Shelter,
-    User,
-    Vaccination,
+from app.infrastructure.persistence.tables import (
+    adoption_applications,
+    health_checkups,
+    pets,
+    shelters,
+    users,
+    vaccinations,
 )
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -789,12 +789,12 @@ def ensure_auth_account(client: httpx.Client, key: str, email: str) -> uuid.UUID
     return uuid.UUID(response.json()["user"]["id"])
 
 
-def insert_missing(db, model, rows: list[dict]) -> int:
+def insert_missing(db, table, rows: list[dict]) -> int:
     if not rows:
         return 0
-    key = list(model.__table__.primary_key.columns)
+    key = list(table.primary_key.columns)
     statement = (
-        insert(model)
+        insert(table)
         .values(rows)
         .on_conflict_do_nothing(index_elements=[column.name for column in key])
         .returning(*key)
@@ -817,7 +817,9 @@ def main() -> None:
 
     with SessionLocal() as db:
         test_email = read_env(ACCOUNTS_FILE)["TEST_ADOPTER_EMAIL"]
-        user_ids["test"] = db.scalar(select(User.id).where(User.email == test_email))
+        user_ids["test"] = db.scalar(
+            select(users.c.id).where(users.c.email == test_email)
+        )
         if user_ids["test"] is None:
             raise SystemExit(
                 "Test adopter account is not onboarded; run the T3.6 setup first."
@@ -826,7 +828,7 @@ def main() -> None:
         added = {
             "users": insert_missing(
                 db,
-                User,
+                users,
                 [
                     {
                         "id": user_ids[k],
@@ -842,7 +844,7 @@ def main() -> None:
         }
         added["shelters"] = insert_missing(
             db,
-            Shelter,
+            shelters,
             [
                 {
                     "user_id": user_ids[k],
@@ -908,12 +910,12 @@ def main() -> None:
                     }
                 )
 
-        added["pets"] = insert_missing(db, Pet, pet_rows)
-        added["vaccinations"] = insert_missing(db, Vaccination, vaccination_rows)
-        added["health_checkups"] = insert_missing(db, HealthCheckup, checkup_rows)
+        added["pets"] = insert_missing(db, pets, pet_rows)
+        added["vaccinations"] = insert_missing(db, vaccinations, vaccination_rows)
+        added["health_checkups"] = insert_missing(db, health_checkups, checkup_rows)
         added["adoption_applications"] = insert_missing(
             db,
-            AdoptionApplication,
+            adoption_applications,
             [
                 {
                     "id": seed_id("application", a["key"]),
