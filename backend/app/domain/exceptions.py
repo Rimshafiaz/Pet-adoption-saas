@@ -22,3 +22,19 @@ class FieldValidationError(AppError):
     def __init__(self, field: str, message: str) -> None:
         super().__init__(message)
         self.field = field
+
+
+class PetNotEditableError(ConflictError):
+    message = "Adopted or archived pets cannot be edited"
+
+
+class PetNotArchivableError(ConflictError):
+    message = "Only available pets can be archived"
+
+
+class PetHealthLockedError(ConflictError):
+    message = "Health records of adopted or archived pets cannot be changed"
+
+
+class InvalidHealthRecordError(FieldValidationError):
+    pass

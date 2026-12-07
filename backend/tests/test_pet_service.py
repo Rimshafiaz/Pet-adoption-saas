@@ -7,7 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import exceptions as errors
-from app.enums.pets import PetStatus
+from app.domain import exceptions as domain_errors
+from app.domain.enums.pets import PetStatus
 from app.models import Pet
 from app.schemas.pet import PetCreate, PetListParams, PetUpdate, ShelterPetListParams
 from app.services import pets as service
@@ -216,7 +217,7 @@ def test_adopted_and_archived_pets_are_read_only(
     db: Session, shelter: uuid.UUID, status: PetStatus
 ):
     pet = add_pet(db, shelter, name="Locked", status=status)
-    with pytest.raises(errors.PetNotEditableError):
+    with pytest.raises(domain_errors.PetNotEditableError):
         service.update_pet(db, shelter, pet.id, PetUpdate(name="Changed"))
 
 
@@ -231,8 +232,8 @@ def test_reserved_pet_can_still_be_edited(db: Session, shelter: uuid.UUID):
 def test_archive_only_available_pets(db: Session, shelter: uuid.UUID):
     pet = add_pet(db, shelter, name="Archive me")
     assert service.archive_pet(db, shelter, pet.id).status == PetStatus.ARCHIVED
-    with pytest.raises(errors.PetNotArchivableError):
+    with pytest.raises(domain_errors.PetNotArchivableError):
         service.archive_pet(db, shelter, pet.id)
     reserved = add_pet(db, shelter, name="Reserved", status=PetStatus.RESERVED)
-    with pytest.raises(errors.PetNotArchivableError):
+    with pytest.raises(domain_errors.PetNotArchivableError):
         service.archive_pet(db, shelter, reserved.id)

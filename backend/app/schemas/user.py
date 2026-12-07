@@ -4,7 +4,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.enums.users import UserRole
+from app.domain.enums.users import UserRole
 
 
 class ShelterProfileIn(BaseModel):

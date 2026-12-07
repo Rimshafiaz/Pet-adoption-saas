@@ -6,7 +6,8 @@ from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from app import exceptions as errors
-from app.enums.pets import PetStatus
+from app.domain import exceptions as domain_errors
+from app.domain.enums.pets import PetStatus
 from app.models import HealthCheckup, Vaccination
 from app.schemas.health import (
     CheckupCreate,
@@ -134,13 +135,13 @@ def test_health_records_of_locked_pets_are_read_only(db, shelter, pet, status):
     vaccination = vaccinate(db, shelter, pet)
     checkup = check_up(db, shelter, pet)
     lock(db, pet, status)
-    with pytest.raises(errors.PetHealthLockedError):
+    with pytest.raises(domain_errors.PetHealthLockedError):
         vaccinate(db, shelter, pet)
-    with pytest.raises(errors.PetHealthLockedError):
+    with pytest.raises(domain_errors.PetHealthLockedError):
         health.update_vaccination(
             db, shelter, pet.id, vaccination.id, VaccinationUpdate(vaccine_name="X")
         )
-    with pytest.raises(errors.PetHealthLockedError):
+    with pytest.raises(domain_errors.PetHealthLockedError):
         health.delete_checkup(db, shelter, pet.id, checkup.id)
 
 
@@ -171,7 +172,7 @@ def test_vaccination_partial_update_validates_combined_dates(
     db, shelter, pet, stored, change
 ):
     record = vaccinate(db, shelter, pet, **stored)
-    with pytest.raises(errors.InvalidHealthRecordError):
+    with pytest.raises(domain_errors.InvalidHealthRecordError):
         health.update_vaccination(
             db, shelter, pet.id, record.id, VaccinationUpdate(**change)
         )
@@ -200,7 +201,7 @@ def test_checkup_partial_update_validates_combined_dates(
     db, shelter, pet, stored, change
 ):
     record = check_up(db, shelter, pet, **stored)
-    with pytest.raises(errors.InvalidHealthRecordError):
+    with pytest.raises(domain_errors.InvalidHealthRecordError):
         health.update_checkup(db, shelter, pet.id, record.id, CheckupUpdate(**change))
     db.refresh(record)
     assert (record.checkup_date, record.next_checkup_date) == (

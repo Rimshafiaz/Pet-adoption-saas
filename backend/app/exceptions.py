@@ -1,9 +1,4 @@
-from app.core.exceptions import (
-    BadRequestError,
-    ConflictError,
-    FieldValidationError,
-    NotFoundError,
-)
+from app.domain.exceptions import BadRequestError, ConflictError, NotFoundError
 
 
 class AlreadyOnboardedError(ConflictError):
@@ -22,21 +17,5 @@ class PetNotFoundError(NotFoundError):
     message = "Pet not found"
 
 
-class PetNotEditableError(ConflictError):
-    message = "Adopted or archived pets cannot be edited"
-
-
-class PetNotArchivableError(ConflictError):
-    message = "Only available pets can be archived"
-
-
 class HealthRecordNotFoundError(NotFoundError):
     message = "Health record not found"
-
-
-class PetHealthLockedError(ConflictError):
-    message = "Health records of adopted or archived pets cannot be changed"
-
-
-class InvalidHealthRecordError(FieldValidationError):
-    pass

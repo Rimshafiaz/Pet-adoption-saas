@@ -12,7 +12,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.enums.applications import ApplicationStatus, HousingType
+from app.domain.enums.applications import ApplicationStatus, HousingType
 from app.models.base import Base, enum_column_type
 from app.models.pet import Pet
 from app.models.user import User

@@ -5,7 +5,7 @@ from fastapi import Depends, HTTPException, status
 
 from app.core.auth import CurrentClaims
 from app.core.database import DbSession
-from app.enums.users import UserRole
+from app.domain.enums.users import UserRole
 from app.models import User
 
 

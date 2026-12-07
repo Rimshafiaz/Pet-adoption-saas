@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from app.enums.pets import PetStatus
+from app.domain.enums.pets import PetStatus
 from app.rules import health as health_rules
 from app.rules import pets as pet_rules
 

@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.enums.users import UserRole
+from app.domain.enums.users import UserRole
 from app.exceptions import (
     AlreadyOnboardedError,
     EmailAlreadyRegisteredError,

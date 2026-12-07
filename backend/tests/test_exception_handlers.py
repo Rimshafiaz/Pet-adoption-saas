@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.exception_handlers import register_exception_handlers
-from app.core.exceptions import (
+from app.domain.exceptions import (
     AppError,
     BadRequestError,
     ConflictError,

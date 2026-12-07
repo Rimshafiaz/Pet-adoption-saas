@@ -6,23 +6,23 @@ import pytest
 APP = Path(__file__).resolve().parents[1] / "app"
 
 ALLOWED_APP_IMPORTS = {
-    "core": {"app.core"},
-    "enums": set(),
-    "exceptions": {"app.core.exceptions"},
-    "models": {"app.models", "app.enums"},
-    "schemas": {"app.schemas", "app.enums"},
-    "rules": {"app.enums", "app.core.exceptions"},
-    "repositories": {"app.models", "app.enums"},
+    "core": {"app.core", "app.domain"},
+    "domain": set(),
+    "exceptions": {"app.domain"},
+    "models": {"app.models", "app.domain"},
+    "schemas": {"app.schemas", "app.domain"},
+    "rules": {"app.domain"},
+    "repositories": {"app.models", "app.domain"},
     "services": {
         "app.repositories",
         "app.rules",
         "app.models",
         "app.schemas",
-        "app.enums",
+        "app.domain",
         "app.exceptions",
         "app.core",
     },
-    "dependencies": {"app.core", "app.models", "app.enums"},
+    "dependencies": {"app.core", "app.models", "app.domain"},
     "routers": {
         "app.dependencies",
         "app.services",
@@ -35,7 +35,7 @@ ALLOWED_APP_IMPORTS = {
 FRAMEWORKS = {"fastapi", "starlette", "sqlalchemy", "pydantic", "pydantic_settings"}
 
 FORBIDDEN_THIRD_PARTY = {
-    "enums": FRAMEWORKS,
+    "domain": FRAMEWORKS,
     "exceptions": FRAMEWORKS,
     "rules": FRAMEWORKS,
     "repositories": {"fastapi", "starlette"},
@@ -56,8 +56,6 @@ FORBIDDEN_CALLS = {
     },
     "repositories": {"commit", "rollback"},
 }
-
-PURE_MODULES = ["core/exceptions.py"]
 
 
 def layer_of(path: Path) -> str:
@@ -135,9 +133,3 @@ def test_forbidden_session_calls(layer: str):
         & FORBIDDEN_CALLS[layer]
     }
     assert offenders == set()
-
-
-@pytest.mark.parametrize("relative", PURE_MODULES)
-def test_pure_core_modules_import_no_frameworks(relative: str):
-    imports = imported_modules(ast.parse((APP / relative).read_text()))
-    assert {m for m in imports if within(m, FRAMEWORKS)} == set()

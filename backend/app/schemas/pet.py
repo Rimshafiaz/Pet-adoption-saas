@@ -4,7 +4,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
-from app.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
+from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 from app.schemas.health import CheckupRead, VaccinationRead
 
 MAX_AGE_MONTHS = 600

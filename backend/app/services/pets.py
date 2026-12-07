@@ -2,8 +2,9 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from app.enums.pets import PetStatus
-from app.exceptions import PetNotArchivableError, PetNotEditableError, PetNotFoundError
+from app.domain.enums.pets import PetStatus
+from app.domain.exceptions import PetNotArchivableError, PetNotEditableError
+from app.exceptions import PetNotFoundError
 from app.models import Pet
 from app.repositories import pets as pet_repository
 from app.rules import pets as pet_rules

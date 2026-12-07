@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.enums.pets import PetSex, PetSize, PetStatus, Species
+from app.domain.enums.pets import PetSex, PetSize, PetStatus, Species
 from app.models import Pet
 
 HEALTH_RECORDS = (selectinload(Pet.vaccinations), selectinload(Pet.health_checkups))

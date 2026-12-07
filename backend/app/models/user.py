@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.enums.users import UserRole
+from app.domain.enums.users import UserRole
 from app.models.base import Base, enum_column_type
 
 

@@ -1,4 +1,4 @@
-from app.enums.pets import PetStatus
+from app.domain.enums.pets import PetStatus
 
 EDITABLE_STATUSES = frozenset({PetStatus.AVAILABLE, PetStatus.RESERVED})
 

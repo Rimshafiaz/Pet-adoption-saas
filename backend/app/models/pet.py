@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
+from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 from app.models.base import Base, enum_column_type
 
 if TYPE_CHECKING:

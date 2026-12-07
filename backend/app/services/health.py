@@ -3,12 +3,8 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.exceptions import (
-    HealthRecordNotFoundError,
-    InvalidHealthRecordError,
-    PetHealthLockedError,
-    PetNotFoundError,
-)
+from app.domain.exceptions import InvalidHealthRecordError, PetHealthLockedError
+from app.exceptions import HealthRecordNotFoundError, PetNotFoundError
 from app.models import HealthCheckup, Pet, Vaccination
 from app.repositories import pets as pet_repository
 from app.rules import health as health_rules
