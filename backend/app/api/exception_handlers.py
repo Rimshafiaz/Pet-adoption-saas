@@ -3,6 +3,12 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
+from app.application.exceptions import (
+    PhotoStorageError,
+    PhotoStorageNotConfiguredError,
+    PhotoTooLargeError,
+    UnsupportedPhotoTypeError,
+)
 from app.domain.exceptions import (
     AppError,
     BadRequestError,
@@ -15,6 +21,10 @@ STATUS_CODES: dict[type[AppError], int] = {
     NotFoundError: status.HTTP_404_NOT_FOUND,
     ConflictError: status.HTTP_409_CONFLICT,
     BadRequestError: status.HTTP_400_BAD_REQUEST,
+    PhotoTooLargeError: status.HTTP_413_CONTENT_TOO_LARGE,
+    UnsupportedPhotoTypeError: status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    PhotoStorageError: status.HTTP_502_BAD_GATEWAY,
+    PhotoStorageNotConfiguredError: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
 

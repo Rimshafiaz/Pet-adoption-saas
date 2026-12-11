@@ -23,11 +23,19 @@ FRAMEWORKS = {
     "pydantic",
     "pydantic_settings",
     "jwt",
+    "cloudinary",
 }
 
 FORBIDDEN_THIRD_PARTY = {
     "domain": FRAMEWORKS,
-    "application": {"fastapi", "starlette", "sqlalchemy", "psycopg", "jwt"},
+    "application": {
+        "fastapi",
+        "starlette",
+        "sqlalchemy",
+        "psycopg",
+        "jwt",
+        "cloudinary",
+    },
     "infrastructure": {"fastapi", "starlette"},
     "api": {"psycopg"},
 }

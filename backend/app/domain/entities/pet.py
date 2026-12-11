@@ -5,6 +5,7 @@ from uuid import UUID
 
 from app.domain.entities.changes import check_editable_fields
 from app.domain.entities.health import HealthCheckup, Vaccination
+from app.domain.entities.photo import PetPhoto
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 from app.domain.exceptions import (
     PetHealthLockedError,
@@ -12,7 +13,11 @@ from app.domain.exceptions import (
     PetNotAvailableError,
     PetNotEditableError,
     PetNotReservedError,
+    PetPhotosLockedError,
+    PhotoLimitReachedError,
 )
+
+MAX_PHOTOS = 10
 
 EDITABLE_STATUSES = frozenset({PetStatus.AVAILABLE, PetStatus.RESERVED})
 EDITABLE_FIELDS = frozenset(
@@ -52,6 +57,7 @@ class Pet:
     updated_at: datetime = field(init=False, repr=False)
     vaccinations: list[Vaccination] = field(default_factory=list, repr=False)
     health_checkups: list[HealthCheckup] = field(default_factory=list, repr=False)
+    photos: list[PetPhoto] = field(default_factory=list, repr=False)
 
     @property
     def is_editable(self) -> bool:
@@ -92,3 +98,64 @@ class Pet:
         self.status = PetStatus.ADOPTED
         self.adopter_id = adopter_id
         self.adopted_at = datetime.now(UTC)
+
+    @property
+    def primary_photo(self) -> PetPhoto | None:
+        return next((photo for photo in self.photos if photo.is_primary), None)
+
+    @property
+    def primary_photo_url(self) -> str | None:
+        primary = self.primary_photo
+        return primary.url if primary is not None else None
+
+    def find_photo(self, photo_id: UUID) -> PetPhoto | None:
+        return next((photo for photo in self.photos if photo.id == photo_id), None)
+
+    def add_photo(self, photo: PetPhoto) -> None:
+        self.ensure_photos_editable()
+        if "id" in vars(photo):
+            raise ValueError("Only new photos can be added")
+        if photo.pet_id != self.id:
+            raise ValueError("Photo does not belong to this pet")
+        if any(existing is photo for existing in self.photos):
+            raise ValueError("Photo is already attached to this pet")
+        if len(self.photos) >= MAX_PHOTOS:
+            raise PhotoLimitReachedError
+        photo.is_primary = self.primary_photo is None
+        self.photos.append(photo)
+
+    def remove_photo(self, photo: PetPhoto) -> None:
+        self.ensure_photos_editable()
+        self._ensure_attached(photo)
+        self.photos.remove(photo)
+
+    def demote_primary_photo(self) -> PetPhoto | None:
+        self.ensure_photos_editable()
+        primary = self.primary_photo
+        if primary is not None:
+            primary.is_primary = False
+        return primary
+
+    def promote_photo(self, photo: PetPhoto) -> None:
+        self.ensure_photos_editable()
+        self._ensure_attached(photo)
+        primary = self.primary_photo
+        if primary is not None and primary is not photo:
+            raise ValueError("Demote the current primary photo first")
+        photo.is_primary = True
+
+    def promote_earliest_photo(self) -> PetPhoto | None:
+        self.ensure_photos_editable()
+        if not self.photos or self.primary_photo is not None:
+            return None
+        earliest = min(self.photos, key=lambda photo: (photo.created_at, photo.id))
+        earliest.is_primary = True
+        return earliest
+
+    def ensure_photos_editable(self) -> None:
+        if not self.is_editable:
+            raise PetPhotosLockedError
+
+    def _ensure_attached(self, photo: PetPhoto) -> None:
+        if not any(existing is photo for existing in self.photos):
+            raise ValueError("Photo does not belong to this pet")

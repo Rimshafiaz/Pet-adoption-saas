@@ -5,10 +5,12 @@ from sqlalchemy.orm import registry, relationship
 from app.domain.entities.adoption_application import AdoptionApplication
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
+from app.domain.entities.photo import PetPhoto
 from app.domain.entities.user import Shelter, User
 from app.infrastructure.persistence.tables import (
     adoption_applications,
     health_checkups,
+    pet_photos,
     pets,
     shelters,
     users,
@@ -31,6 +33,7 @@ def start_mappers() -> None:
     mapper_registry.map_imperatively(
         HealthCheckup, health_checkups, eager_defaults=True
     )
+    mapper_registry.map_imperatively(PetPhoto, pet_photos, eager_defaults=True)
     mapper_registry.map_imperatively(
         Pet,
         pets,
@@ -47,6 +50,16 @@ def start_mappers() -> None:
                 cascade="all, delete-orphan",
                 passive_deletes=True,
                 order_by=health_checkups.c.checkup_date.desc(),
+            ),
+            "photos": relationship(
+                PetPhoto,
+                cascade="all, delete-orphan",
+                passive_deletes=True,
+                order_by=[
+                    pet_photos.c.is_primary.desc(),
+                    pet_photos.c.created_at,
+                    pet_photos.c.id,
+                ],
             ),
         },
     )

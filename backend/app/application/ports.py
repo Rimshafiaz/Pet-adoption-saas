@@ -1,4 +1,5 @@
 from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import date
 from typing import Protocol
 from uuid import UUID
@@ -16,6 +17,18 @@ from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.pet import Pet
 from app.domain.entities.user import User
 from app.domain.enums.pets import PetStatus
+
+
+@dataclass(frozen=True)
+class StoredPhoto:
+    url: str
+    public_id: str
+
+
+class PhotoStorage(Protocol):
+    def upload(self, content: bytes, key: str) -> StoredPhoto: ...
+
+    def delete(self, public_id: str) -> None: ...
 
 
 class UnitOfWork(Protocol):
@@ -53,6 +66,10 @@ class PetRepository(Protocol):
         lock: bool = False,
         with_health: bool = False,
     ) -> Pet | None: ...
+
+
+class PhotoRepository(Protocol):
+    def flush(self) -> None: ...
 
 
 class HealthRecordRepository(Protocol):

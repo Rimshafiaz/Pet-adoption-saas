@@ -102,6 +102,25 @@ uv run python -m scripts.seed
 
 Creates three fictional shelters (Lahore and Gujranwala) and two adopters as Supabase accounts via public sign-up, then inserts 24 pets with health records and a few adoption applications. It is idempotent: records have fixed IDs and existing rows are never overwritten or deleted, so it can be run repeatedly. Requires `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `frontend/.env.local`; generated account passwords are stored in the git-ignored `backend/.env.test-accounts`.
 
+### Cleaning up orphaned photos
+
+If storage cleanup fails after an upload or delete, an image can remain in Cloudinary with no `pet_photos` row (a WARNING log line names it). The reconciliation script finds these:
+
+```bash
+cd backend
+uv run python -m scripts.reconcile_photos
+```
+
+The default is a dry run: it lists images under `pet-adoption/{ENV}/`, compares them with every `cloudinary_public_id` in the database (over a read-only connection) and reports orphans without deleting anything. It also prints a confirmation target such as `development@db.example.com:5432/postgres` (environment, host, port and the database name reported by the server; never credentials).
+
+To delete, pass that exact target:
+
+```bash
+uv run python -m scripts.reconcile_photos --delete --expected-target 'development@db.example.com:5432/postgres'
+```
+
+Only images under the current environment's prefix, unreferenced by any row and at least one hour old are deleted. Deletion is refused if the target does not match the connected database, if the database identity cannot be verified (the URL must include an explicit host and port), or if the database references no images under the prefix while Cloudinary holds some (a sign of the wrong database). Any configuration, database or listing failure stops the run before anything is deleted.
+
 ## Testing
 
 ```bash

@@ -3,6 +3,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.exception_handlers import register_exception_handlers
+from app.application.exceptions import (
+    PhotoStorageError,
+    PhotoStorageNotConfiguredError,
+    PhotoTooLargeError,
+    UnsupportedPhotoTypeError,
+)
+from app.domain import exceptions as domain
 from app.domain.exceptions import (
     AppError,
     BadRequestError,
@@ -22,6 +29,10 @@ ERRORS: dict[str, AppError] = {
     "bad-request": BadRequestError("Missing input"),
     "field": FieldValidationError("end", "end cannot be before start"),
     "unmapped": AppError("Not mapped"),
+    "too-large": PhotoTooLargeError(),
+    "unsupported": UnsupportedPhotoTypeError(),
+    "storage-failed": PhotoStorageError(),
+    "storage-unconfigured": PhotoStorageNotConfiguredError(),
 }
 
 
@@ -43,6 +54,10 @@ def client() -> TestClient:
         ("not-found", 404, "Thing not found"),
         ("conflict", 409, "Already done"),
         ("bad-request", 400, "Missing input"),
+        ("too-large", 413, "Photos must be 5 MB or smaller"),
+        ("unsupported", 415, "Photos must be JPEG, PNG or WebP images"),
+        ("storage-failed", 502, "Photo storage failed"),
+        ("storage-unconfigured", 503, "Photo storage is not configured"),
         (
             "field",
             422,
@@ -70,3 +85,17 @@ def test_subclass_uses_its_default_message_unless_overridden():
     assert ThingMissingError().message == "Thing not found"
     assert str(ThingMissingError()) == "Thing not found"
     assert ThingMissingError("Other").message == "Other"
+
+
+def test_photo_failures_are_not_domain_categories():
+    for error in (
+        PhotoTooLargeError,
+        UnsupportedPhotoTypeError,
+        PhotoStorageError,
+        PhotoStorageNotConfiguredError,
+    ):
+        assert error.__module__ == "app.application.exceptions"
+        assert not issubclass(
+            error,
+            (domain.NotFoundError, domain.ConflictError, domain.BadRequestError),
+        )

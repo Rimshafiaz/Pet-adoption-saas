@@ -1,19 +1,15 @@
-import threading
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 import pytest
-from sqlalchemy import Engine, delete, insert, select, text
+from sqlalchemy import Engine, delete, insert, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_adoption_service, get_pet_service
 from app.application.services.adoption import AdoptionService
-from app.domain.entities.user import Shelter, User
-from app.domain.enums.users import UserRole
 from app.domain.exceptions import (
-    AppError,
     InvalidApplicationTransitionError,
     PetNotArchivableError,
     PetNotAvailableError,
@@ -21,14 +17,16 @@ from app.domain.exceptions import (
 )
 from app.infrastructure.persistence.tables import (
     adoption_applications,
-    auth_users,
     pets,
     shelters,
     users,
 )
+from tests.committed_fixtures import (
+    add_committed_accounts,
+    delete_committed_accounts,
+    race,
+)
 from tests.db_guard import is_disposable_database
-
-TIMEOUT_SECONDS = 30
 
 
 @dataclass
@@ -44,16 +42,6 @@ SEED_MISSING = (
     "non-disposable database. Seed it with `uv run python -m scripts.seed`, "
     "or run the suite against the Docker test database."
 )
-
-
-def _test_account(user_id: uuid.UUID, role: UserRole) -> User:
-    return User(
-        id=user_id,
-        email=f"{user_id}@example.test",
-        display_name=f"Concurrency test {role.value}",
-        role=role,
-        shelter=Shelter(city="Concurrency") if role == UserRole.SHELTER else None,
-    )
 
 
 def _insert_adoption(
@@ -103,16 +91,7 @@ def _cleanup(
                 )
             )
             connection.execute(delete(pets).where(pets.c.id == pet_id))
-            if created_accounts:
-                connection.execute(
-                    delete(shelters).where(shelters.c.user_id.in_(created_accounts))
-                )
-                connection.execute(
-                    delete(users).where(users.c.id.in_(created_accounts))
-                )
-                connection.execute(
-                    delete(auth_users).where(auth_users.c.id.in_(created_accounts))
-                )
+            delete_committed_accounts(connection, created_accounts)
     except SQLAlchemyError as exc:
         raise RuntimeError(
             "Concurrency fixture cleanup failed; remove manually: "
@@ -134,10 +113,7 @@ def temporary_adoption(test_engine: Engine) -> Iterator[TemporaryAdoption]:
         account_ids = [uuid.uuid4() for _ in range(3)]
         shelter_id, *adopter_ids = account_ids
         with Session(test_engine) as session, session.begin():
-            session.execute(insert(auth_users), [{"id": i} for i in account_ids])
-            session.add(_test_account(shelter_id, UserRole.SHELTER))
-            session.add_all(_test_account(i, UserRole.ADOPTER) for i in adopter_ids)
-            session.flush()
+            add_committed_accounts(session, shelter_id, adopter_ids)
             _insert_adoption(session, shelter_id, pet_id, adopter_ids, application_ids)
         created_accounts = account_ids
     else:
@@ -158,32 +134,6 @@ def temporary_adoption(test_engine: Engine) -> Iterator[TemporaryAdoption]:
         yield TemporaryAdoption(shelter_id, pet_id, adopter_ids, application_ids)
     finally:
         _cleanup(test_engine, pet_id, application_ids, created_accounts)
-
-
-def race(engine: Engine, *actions: Callable[[Session], object]) -> list[object]:
-    barrier = threading.Barrier(len(actions), timeout=TIMEOUT_SECONDS)
-    outcomes: list[object] = [None] * len(actions)
-
-    def run(index: int, action: Callable[[Session], object]) -> None:
-        with Session(engine, expire_on_commit=False) as session:
-            session.execute(text("SET LOCAL lock_timeout = '10s'"))
-            barrier.wait()
-            try:
-                action(session)
-                outcomes[index] = "ok"
-            except (AppError, SQLAlchemyError) as exc:
-                outcomes[index] = exc
-
-    threads = [
-        threading.Thread(target=run, args=(index, action))
-        for index, action in enumerate(actions)
-    ]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join(TIMEOUT_SECONDS)
-    assert not any(thread.is_alive() for thread in threads), "race did not finish"
-    return outcomes
 
 
 def state(engine: Engine, adoption: TemporaryAdoption) -> tuple[str, list[str]]:

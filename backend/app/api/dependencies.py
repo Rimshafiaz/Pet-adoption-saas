@@ -5,21 +5,26 @@ from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.auth import CurrentClaims
+from app.application.ports import PhotoStorage
 from app.application.services.adoption import AdoptionService
 from app.application.services.dashboard import DashboardService
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
+from app.application.services.photos import PhotoService
 from app.application.services.users import UserService
 from app.domain.entities.user import User
 from app.domain.enums.users import UserRole
+from app.infrastructure.config import get_settings
 from app.infrastructure.persistence.database import get_db
 from app.infrastructure.persistence.repositories import (
     SqlAlchemyAdoptionApplicationRepository,
     SqlAlchemyHealthRecordRepository,
     SqlAlchemyPetRepository,
+    SqlAlchemyPhotoRepository,
     SqlAlchemyShelterDashboardRepository,
     SqlAlchemyUserRepository,
 )
+from app.infrastructure.photo_storage import photo_storage_from_settings
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -85,3 +90,19 @@ AdoptionServiceDep = Annotated[AdoptionService, Depends(get_adoption_service)]
 HealthRecordServiceDep = Annotated[
     HealthRecordService, Depends(get_health_record_service)
 ]
+
+
+def get_photo_storage() -> PhotoStorage:
+    return photo_storage_from_settings(get_settings())
+
+
+PhotoStorageDep = Annotated[PhotoStorage, Depends(get_photo_storage)]
+
+
+def get_photo_service(db: DbSession, storage: PhotoStorageDep) -> PhotoService:
+    return PhotoService(
+        SqlAlchemyPetRepository(db), SqlAlchemyPhotoRepository(db), storage, db
+    )
+
+
+PhotoServiceDep = Annotated[PhotoService, Depends(get_photo_service)]

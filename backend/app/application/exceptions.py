@@ -1,4 +1,9 @@
-from app.domain.exceptions import BadRequestError, ConflictError, NotFoundError
+from app.domain.exceptions import (
+    AppError,
+    BadRequestError,
+    ConflictError,
+    NotFoundError,
+)
 
 
 class AlreadyOnboardedError(ConflictError):
@@ -27,3 +32,23 @@ class AdoptionApplicationNotFoundError(NotFoundError):
 
 class DuplicateAdoptionApplicationError(ConflictError):
     message = "You already have a pending application for this pet"
+
+
+class PhotoNotFoundError(NotFoundError):
+    message = "Photo not found"
+
+
+class PhotoTooLargeError(AppError):
+    message = "Photos must be 5 MB or smaller"
+
+
+class UnsupportedPhotoTypeError(AppError):
+    message = "Photos must be JPEG, PNG or WebP images"
+
+
+class PhotoStorageNotConfiguredError(AppError):
+    message = "Photo storage is not configured"
+
+
+class PhotoStorageError(AppError):
+    message = "Photo storage failed"

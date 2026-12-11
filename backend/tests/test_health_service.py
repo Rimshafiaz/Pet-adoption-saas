@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, date, datetime
 
 import pytest
-from sqlalchemy import event
+from sqlalchemy import event, insert, inspect
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_health_record_service as health_service
@@ -18,6 +18,7 @@ from app.application.schemas.pet import PetCreate, PetDetail
 from app.domain import exceptions as domain_errors
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.enums.pets import PetStatus
+from app.infrastructure.persistence.tables import pet_photos
 
 
 @pytest.fixture
@@ -86,20 +87,43 @@ def test_add_records_and_read_them_in_pet_detail(db, shelter, pet):
     assert detail.next_checkup_date == date(2027, 1, 1)
 
 
-def test_pet_detail_loads_health_in_three_queries(db, shelter, pet):
+@pytest.mark.parametrize("owner", [False, True], ids=["public", "shelter"])
+def test_pet_detail_loads_photos_and_health_in_four_queries(db, shelter, pet, owner):
     vaccinate(db, shelter, pet)
     check_up(db, shelter, pet)
+    db.execute(
+        insert(pet_photos).values(
+            pet_id=pet.id,
+            url="https://res.cloudinary.com/demo/image/upload/v1/a.jpg",
+            cloudinary_public_id=f"pet-adoption/test/pets/{pet.id}/a",
+            is_primary=True,
+        )
+    )
     pet_id = pet.id
     db.expire_all()
+    service = pet_service(db)
     statements = []
     listener = lambda *args: statements.append(args[2].split()[0])
     event.listen(db.get_bind(), "before_cursor_execute", listener)
     try:
-        detail = PetDetail.model_validate(pet_service(db).get_public(pet_id))
+        if owner:
+            loaded = service.get_for_shelter(shelter, pet_id, with_health=True)
+        else:
+            loaded = service.get_public(pet_id)
+        loaded_selects = statements.count("SELECT")
+        unloaded = inspect(loaded).unloaded
+        detail = PetDetail.model_validate(loaded)
     finally:
         event.remove(db.get_bind(), "before_cursor_execute", listener)
+
+    assert not {"photos", "vaccinations", "health_checkups"} & unloaded
+    assert loaded_selects == statements.count("SELECT") == 4, statements
     assert len(detail.vaccinations) == 1 and len(detail.health_checkups) == 1
-    assert statements.count("SELECT") == 3, statements
+    assert [photo.is_primary for photo in detail.photos] == [True]
+    assert (
+        detail.primary_photo_url
+        == "https://res.cloudinary.com/demo/image/upload/v1/a.jpg"
+    )
 
 
 def test_other_shelter_cannot_touch_health_records(db, shelter, other_shelter, pet):

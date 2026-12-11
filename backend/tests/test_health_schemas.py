@@ -97,8 +97,10 @@ def pet_detail(checkups: list[dict]) -> PetDetail:
         spay_neuter_status="yes",
         medical_conditions=None,
         status="available",
+        primary_photo_url=None,
         created_at=now,
         updated_at=now,
+        photos=[],
         vaccinations=[],
         health_checkups=[
             {

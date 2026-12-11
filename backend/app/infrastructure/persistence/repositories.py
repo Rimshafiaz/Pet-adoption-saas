@@ -47,6 +47,10 @@ from app.infrastructure.persistence.tables import (
 )
 
 
+def _photos() -> LoaderOption:
+    return selectinload(class_mapper(Pet).relationships["photos"].class_attribute)
+
+
 def _health_records() -> tuple[LoaderOption, LoaderOption]:
     relationships = class_mapper(Pet).relationships
     return (
@@ -131,6 +135,7 @@ class SqlAlchemyPetRepository:
                     pets.c.status == PetStatus.ADOPTED,
                 )
                 .order_by(pets.c.adopted_at.desc(), pets.c.id.desc())
+                .options(_photos())
             )
         )
 
@@ -146,13 +151,20 @@ class SqlAlchemyPetRepository:
             statement = statement.where(pets.c.age_months >= params.min_age_months)
         if params.max_age_months is not None:
             statement = statement.where(pets.c.age_months <= params.max_age_months)
-        return _page(self.session, statement, PET_ORDER, params.limit, params.offset)
+        return _page(
+            self.session,
+            statement,
+            PET_ORDER,
+            params.limit,
+            params.offset,
+            (_photos(),),
+        )
 
     def get_public(self, pet_id: UUID) -> Pet | None:
         return self.session.scalar(
             select(Pet)
             .where(pets.c.id == pet_id, pets.c.status != PetStatus.ARCHIVED)
-            .options(*_health_records())
+            .options(_photos(), *_health_records())
         )
 
     def list_for_shelter(
@@ -161,7 +173,14 @@ class SqlAlchemyPetRepository:
         statement = select(Pet).where(pets.c.shelter_id == shelter_id)
         if params.status is not None:
             statement = statement.where(pets.c.status == params.status)
-        return _page(self.session, statement, PET_ORDER, params.limit, params.offset)
+        return _page(
+            self.session,
+            statement,
+            PET_ORDER,
+            params.limit,
+            params.offset,
+            (_photos(),),
+        )
 
     def get_for_shelter(
         self,
@@ -177,8 +196,16 @@ class SqlAlchemyPetRepository:
         if lock:
             statement = _locked(statement)
         if with_health:
-            statement = statement.options(*_health_records())
+            statement = statement.options(_photos(), *_health_records())
         return self.session.scalar(statement)
+
+
+class SqlAlchemyPhotoRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def flush(self) -> None:
+        self.session.flush()
 
 
 class SqlAlchemyHealthRecordRepository:

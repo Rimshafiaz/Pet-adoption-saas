@@ -50,3 +50,11 @@ class PetNotReservedError(ConflictError):
 
 class InvalidApplicationTransitionError(ConflictError):
     pass
+
+
+class PetPhotosLockedError(ConflictError):
+    message = "Photos of adopted or archived pets cannot be changed"
+
+
+class PhotoLimitReachedError(ConflictError):
+    message = "A pet can have at most 10 photos"

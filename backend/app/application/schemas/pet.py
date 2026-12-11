@@ -5,6 +5,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 from app.application.schemas.health import CheckupRead, VaccinationRead
+from app.application.schemas.photo import PhotoRead
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 
 MAX_AGE_MONTHS = 600
@@ -56,11 +57,13 @@ class PetRead(BaseModel):
     spay_neuter_status: SpayNeuterStatus
     medical_conditions: str | None
     status: PetStatus
+    primary_photo_url: str | None
     created_at: datetime
     updated_at: datetime
 
 
 class PetDetail(PetRead):
+    photos: list[PhotoRead]
     vaccinations: list[VaccinationRead]
     health_checkups: list[CheckupRead]
 
