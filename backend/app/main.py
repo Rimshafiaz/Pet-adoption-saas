@@ -6,6 +6,7 @@ from app.api.exception_handlers import register_exception_handlers
 from app.api.routers import (
     adoption_applications,
     dashboard,
+    favourites,
     health,
     pets,
     photos,
@@ -29,6 +30,7 @@ app.include_router(users.router)
 app.include_router(pets.router)
 app.include_router(health.router)
 app.include_router(photos.router)
+app.include_router(favourites.router)
 app.include_router(adoption_applications.router)
 app.include_router(dashboard.router)
 

@@ -10,11 +10,12 @@ from sqlalchemy import (
     and_,
     case,
     cast,
+    delete,
     func,
     literal,
     select,
 )
-from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, class_mapper, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
@@ -41,6 +42,7 @@ from app.domain.enums.pets import PetStatus
 from app.domain.exceptions import InvalidApplicationTransitionError
 from app.infrastructure.persistence.tables import (
     adoption_applications,
+    favourites,
     health_checkups,
     pets,
     vaccinations,
@@ -206,6 +208,41 @@ class SqlAlchemyPhotoRepository:
 
     def flush(self) -> None:
         self.session.flush()
+
+
+class SqlAlchemyFavouriteRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, user_id: UUID, pet_id: UUID) -> None:
+        self.session.execute(
+            insert(favourites)
+            .values(user_id=user_id, pet_id=pet_id)
+            .on_conflict_do_nothing(
+                index_elements=[favourites.c.user_id, favourites.c.pet_id]
+            )
+        )
+
+    def remove(self, user_id: UUID, pet_id: UUID) -> None:
+        self.session.execute(
+            delete(favourites).where(
+                favourites.c.user_id == user_id, favourites.c.pet_id == pet_id
+            )
+        )
+
+    def list_pets(self, user_id: UUID) -> list[Pet]:
+        return list(
+            self.session.scalars(
+                select(Pet)
+                .join(favourites, favourites.c.pet_id == pets.c.id)
+                .where(
+                    favourites.c.user_id == user_id,
+                    pets.c.status != PetStatus.ARCHIVED,
+                )
+                .order_by(favourites.c.created_at.desc(), pets.c.id.desc())
+                .options(_photos())
+            )
+        )
 
 
 class SqlAlchemyHealthRecordRepository:

@@ -8,6 +8,7 @@ from app.api.auth import CurrentClaims
 from app.application.ports import PhotoStorage
 from app.application.services.adoption import AdoptionService
 from app.application.services.dashboard import DashboardService
+from app.application.services.favourites import FavouriteService
 from app.application.services.health import HealthRecordService
 from app.application.services.pets import PetService
 from app.application.services.photos import PhotoService
@@ -18,6 +19,7 @@ from app.infrastructure.config import get_settings
 from app.infrastructure.persistence.database import get_db
 from app.infrastructure.persistence.repositories import (
     SqlAlchemyAdoptionApplicationRepository,
+    SqlAlchemyFavouriteRepository,
     SqlAlchemyHealthRecordRepository,
     SqlAlchemyPetRepository,
     SqlAlchemyPhotoRepository,
@@ -106,3 +108,12 @@ def get_photo_service(db: DbSession, storage: PhotoStorageDep) -> PhotoService:
 
 
 PhotoServiceDep = Annotated[PhotoService, Depends(get_photo_service)]
+
+
+def get_favourite_service(db: DbSession) -> FavouriteService:
+    return FavouriteService(
+        SqlAlchemyPetRepository(db), SqlAlchemyFavouriteRepository(db), db
+    )
+
+
+FavouriteServiceDep = Annotated[FavouriteService, Depends(get_favourite_service)]
