@@ -504,3 +504,35 @@ def test_dashboard_endpoint_returns_shelter_view_of_recent_applications(
     }
     assert recent["pet"]["id"] == str(pet_id)
     assert "shelter_notes" in recent
+
+
+def test_dashboard_endpoint_shows_each_shelter_only_its_own_data(
+    api, db, make_shelter, make_adopter
+):
+    shelter_a, shelter_b = make_shelter("Shelter A"), make_shelter("Shelter B")
+    adopters = [make_adopter(f"Adopter {n}") for n in range(3)]
+    a_pets = [new_pet(db, shelter_a, name) for name in ("Ada", "Alf")]
+    b_pet = new_pet(db, shelter_b, "Bo")
+    get_adoption_service(db).submit(adopters[0], a_pets[0], FORM)
+    get_adoption_service(db).submit(adopters[1], b_pet, FORM)
+    get_adoption_service(db).submit(adopters[2], b_pet, FORM)
+    checkup(db, a_pets[0], date(2026, 1, 1), days(3))
+    vaccination(db, a_pets[1], "Rabies", date(2025, 1, 1), days(-3))
+
+    api.login(shelter_a)
+    a = api.get("/shelter/dashboard").json()
+    api.login(shelter_b)
+    b = api.get("/shelter/dashboard").json()
+
+    assert (a["pets"]["available"], a["applications"]["pending"]) == (2, 1)
+    assert [r["pet"]["id"] for r in a["recent_applications"]] == [str(a_pets[0])]
+    assert [c["pet_id"] for c in a["upcoming_checkups"]] == [str(a_pets[0])]
+    assert [v["pet_id"] for v in a["overdue_vaccinations"]] == [str(a_pets[1])]
+
+    assert (b["pets"]["available"], b["applications"]["pending"]) == (1, 2)
+    assert {r["pet"]["id"] for r in b["recent_applications"]} == {str(b_pet)}
+    assert {r["applicant"]["id"] for r in b["recent_applications"]} == {
+        str(adopters[1]),
+        str(adopters[2]),
+    }
+    assert (b["upcoming_checkups"], b["overdue_vaccinations"]) == ([], [])

@@ -292,7 +292,9 @@ def test_photo_endpoints_require_a_logged_in_shelter(
     assert storage.uploads == [] and storage.deleted == []
 
 
-def test_another_shelters_pet_is_not_found(api, db, pet_id, make_shelter, storage):
+def test_another_shelters_pet_is_not_found(
+    api, db, shelter, pet_id, make_shelter, storage
+):
     photo = insert_photo(db, pet_id, 0, is_primary=True)
     app.dependency_overrides[get_photo_storage] = UnconfiguredPhotoStorage
     api.login(make_shelter("Shelter B"))
@@ -303,6 +305,20 @@ def test_another_shelters_pet_is_not_found(api, db, pet_id, make_shelter, storag
         api.post(f"/pets/{pet_id}/photos/{photo}/primary"),
     ):
         assert (response.status_code, response.json()) == (404, PET_NOT_FOUND)
+
+    app.dependency_overrides[get_photo_storage] = lambda: storage
+    for response in (
+        upload(api, pet_id, JPEG),
+        api.delete(f"/pets/{pet_id}/photos/{photo}"),
+        api.post(f"/pets/{pet_id}/photos/{photo}/primary"),
+    ):
+        assert (response.status_code, response.json()) == (404, PET_NOT_FOUND)
+    assert (storage.uploads, storage.deleted) == ([], [])
+
+    api.login(shelter)
+    assert [(p["id"], p["is_primary"]) for p in detail_photos(api, pet_id)] == [
+        (photo, True)
+    ]
 
 
 def test_unknown_or_foreign_photo_is_not_found(api, db, shelter, pet_id, storage):

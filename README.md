@@ -172,6 +172,14 @@ A disposable PostgreSQL 17 database runs in Docker. Its data lives in memory and
    ENV=test uv run pytest
    ```
 
+4. Optionally run the end-to-end smoke test: a shelter creates a pet, adds health records and a photo; an adopter favourites it and applies; the shelter approves and marks it adopted; the dashboard and the adopter's pages are checked. Run it from the `backend/` directory you're already in after step 3:
+
+   ```bash
+   uv run python -m scripts.e2e_smoke --expected-cloud <your-dev-cloud-name>
+   ```
+
+   It runs the API in-process against the Docker test database only (it reads `.env.test-db`, connects to `127.0.0.1:54329` and refuses to run without the disposable marker or when `ENV` is `production`). Authentication uses test accounts created for the run, so JWT verification itself is not exercised here (it's covered by `tests/test_security.py`). The photo is uploaded to Cloudinary under `pet-adoption/test/`, so the configured cloud must match `--expected-cloud`. Everything it creates, including the Cloudinary asset, is deleted in a `finally` block, and the run fails if anything is left behind.
+
 To build only the backend image: `docker build -t pet-adoption-api backend`. The image runs as a non-root user and contains only the application code, migrations and runtime dependencies.
 
 ## Known limitations

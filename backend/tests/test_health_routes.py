@@ -222,3 +222,63 @@ def test_adopted_pet_health_records_are_read_only(api, db, shelter, pet_id):
         == 409
     )
     assert api.delete(f"/pets/{pet_id}/vaccinations/{record['id']}").status_code == 409
+
+
+def health_records(api, pet_id: str) -> tuple[list, list]:
+    detail = api.get(f"/pets/{pet_id}").json()
+    return detail["vaccinations"], detail["health_checkups"]
+
+
+def test_another_shelter_cannot_add_change_or_delete_health_records(
+    api, shelter, other_shelter, pet_id
+):
+    api.login(shelter)
+    vaccination = add(
+        api,
+        pet_id,
+        "vaccinations",
+        {"vaccine_name": "Rabies", "administered_on": "2026-06-01"},
+    )
+    checkup = add(api, pet_id, "checkups", {"checkup_date": "2026-06-01"})
+    before = health_records(api, pet_id)
+    vaccination_path = f"/pets/{pet_id}/vaccinations/{vaccination['id']}"
+    checkup_path = f"/pets/{pet_id}/checkups/{checkup['id']}"
+
+    api.login(other_shelter)
+    attempts = [
+        api.post(
+            f"/pets/{pet_id}/vaccinations",
+            json={"vaccine_name": "Fake", "administered_on": "2026-07-01"},
+        ),
+        api.post(f"/pets/{pet_id}/checkups", json={"checkup_date": "2026-07-01"}),
+        api.patch(vaccination_path, json={"vaccine_name": "Changed"}),
+        api.delete(vaccination_path),
+        api.patch(checkup_path, json={"vet_name": "Changed"}),
+        api.delete(checkup_path),
+    ]
+
+    assert [(r.status_code, r.json()) for r in attempts] == [
+        (404, {"detail": "Pet not found"})
+    ] * 6
+    assert health_records(api, pet_id) == before
+
+
+def test_vaccination_from_another_pet_returns_404_and_is_unchanged(
+    api, shelter, pet_id
+):
+    api.login(shelter)
+    other_pet = api.post("/pets", json={**NEW_PET, "name": "Max"}).json()["id"]
+    record = add(
+        api,
+        other_pet,
+        "vaccinations",
+        {"vaccine_name": "Rabies", "administered_on": "2026-06-01"},
+    )
+    path = f"/pets/{pet_id}/vaccinations/{record['id']}"
+
+    attempts = [api.patch(path, json={"vaccine_name": "Changed"}), api.delete(path)]
+
+    assert [(r.status_code, r.json()) for r in attempts] == [
+        (404, {"detail": "Health record not found"})
+    ] * 2
+    assert health_records(api, other_pet) == ([record], [])

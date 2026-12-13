@@ -243,6 +243,8 @@ def test_roles_and_ownership_are_enforced(
 ):
     adopter, stranger = make_adopter(), make_adopter()
     application = apply(api, adopter, pet_id).json()["id"]
+    api.login(shelter)
+    [before] = api.get("/shelter/applications").json()["items"]
 
     forbidden = {"detail": "Insufficient permissions"}
     api.login(adopter)
@@ -267,6 +269,8 @@ def test_roles_and_ownership_are_enforced(
     api.login(None)
     assert api.get("/me/applications").status_code == 401
     assert pet_status(api, shelter, pet_id) == "available"
+    assert api.get("/shelter/applications").json()["items"] == [before]
+    assert before["status"] == "pending"
 
 
 def test_adopters_cannot_set_shelter_notes_or_invalid_fields(api, make_adopter, pet_id):
