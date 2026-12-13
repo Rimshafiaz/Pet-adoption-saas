@@ -16,7 +16,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: { default: "homeward", template: "%s · homeward" },
+  title: { default: "Pet Adoption", template: "%s · Pet Adoption" },
   description: "Adopt a pet from a shelter, with its health records in the open.",
 };
 

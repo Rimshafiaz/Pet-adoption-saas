@@ -50,13 +50,23 @@ uv run python -c "import json; from app.main import app; print(json.dumps(app.op
 
 | Path | Contents |
 |---|---|
-| `app/(site)/` | Adopter-facing pages with the yellow top bar (`/`, `/login`, `/me`), plus their loading and error states |
+| `app/(site)/` | Pages with the yellow top bar: home, `/login`, `/signup`, `/onboarding` and `/me`, plus their loading and error states |
+| `app/shelter/` | Shelter area with the sidebar shell (shelter accounts only) |
 | `app/not-found.tsx` | 404 page |
 | `components/ui/` | Buttons, form fields, chips, status pills, counts, loading, error and empty states |
 | `components/layout/` | Site header, mobile menu, shelter sidebar shell |
+| `components/account/` | Account type and profile fields, the account guard, the shelter area |
 | `lib/api/` | API client (`request.ts`), query strings, auth-error helpers, response and request types |
-| `lib/auth/` | Safe `?next=` redirects and sign-out |
+| `lib/auth/` | Route rules, safe `?next=` redirects, sign-up outcomes and sign-out |
+| `lib/account/` | Account provider (`GET /me`), guard decisions, onboarding form and request |
 | `lib/supabase/` | Supabase browser, server and proxy clients |
 | `proxy.ts` | Refreshes the Supabase session and sends signed-out visitors from protected pages to `/login` |
+
+## Accounts and roles
+
+- **Sign-up** (`/signup`) creates the Supabase account and then the profile (`POST /onboarding`) in one form. If the profile request fails, the user is already signed in; retrying only repeats the profile request.
+- **Email confirmation:** when Supabase returns no session (confirmation turned on), the page asks the user to confirm their email and log in. Profile details are not stored in the meantime, so the user fills them in on `/onboarding` after logging in.
+- **Roles** come only from `GET /me` (our `users` table), never from Supabase user metadata. Signed-in pages load `/me` in the browser and redirect: no profile → `/onboarding`; adopter on `/shelter` → `/me`; shelter's home is `/shelter`.
+- `proxy.ts` sends signed-out visitors from `/me`, `/onboarding` and `/shelter` to `/login`, and signed-in visitors away from `/login` and `/signup`.
 
 Route guards in `proxy.ts` and the layouts are for user experience only; the FastAPI backend enforces all permissions.

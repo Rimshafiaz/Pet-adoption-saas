@@ -1,9 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { proxyDecision } from "@/lib/auth/routes";
 import { env } from "@/lib/env";
-
-const PROTECTED_PREFIXES = ["/me"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -25,15 +24,16 @@ export async function updateSession(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const isLoggedIn = Boolean(data?.claims);
-  const { pathname } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
+  const decision = proxyDecision({
+    pathname,
+    search,
+    signedIn: Boolean(data?.claims),
+    next: searchParams.get("next"),
+  });
+  if (decision.action === "next") return response;
 
-  if (!isLoggedIn && PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  return response;
+  const redirect = NextResponse.redirect(new URL(decision.to, request.url));
+  response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
 }

@@ -1,8 +1,25 @@
+import { Suspense } from "react";
+
 import { ButtonLink } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/server";
+
+async function AccountAction() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims ? (
+    <ButtonLink href="/me" variant="secondary">
+      My account
+    </ButtonLink>
+  ) : (
+    <ButtonLink href="/signup" variant="secondary">
+      Create an account
+    </ButtonLink>
+  );
+}
 
 export default function HomePage() {
   return (
-    <section className="py-4 sm:py-8">
+    <section className="py-[clamp(1rem,2.5vw,2rem)]">
       <p className="m-0 mb-4 text-xs font-extrabold tracking-[0.08em] text-ink-3 uppercase">Adopt from a shelter</p>
       <h1 className="m-0 max-w-[14ch] font-display text-[clamp(44px,6.4vw,84px)] leading-[0.95] font-extrabold tracking-[-0.045em]">
         Find the one who’s been{" "}
@@ -16,9 +33,9 @@ export default function HomePage() {
         <ButtonLink href="/pets" variant="primary">
           Browse pets
         </ButtonLink>
-        <ButtonLink href="/login" variant="secondary">
-          Log in
-        </ButtonLink>
+        <Suspense>
+          <AccountAction />
+        </Suspense>
       </div>
     </section>
   );

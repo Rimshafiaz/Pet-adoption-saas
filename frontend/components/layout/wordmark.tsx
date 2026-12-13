@@ -7,11 +7,11 @@ export function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       className={cx(
-        "inline-flex items-baseline font-display text-[26px] leading-none font-extrabold tracking-[-0.04em] no-underline after:ml-[3px] after:size-[9px] after:rounded-full after:bg-coral after:content-['']",
+        "-my-3 inline-flex items-baseline py-3 font-display text-[26px] leading-none font-extrabold tracking-[-0.04em] no-underline after:ml-[3px] after:size-[9px] after:rounded-full after:bg-coral after:content-['']",
         className,
       )}
     >
-      homeward
+      Pet Adoption
     </Link>
   );
 }

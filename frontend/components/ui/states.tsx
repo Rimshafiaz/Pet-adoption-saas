@@ -60,7 +60,7 @@ export function EmptyState({
 export function PageHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-      <h1 className="m-0 font-display text-[40px] leading-[1.05] font-extrabold tracking-[-0.03em]">{title}</h1>
+      <h1 className="m-0 font-display text-[clamp(2rem,1.25rem+3vw,2.5rem)] leading-[1.05] font-extrabold tracking-[-0.03em]">{title}</h1>
       {children}
     </div>
   );

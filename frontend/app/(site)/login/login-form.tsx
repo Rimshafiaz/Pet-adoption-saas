@@ -1,19 +1,30 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { accountStateFromError, destinationAfterSignIn, type AccountState } from "@/lib/account/guard";
+import { api } from "@/lib/api/client";
+import { safeNext } from "@/lib/auth/redirect";
+import { reloadAt } from "@/lib/auth/sign-out";
 import { createClient } from "@/lib/supabase/client";
 
-export function LoginForm({ next }: { next: string }) {
-  const router = useRouter();
+async function accountAfterSignIn(): Promise<AccountState> {
+  try {
+    return { status: "ready", user: await api.me() };
+  } catch (error) {
+    return accountStateFromError(error);
+  }
+}
+
+export function LoginForm({ next }: { next: string | null }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const form = new FormData(event.currentTarget);
     setPending(true);
     setError(null);
@@ -28,8 +39,7 @@ export function LoginForm({ next }: { next: string }) {
       setPending(false);
       return;
     }
-    router.replace(next);
-    router.refresh();
+    reloadAt(destinationAfterSignIn(await accountAfterSignIn(), next) ?? safeNext(next));
   }
 
   return (

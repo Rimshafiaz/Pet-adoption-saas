@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
+import { LogOutFailure } from "@/components/account/log-out-failure";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { loginHref } from "@/lib/auth/redirect";
-import { useLogOut } from "@/lib/auth/use-log-out";
+import { useAuthSession, useLogOut } from "@/lib/auth/session";
 import { cx } from "@/lib/cx";
 
 export const HEADER_ALERTS_ID = "header-alerts";
@@ -18,35 +19,24 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type LogOutFailureProps = {
-  message: string;
-  pending: boolean;
-  onRetry: () => void;
-  onDismiss: () => void;
-};
-
-function LogOutFailure({ message, pending, onRetry, onDismiss }: LogOutFailureProps) {
+function HeaderLogOutFailure(props: { message: string; pending: boolean; onRetry: () => void; onDismiss: () => void }) {
   const alert = (
-    <div role="alert" className="bg-rose">
-      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-semibold sm:px-6">
-        <span className="mr-auto">{message}</span>
-        <Button variant="dark" size="sm" onClick={onRetry} disabled={pending}>
-          Try again
-        </Button>
-        <Button variant="quiet" size="sm" onClick={onDismiss}>
-          Dismiss
-        </Button>
-      </div>
+    <div className="bg-rose">
+      <LogOutFailure {...props} className="mx-auto max-w-page px-gutter py-3" />
     </div>
   );
   const slot = document.getElementById(HEADER_ALERTS_ID);
   return slot ? createPortal(alert, slot) : alert;
 }
 
-export function HeaderNav({ signedIn }: { signedIn: boolean | null }) {
+export function HeaderNav({ signedIn: serverSignedIn }: { signedIn: boolean | null }) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
-  const { logOut, pending, error, dismiss } = useLogOut("/");
+  const session = useAuthSession();
+  const { logOut: logOutTo, phase, error, dismiss } = useLogOut();
+  const signedIn = session.status === "unknown" ? serverSignedIn : session.status === "signed-in";
+  const pending = phase === "pending" || phase === "signed-out";
+  const logOut = () => logOutTo("/");
 
   useEffect(() => {
     if (menu.current) menu.current.open = false;
@@ -63,7 +53,7 @@ export function HeaderNav({ signedIn }: { signedIn: boolean | null }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const logInHref = pathname === "/login" ? "/login" : loginHref(pathname);
+  const logInHref = pathname === "/login" || pathname === "/signup" ? "/login" : loginHref(pathname);
 
   return (
     <>
@@ -100,13 +90,28 @@ export function HeaderNav({ signedIn }: { signedIn: boolean | null }) {
           </>
         )}
         {signedIn === false && (
-          <ButtonLink href={logInHref} variant="dark" size="sm">
-            Log in
-          </ButtonLink>
+          <>
+            <ButtonLink
+              href={logInHref}
+              variant="quiet"
+              size="sm"
+              aria-current={pathname === "/login" ? "page" : undefined}
+            >
+              Log in
+            </ButtonLink>
+            <ButtonLink
+              href="/signup"
+              variant="dark"
+              size="sm"
+              aria-current={pathname === "/signup" ? "page" : undefined}
+            >
+              Sign up
+            </ButtonLink>
+          </>
         )}
       </div>
 
-      {error && <LogOutFailure message={error} onRetry={logOut} onDismiss={dismiss} pending={pending} />}
+      {error && <HeaderLogOutFailure message={error} onRetry={logOut} onDismiss={dismiss} pending={pending} />}
 
       <details ref={menu} className="group ml-auto nav:hidden">
         <summary
@@ -122,7 +127,7 @@ export function HeaderNav({ signedIn }: { signedIn: boolean | null }) {
         </summary>
         <nav
           aria-label="Main"
-          className="absolute inset-x-0 top-[68px] z-10 border-t border-ink/15 bg-yellow px-4 pt-2 pb-6 sm:px-6"
+          className="absolute inset-x-0 top-full z-10 border-t border-ink/15 bg-yellow px-gutter pt-2 pb-6"
         >
           <ul className="m-0 list-none p-0">
             {LINKS.map((link) => (
@@ -155,11 +160,18 @@ export function HeaderNav({ signedIn }: { signedIn: boolean | null }) {
               </>
             )}
             {signedIn === false && (
-              <li>
-                <MenuLink href={logInHref} current={pathname === "/login"}>
-                  Log in
-                </MenuLink>
-              </li>
+              <>
+                <li>
+                  <MenuLink href={logInHref} current={pathname === "/login"}>
+                    Log in
+                  </MenuLink>
+                </li>
+                <li>
+                  <MenuLink href="/signup" current={pathname === "/signup"}>
+                    Sign up
+                  </MenuLink>
+                </li>
+              </>
             )}
           </ul>
         </nav>

@@ -1,7 +1,7 @@
 import { toQuery, type QueryParams } from "@/lib/api/query";
 import { env } from "@/lib/env";
 
-type ValidationIssue = { loc: (string | number)[]; msg: string };
+export type ValidationIssue = { loc: (string | number)[]; msg: string; type?: string };
 
 type ErrorDetail = string | ValidationIssue[] | null;
 

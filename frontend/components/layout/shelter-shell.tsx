@@ -14,11 +14,13 @@ export function ShelterShell({
   organisation,
   detail,
   items,
+  footer,
   children,
 }: {
   organisation: string;
   detail?: string;
   items: ShelterNavItem[];
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -30,7 +32,7 @@ export function ShelterShell({
           <strong className="block font-display text-[15px] leading-[1.2] font-bold text-ink">{organisation}</strong>
           {detail}
         </p>
-        <nav aria-label="Shelter" className="w-full min-w-0 nav:w-auto">
+        <nav aria-label="Shelter" className="order-last w-full min-w-0 nav:order-none nav:w-auto">
           <ul className="m-0 flex list-none gap-0.5 overflow-x-auto p-0 nav:grid">
             {items.map((item) => {
               const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -39,7 +41,7 @@ export function ShelterShell({
                   <Link
                     href={item.href}
                     aria-current={current ? "page" : undefined}
-                    className="flex items-center justify-between gap-3 rounded-control px-2.5 py-[9px] font-bold whitespace-nowrap no-underline hover:bg-sand-2 aria-[current=page]:bg-ink aria-[current=page]:text-yellow"
+                    className="flex items-center justify-between gap-3 rounded-control px-2.5 py-[9px] max-nav:min-h-11 font-bold whitespace-nowrap no-underline hover:bg-sand-2 aria-[current=page]:bg-ink aria-[current=page]:text-yellow"
                   >
                     {item.label}
                     {item.count !== undefined && (
@@ -51,9 +53,10 @@ export function ShelterShell({
             })}
           </ul>
         </nav>
+        {footer && <div className="ml-auto nav:mt-auto nav:ml-0 nav:pl-1">{footer}</div>}
       </aside>
-      <main id="main" className="min-w-0 bg-paper p-4 sm:px-8 sm:py-6">
-        {children}
+      <main id="main" className="min-w-0 bg-paper px-[clamp(1rem,3vw,2rem)] py-[clamp(1rem,2vw,1.5rem)]">
+        <div className="max-w-page">{children}</div>
       </main>
     </div>
   );

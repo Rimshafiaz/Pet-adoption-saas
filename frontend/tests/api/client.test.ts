@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { isUnauthenticated } from "@/lib/api/auth-errors";
-import { createAuthedRequest } from "@/lib/api/client";
+import { createApi, createAuthedRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/request";
 
 import { jsonResponse, mockFetch } from "../support/fetch";
@@ -59,4 +59,41 @@ test("a failure to read the session is not turned into an API error", async (t) 
   });
   await assert.rejects(request("/me"), (e: unknown) => e === failure && !(e instanceof ApiError));
   assert.equal(calls.length, 0);
+});
+
+test("api.onboard posts the request as JSON with the session token and returns the profile", async (t) => {
+  const profile = { id: "u1", role: "adopter" };
+  const calls = mockFetch(t, () => jsonResponse(201, profile));
+  const api = createApi(createAuthedRequest(async () => "tok"));
+  assert.deepEqual(await api.onboard({ display_name: "A", role: "adopter" }), profile);
+  assert.equal(calls[0].url, "http://api.invalid/onboarding");
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(calls[0].headers["Content-Type"], "application/json");
+  assert.equal(calls[0].headers.Authorization, "Bearer tok");
+  assert.deepEqual(JSON.parse(String(calls[0].init.body)), { display_name: "A", role: "adopter" });
+});
+
+test("api.onboard surfaces 409, 422 and 401 responses as ApiErrors with their details", async (t) => {
+  const responses = [
+    jsonResponse(409, { detail: "User is already onboarded" }),
+    jsonResponse(422, { detail: [{ loc: ["body", "display_name"], msg: "Field required", type: "missing" }] }),
+    jsonResponse(401, { detail: "Invalid or expired token" }),
+  ];
+  mockFetch(t, () => responses.shift()!);
+  const api = createApi(createAuthedRequest(async () => "tok"));
+  const body = { display_name: "A", role: "adopter" as const };
+  await assert.rejects(api.onboard(body), (e: unknown) => e instanceof ApiError && e.status === 409 && e.detail === "User is already onboarded");
+  await assert.rejects(
+    api.onboard(body),
+    (e: unknown) => e instanceof ApiError && e.status === 422 && Array.isArray(e.detail) && e.detail[0].type === "missing",
+  );
+  await assert.rejects(api.onboard(body), (e: unknown) => isUnauthenticated(e));
+});
+
+test("api.me reads the profile with the session token", async (t) => {
+  const calls = mockFetch(t, () => jsonResponse(200, { id: "u1" }));
+  const api = createApi(createAuthedRequest(async () => "tok"));
+  assert.deepEqual(await api.me(), { id: "u1" });
+  assert.equal(calls[0].url, "http://api.invalid/me");
+  assert.equal(calls[0].init.method, "GET");
 });

@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api/request";
-import type { UserRead } from "@/lib/api/types";
+import type { OnboardingRequest, UserRead } from "@/lib/api/types";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthedOptions = Omit<Parameters<typeof apiRequest>[1], "token">;
@@ -19,6 +19,13 @@ async function browserSessionToken(): Promise<string | undefined> {
 
 export const authedRequest = createAuthedRequest(browserSessionToken);
 
-export const api = {
-  me: () => authedRequest<UserRead>("/me"),
-};
+type AuthedRequest = ReturnType<typeof createAuthedRequest>;
+
+export function createApi(request: AuthedRequest) {
+  return {
+    me: () => request<UserRead>("/me"),
+    onboard: (body: OnboardingRequest) => request<UserRead>("/onboarding", { method: "POST", body }),
+  };
+}
+
+export const api = createApi(authedRequest);
