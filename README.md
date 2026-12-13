@@ -49,7 +49,7 @@ These rules are checked by `backend/tests/test_architecture.py`. Application ser
 
 - Git
 - [uv](https://docs.astral.sh/uv/) (installs and manages Python and backend dependencies; the Python version is pinned in `backend/.python-version`)
-- Node.js 20+ and npm
+- Node.js 22.15+ and npm (the frontend test runner uses `module.registerHooks`)
 - Docker Desktop (for the backend container and the test database)
 - A Supabase project and a Cloudinary account
 
@@ -91,7 +91,7 @@ API docs: http://localhost:8000/docs · Health check: http://localhost:8000/heal
 
 Dependencies are defined only in `backend/pyproject.toml` and locked in `backend/uv.lock`. Use `uv add` / `uv remove` to change them; there is no `requirements.txt`.
 
-**Frontend:** *to be written in T7/W1.*
+**Frontend:** see [`frontend/README.md`](frontend/README.md) (`npm install`, then `npm run dev` with the API running on `NEXT_PUBLIC_API_URL`).
 
 ### Development seed data
 

@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
 import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm({ next }: { next: string }) {
@@ -31,33 +33,23 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">
-        Email
-        <input name="email" type="email" required autoComplete="email" className="rounded border px-3 py-2" />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Password
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="rounded border px-3 py-2"
-        />
-      </label>
+    <form onSubmit={handleSubmit} className="grid gap-4">
+      <Field label="Email">
+        {(control) => <Input {...control} name="email" type="email" required autoComplete="email" />}
+      </Field>
+      <Field label="Password">
+        {(control) => (
+          <Input {...control} name="password" type="password" required autoComplete="current-password" />
+        )}
+      </Field>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="m-0 text-sm font-bold text-red">
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-      >
+      <Button type="submit" variant="primary" disabled={pending} className="mt-2">
         {pending ? "Logging in…" : "Log in"}
-      </button>
+      </Button>
     </form>
   );
 }

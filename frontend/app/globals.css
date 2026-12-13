@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-cream: #fbf3e2;
+  --color-paper: #fffaf0;
+  --color-sand: #f2e6cc;
+  --color-sand-2: #e9dbbb;
+  --color-ink: #22211f;
+  --color-ink-2: #57534b;
+  --color-ink-3: #6f6a60;
+  --color-rule: rgb(34 33 31 / 0.12);
+  --color-rule-strong: rgb(34 33 31 / 0.3);
+  --color-rule-input: rgb(34 33 31 / 0.5);
+  --color-rule-input-hover: rgb(34 33 31 / 0.7);
+
+  --color-coral: #ee6c55;
+  --color-coral-hover: #e65d45;
+  --color-yellow: #f4c443;
+  --color-sky: #5aacdf;
+  --color-sage: #8faa8c;
+  --color-coral-ink: #a93a26;
+  --color-sky-ink: #1c6896;
+  --color-sage-ink: #3b5c3d;
+  --color-yellow-ink: #6b4f00;
+  --color-yellow-tint: #fbe7a8;
+  --color-red: #c4281b;
+  --color-red-tint: #fff1ee;
+  --color-red-wash: #fde4df;
+  --color-rose: #f6c3bb;
+
+  --radius-control: 12px;
+  --radius-card: 20px;
+
+  --shadow-lip: inset 0 -3px 0 rgb(34 33 31 / 0.2);
+  --shadow-lip-dark: inset 0 -3px 0 rgb(0 0 0 / 0.45);
+  --shadow-lip-pressed: inset 0 -1px 0 rgb(34 33 31 / 0.2);
+  --shadow-outline-danger: inset 0 0 0 1.5px var(--color-red);
+  --shadow-focus-ring: 0 0 0 3px var(--color-sky);
+
+  --container-page: 1200px;
+
+  --breakpoint-nav: 861px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2322211f' stroke-width='2.2' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sky-ink);
+    outline-offset: 2px;
+  }
+
+  img[hidden] {
+    display: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
