@@ -125,3 +125,33 @@ test("adopter methods use the right methods, encoded paths, bodies and fresh rea
   assert.equal(calls[5].init.body, undefined);
   assert.ok(calls.every((c) => c.headers.Authorization === "Bearer tok"));
 });
+
+test("shelter application methods: list query with filters, decisions with optional notes, mark adopted", async (t) => {
+  const calls = mockFetch(t, () => jsonResponse(200, { items: [], total: 0, limit: 20, offset: 0 }));
+  await api().shelterApplications({ status: "pending", pet_id: "p1", limit: 20, offset: 40 });
+  await api().shelterApplications({ status: null, pet_id: null, limit: 1, offset: 0 });
+  await api().approveApplication("a/1", { shelter_notes: "Lovely home" });
+  await api().rejectApplication("a2");
+  await api().markAdopted("p 1");
+  const urls = calls.map((c) => new URL(c.url));
+  assert.equal(urls[0].pathname, "/shelter/applications");
+  assert.deepEqual(Object.fromEntries(urls[0].searchParams), {
+    status: "pending",
+    pet_id: "p1",
+    limit: "20",
+    offset: "40",
+  });
+  assert.deepEqual(Object.fromEntries(urls[1].searchParams), { limit: "1", offset: "0" });
+  assert.equal(calls[0].init.cache, "no-store");
+  assert.deepEqual(
+    calls.slice(2).map((c, i) => [c.init.method, urls[i + 2].pathname]),
+    [
+      ["POST", "/applications/a%2F1/approve"],
+      ["POST", "/applications/a2/reject"],
+      ["POST", "/pets/p%201/mark-adopted"],
+    ],
+  );
+  assert.deepEqual(JSON.parse(String(calls[2].init.body)), { shelter_notes: "Lovely home" });
+  assert.equal(calls[3].init.body, undefined);
+  assert.equal(calls[4].init.body, undefined);
+});

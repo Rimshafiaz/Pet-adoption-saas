@@ -68,7 +68,7 @@ test("attention list: empty shows all caught up; truncation is explained", () =>
   assert.match(renderToStaticMarkup(<AttentionList items={[]} today="2026-12-14" truncated />), /most urgent 20/);
 });
 
-test("recent applications show status, pet, applicant and date, linking to the pet page (not a review)", () => {
+test("recent applications show status, pet, applicant and date, linking to that pet's applications for review", () => {
   const application = {
     id: "a1",
     pet: { id: "p1", name: "Miso", species: "cat", status: "available" },
@@ -87,10 +87,9 @@ test("recent applications show status, pet, applicant and date, linking to the p
   assert.match(html, /data-status="pending"/);
   assert.match(html, /Miso/);
   assert.match(html, /Amna Rafiq · applied 9 Dec 2026/);
-  assert.match(
-    html,
-    /aria-label="Manage Miso \(pet page\)"[^>]*href="\/shelter\/pets\/p1"|href="\/shelter\/pets\/p1"[^>]*aria-label="Manage Miso \(pet page\)"/,
-  );
-  assert.equal(/amna@example\.com|private|Review/.test(html), false);
+  const link = html.match(/<a [^>]*>/)?.[0] ?? "";
+  assert.match(link, /href="\/shelter\/applications\?pet=p1"/);
+  assert.match(link, /aria-label="Review applications for Miso"/);
+  assert.equal(/amna@example\.com|private/.test(html), false);
   assert.match(renderToStaticMarkup(<RecentApplications applications={[]} />), /No applications yet/);
 });

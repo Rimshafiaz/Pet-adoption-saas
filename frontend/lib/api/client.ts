@@ -11,6 +11,10 @@ import type {
   ShelterDashboard,
   AdoptionApplicationCreate,
   AdoptionApplicationRead,
+  ApplicationStatus,
+  ShelterAdoptionApplicationList,
+  ShelterAdoptionApplicationRead,
+  ShelterDecision,
   CheckupCreate,
   CheckupRead,
   CheckupUpdate,
@@ -81,6 +85,24 @@ export function createApi(request: AuthedRequest) {
     updatePet: (id: string, body: PetUpdate) =>
       request<PetRead>(`/pets/${encodeURIComponent(id)}`, { method: "PATCH", body }),
     archivePet: (id: string) => request<PetRead>(`/pets/${encodeURIComponent(id)}/archive`, { method: "POST" }),
+    shelterApplications: (query: {
+      status?: ApplicationStatus | null;
+      pet_id?: string | null;
+      limit: number;
+      offset: number;
+    }) => request<ShelterAdoptionApplicationList>("/shelter/applications", { query, cache: "no-store" }),
+    approveApplication: (id: string, body?: ShelterDecision) =>
+      request<ShelterAdoptionApplicationRead>(`/applications/${encodeURIComponent(id)}/approve`, {
+        method: "POST",
+        body,
+      }),
+    rejectApplication: (id: string, body?: ShelterDecision) =>
+      request<ShelterAdoptionApplicationRead>(`/applications/${encodeURIComponent(id)}/reject`, {
+        method: "POST",
+        body,
+      }),
+    markAdopted: (petId: string) =>
+      request<PetRead>(`/pets/${encodeURIComponent(petId)}/mark-adopted`, { method: "POST" }),
     uploadPhoto: (id: string, file: File) => {
       const body = new FormData();
       body.append("file", file);

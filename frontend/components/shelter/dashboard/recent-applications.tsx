@@ -3,6 +3,7 @@ import Link from "next/link";
 import { StatusPill } from "@/components/ui/status-pill";
 import type { ShelterAdoptionApplicationRead } from "@/lib/api/types";
 import { formatDate } from "@/lib/pets/format";
+import { applicationsHref } from "@/lib/shelter/applications";
 
 export function RecentApplications({ applications }: { applications: ShelterAdoptionApplicationRead[] }) {
   return (
@@ -31,11 +32,11 @@ export function RecentApplications({ applications }: { applications: ShelterAdop
                 </p>
               </div>
               <Link
-                href={`/shelter/pets/${application.pet.id}`}
-                aria-label={`Manage ${application.pet.name} (pet page)`}
+                href={applicationsHref({ pet: application.pet.id })}
+                aria-label={`Review applications for ${application.pet.name}`}
                 className="inline-flex min-h-11 items-center text-[13px] font-extrabold underline decoration-2 underline-offset-[3px] hover:decoration-coral nav:min-h-0"
               >
-                Manage pet
+                Review
               </Link>
             </li>
           ))}

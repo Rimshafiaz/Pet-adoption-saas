@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { ArchiveControl } from "@/components/shelter/archive-control";
+import { CompleteAdoption } from "@/components/shelter/complete-adoption";
 import { HealthRecords, type HealthActions } from "@/components/shelter/health-records";
 import { PetForm } from "@/components/shelter/pet-form";
 import { PhotoManager } from "@/components/shelter/photo-manager";
@@ -17,6 +18,7 @@ import type { PetDetail, PetRead } from "@/lib/api/types";
 import { loginHref } from "@/lib/auth/redirect";
 import { reloadAt } from "@/lib/auth/sign-out";
 import { breedOrSpecies } from "@/lib/pets/format";
+import { applicationsHref, failureMessage } from "@/lib/shelter/applications";
 import { localToday } from "@/lib/shelter/health-form";
 import { buildPetUpdate, formValuesFromPet } from "@/lib/shelter/pet-form";
 import { classifyRequestError, isEditable, petPageTitle } from "@/lib/shelter/requests";
@@ -37,6 +39,7 @@ function ManagePet({ id }: { id: string }) {
   const router = useRouter();
   const [created] = useState(() => searchParams.get("created") === "1");
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [adoptionNotice, setAdoptionNotice] = useState<{ tone: "status" | "alert"; text: string } | null>(null);
   const generation = useRef(0);
   const path = `/shelter/pets/${id}`;
 
@@ -181,16 +184,75 @@ function ManagePet({ id }: { id: string }) {
               </Link>
             </>
           )}
+          {" · "}
+          <Link
+            href={applicationsHref({ pet: pet.id })}
+            className="font-bold underline decoration-2 underline-offset-4 hover:decoration-coral"
+          >
+            Applications
+          </Link>
         </p>
         {created && (
           <p role="status" className="m-0 mt-4 rounded-control bg-sage/40 px-4 py-3 font-bold">
             {pet.name} has been added. Add some photos so adopters can meet them.
           </p>
         )}
+        {adoptionNotice && (
+          <p
+            role={adoptionNotice.tone}
+            className={
+              adoptionNotice.tone === "alert"
+                ? "m-0 mt-4 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red"
+                : "m-0 mt-4 rounded-control bg-sage/40 px-4 py-3 font-bold"
+            }
+          >
+            {adoptionNotice.text}
+          </p>
+        )}
         {LOCKED[pet.status] && (
           <p className="m-0 mt-4 rounded-control bg-sand px-4 py-3 font-semibold">{LOCKED[pet.status]}</p>
         )}
       </div>
+
+      {pet.status === "reserved" && (
+        <section
+          aria-labelledby="adoption-title"
+          className="grid max-w-3xl gap-3 rounded-card bg-yellow-tint p-[clamp(1rem,0.6rem+1.5vw,1.5rem)]"
+        >
+          <h2 id="adoption-title" className="m-0 font-display text-xl leading-tight font-extrabold">
+            {pet.name} is reserved
+          </h2>
+          <p className="m-0 max-w-[60ch] text-ink-2">
+            An application has been approved. When the adoption is finalised, complete it here or from the{" "}
+            <Link
+              href={applicationsHref({ pet: pet.id, status: "approved" })}
+              className="font-bold text-ink underline decoration-2 underline-offset-4 hover:decoration-coral"
+            >
+              approved application
+            </Link>
+            .
+          </p>
+          <CompleteAdoption
+            petId={pet.id}
+            petName={pet.name}
+            onDone={async (result) => {
+              if (result.ok) {
+                setAdoptionNotice({
+                  tone: "status",
+                  text: `${pet.name} has been adopted. Any remaining pending applications were rejected.`,
+                });
+              } else if (result.failure.kind === "signed-out") return reloadAt(loginHref(path));
+              else if (result.failure.kind === "onboarding") return reloadAt("/onboarding");
+              else
+                setAdoptionNotice({
+                  tone: "alert",
+                  text: failureMessage(result.failure, "Couldn’t complete the adoption."),
+                });
+              await load();
+            }}
+          />
+        </section>
+      )}
 
       <PhotoManager
         pet={pet}
