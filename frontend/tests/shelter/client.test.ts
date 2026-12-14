@@ -58,3 +58,11 @@ test("photo delete returns nothing on 204, and set-primary posts to the primary 
   assert.equal(new URL(calls[1].url).pathname, "/pets/p1/photos/ph1/primary");
   assert.equal(calls[1].init.method, "POST");
 });
+
+test("dashboard is fetched fresh with the session token", async (t) => {
+  const calls = mockFetch(t, () => jsonResponse(200, {}));
+  await api().shelterDashboard();
+  assert.equal(new URL(calls[0].url).pathname, "/shelter/dashboard");
+  assert.equal(calls[0].init.cache, "no-store");
+  assert.equal(calls[0].headers.Authorization, "Bearer tok");
+});

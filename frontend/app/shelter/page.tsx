@@ -1,23 +1,139 @@
 "use client";
 
-import { ButtonLink } from "@/components/ui/button";
-import { PageHeading } from "@/components/ui/states";
-import { useReadyUser } from "@/lib/account/account-context";
+import { useEffect, useState } from "react";
 
-export default function ShelterHomePage() {
+import { AttentionList } from "@/components/shelter/dashboard/attention-list";
+import { RecentApplications } from "@/components/shelter/dashboard/recent-applications";
+import { StatGroup } from "@/components/shelter/dashboard/stat-group";
+import { ButtonLink } from "@/components/ui/button";
+import { EmptyState, ErrorState, LoadingState, PageHeading } from "@/components/ui/states";
+import { useReadyUser } from "@/lib/account/account-context";
+import { api } from "@/lib/api/client";
+import type { ShelterDashboard } from "@/lib/api/types";
+import { loginHref } from "@/lib/auth/redirect";
+import { reloadAt } from "@/lib/auth/sign-out";
+import { todayUtc } from "@/lib/pets/health";
+import { attentionItems, inCare, petTotal } from "@/lib/shelter/dashboard";
+import { classifyRequestError } from "@/lib/shelter/requests";
+
+const ALERT_LIMIT = 20;
+
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; dashboard: ShelterDashboard; today: string };
+
+export default function ShelterDashboardPage() {
   const user = useReadyUser();
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    api.shelterDashboard().then(
+      (dashboard) => {
+        if (active) setState({ kind: "ready", dashboard, today: todayUtc(new Date()) });
+      },
+      (error: unknown) => {
+        if (!active) return;
+        const failure = classifyRequestError(error);
+        if (failure.kind === "signed-out") return reloadAt(loginHref("/shelter"));
+        if (failure.kind === "onboarding") return reloadAt("/onboarding");
+        setState({
+          kind: "error",
+          message: failure.kind === "message" ? failure.message : "The dashboard couldn’t be loaded.",
+        });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
   return (
-    <div className="max-w-2xl">
-      <PageHeading title={user.display_name} />
-      {user.shelter && <p className="mt-0 mb-6 text-lg text-ink-2">{user.shelter.city}</p>}
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/shelter/pets" variant="primary">
-          Manage pets
+    <>
+      <PageHeading title={user.display_name}>
+        <ButtonLink href="/shelter/pets/new" variant="primary" className="ml-auto">
+          Add pet
         </ButtonLink>
-        <ButtonLink href="/me" variant="secondary">
-          My account
-        </ButtonLink>
+      </PageHeading>
+      {state.kind === "loading" && <LoadingState label="Loading your dashboard…" />}
+      {state.kind === "error" && (
+        <ErrorState
+          title="Couldn’t load your dashboard"
+          message={state.message}
+          onRetry={() => {
+            setState({ kind: "loading" });
+            setAttempt((count) => count + 1);
+          }}
+        />
+      )}
+      {state.kind === "ready" && (
+        <Dashboard dashboard={state.dashboard} today={state.today} city={user.shelter?.city} />
+      )}
+    </>
+  );
+}
+
+function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; today: string; city?: string }) {
+  const items = attentionItems(dashboard, today);
+  const summary = [
+    city,
+    `${inCare(dashboard)} in care`,
+    `${items.length} ${items.length === 1 ? "needs" : "need"} attention`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (petTotal(dashboard) === 0) {
+    return (
+      <>
+        {city && <p className="mt-[-0.75rem] mb-6 text-ink-2">{city}</p>}
+        <EmptyState
+          title="Add your first pet"
+          action={
+            <ButtonLink href="/shelter/pets/new" variant="primary">
+              Add a pet
+            </ButtonLink>
+          }
+        >
+          Your dashboard fills in as you list pets, record their health and receive applications.
+        </EmptyState>
+      </>
+    );
+  }
+  const { pets, applications } = dashboard;
+  return (
+    <div className="grid gap-[clamp(1.5rem,1rem+1.5vw,2.25rem)]">
+      <p className="m-0 mt-[-0.75rem] font-semibold text-ink-2">{summary}</p>
+      <div className="grid gap-[clamp(1.25rem,1rem+1vw,1.75rem)]">
+        <StatGroup
+          title="Pets"
+          stats={[
+            { label: "Available", value: pets.available },
+            { label: "Reserved", value: pets.reserved },
+            { label: "Adopted", value: pets.adopted },
+            { label: "Archived", value: pets.archived },
+          ]}
+        />
+        <StatGroup
+          title="Applications"
+          stats={[
+            { label: "Pending", value: applications.pending, highlight: applications.pending > 0 },
+            { label: "Approved", value: applications.approved },
+            { label: "Adopted", value: applications.adopted },
+            { label: "Rejected", value: applications.rejected },
+            { label: "Withdrawn", value: applications.withdrawn },
+          ]}
+        />
       </div>
+      <AttentionList
+        items={items}
+        today={today}
+        truncated={
+          dashboard.upcoming_checkups.length >= ALERT_LIMIT || dashboard.overdue_vaccinations.length >= ALERT_LIMIT
+        }
+      />
+      <RecentApplications applications={dashboard.recent_applications} />
     </div>
   );
 }

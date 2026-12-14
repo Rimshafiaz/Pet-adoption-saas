@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { chipClasses } from "@/components/ui/chip";
+import { cx } from "@/lib/cx";
 import {
   AGE_BAND_KEYS,
   AGE_BANDS,
@@ -111,7 +112,7 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
                     href={browseHref(filters, option.changes)}
                     aria-current={option.current ? "true" : undefined}
                     scroll={false}
-                    className={chipClasses(option.current)}
+                    className={cx(chipClasses(option.current), "max-nav:h-11 max-nav:px-4")}
                   >
                     {option.label}
                   </Link>

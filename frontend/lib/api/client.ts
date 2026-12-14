@@ -8,6 +8,7 @@ import type {
   PetStatus,
   PetUpdate,
   PhotoRead,
+  ShelterDashboard,
   UserRead,
 } from "@/lib/api/types";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +36,7 @@ export function createApi(request: AuthedRequest) {
   return {
     me: () => request<UserRead>("/me"),
     onboard: (body: OnboardingRequest) => request<UserRead>("/onboarding", { method: "POST", body }),
+    shelterDashboard: () => request<ShelterDashboard>("/shelter/dashboard", { cache: "no-store" }),
     shelterPets: (query: { status?: PetStatus | null; limit: number; offset: number }) =>
       request<PetListResponse>("/shelter/pets", { query, cache: "no-store" }),
     shelterPet: (id: string) => request<PetDetail>(`/shelter/pets/${encodeURIComponent(id)}`, { cache: "no-store" }),

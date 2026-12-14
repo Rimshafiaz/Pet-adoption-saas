@@ -170,3 +170,10 @@ test("a next checkup date in the past is marked overdue; today and later are not
   assert.equal(count(render("2026-12-14"), />Overdue</), 0);
   assert.equal(count(render("2027-01-01"), />Overdue</), 0);
 });
+
+test("filter chips grow to a 44px touch target below the navigation breakpoint", () => {
+  const html = renderToStaticMarkup(<FilterBar filters={DEFAULT_FILTERS} />);
+  const chips = html.match(/<a [^>]*href="\/pets[^"]*"[^>]*>/g) ?? [];
+  assert.ok(chips.length > 10);
+  for (const chip of chips) assert.match(chip, /max-nav:h-11/);
+});
