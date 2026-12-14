@@ -5,7 +5,7 @@ import { ShelterArea } from "@/components/account/shelter-area";
 import { LoadingState } from "@/components/ui/states";
 import { AccountProvider } from "@/lib/account/account-context";
 
-export const metadata: Metadata = { title: "Shelter" };
+export const metadata: Metadata = { title: { default: "Shelter", template: "%s · Pet Adoption" } };
 
 export default function ShelterLayout({ children }: LayoutProps<"/shelter">) {
   return (

@@ -33,7 +33,7 @@ export function ShelterShell({
           {detail}
         </p>
         <nav aria-label="Shelter" className="order-last w-full min-w-0 nav:order-none nav:w-auto">
-          <ul className="m-0 flex list-none gap-0.5 overflow-x-auto p-0 nav:grid">
+          <ul className="m-0 flex list-none flex-wrap gap-0.5 p-0 nav:grid">
             {items.map((item) => {
               const current = pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));
               return (

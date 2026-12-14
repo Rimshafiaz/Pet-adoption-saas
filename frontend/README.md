@@ -51,26 +51,39 @@ uv run python -c "import json; from app.main import app; print(json.dumps(app.op
 | Path | Contents |
 |---|---|
 | `app/(site)/` | Pages with the yellow top bar: home, `/pets`, `/pets/[id]`, `/login`, `/signup`, `/onboarding` and `/me`, plus their loading and error states |
-| `app/shelter/` | Shelter area with the sidebar shell (shelter accounts only) |
+| `app/shelter/` | Shelter area with the sidebar shell (shelter accounts only): dashboard, pets, applications |
 | `app/not-found.tsx` | 404 page |
 | `components/ui/` | Buttons, form fields, chips, status pills, counts, loading, error and empty states |
 | `components/layout/` | Site header, mobile menu, shelter sidebar shell |
 | `components/pets/` | Pet card and grid, photo with placeholder, filters, pagination, gallery, health section |
 | `components/account/` | Account type and profile fields, the account guard, the shelter area |
+| `components/adopter/` | Adopter panel on pet pages, application form fields, adopter tabs, favourites provider and heart |
+| `components/shelter/` | Pet form, photo manager, archive control, health records, dashboard, application review card, complete adoption |
 | `lib/api/` | API client (`request.ts`), query strings, auth-error helpers, response and request types |
 | `lib/auth/` | Route rules, safe `?next=` redirects, sign-up outcomes and sign-out |
 | `lib/account/` | Account provider (`GET /me`), guard decisions, onboarding form and request |
+| `lib/adopter/` | Application form rules, withdrawal rules, favourite helpers |
+| `lib/shelter/` | Shelter request errors and filters, pet and health forms, dashboard ordering, application review rules, pending count |
 | `lib/pets/` | Browse filters held in the URL, labels and dates, overdue rules, public pet requests |
 | `lib/images/` | `next/image` loader that asks Cloudinary for resized images |
 | `lib/supabase/` | Supabase browser, server and proxy clients |
 | `proxy.ts` | Refreshes the Supabase session and sends signed-out visitors from protected pages to `/login` |
+
+## Routes by role
+
+| Who | Routes |
+|---|---|
+| Everyone | `/` home · `/pets` browse with filters · `/pets/[id]` pet profile with health records · `/login` · `/signup` |
+| Signed in without a profile | `/onboarding` |
+| Adopters | `/me` account · `/me/applications` (status, withdraw) · `/me/favourites` · `/me/adopted` · `/pets/[id]/apply` · favourite hearts on `/pets` and the pet page panel |
+| Shelters | `/shelter` dashboard · `/shelter/pets` (list, add, edit, photos, health records, archive) · `/shelter/applications` (review, approve, reject, revoke, complete adoption) · `/me` |
 
 ## Accounts and roles
 
 - **Sign-up** (`/signup`) creates the Supabase account and then the profile (`POST /onboarding`) in one form. If the profile request fails, the user is already signed in; retrying only repeats the profile request.
 - **Email confirmation:** when Supabase returns no session (confirmation turned on), the page asks the user to confirm their email and log in. Profile details are not stored in the meantime, so the user fills them in on `/onboarding` after logging in.
 - **Roles** come only from `GET /me` (our `users` table), never from Supabase user metadata. Signed-in pages load `/me` in the browser and redirect: no profile → `/onboarding`; adopter on `/shelter` → `/me`; shelter's home is `/shelter`.
-- `proxy.ts` sends signed-out visitors from `/me`, `/onboarding` and `/shelter` to `/login`, and signed-in visitors away from `/login` and `/signup`.
+- `proxy.ts` sends signed-out visitors from `/me`, `/onboarding`, `/shelter` and `/pets/[id]/apply` to `/login` (with the page to return to), and signed-in visitors away from `/login` and `/signup`.
 
 Route guards in `proxy.ts` and the layouts are for user experience only; the FastAPI backend enforces all permissions.
 
@@ -81,3 +94,16 @@ Route guards in `proxy.ts` and the layouts are for user experience only; the Fas
 - The longest-listed pet on the current page is shown once as the "Featured pet" (pages with at least three pets).
 - Photos use `next/image` with a custom loader: Cloudinary URLs get a width-limited, auto-format transformation, so resizing happens at Cloudinary rather than on the Next.js server.
 - "Listed … days ago" and overdue markers use UTC calendar dates.
+
+## Adopter workflow
+
+- The pet page panel loads in the browser after the page itself, so the public page stays the same for everyone. Adopters can apply, see their open application and save the pet; signed-out visitors see links to log in or sign up.
+- On `/pets`, signed-in adopters see a heart on each card. The page makes a single `GET /me/favourites` request shared by all cards; toggles update straight away and roll back if the request fails. Signed-out visitors and shelters see no heart.
+- Withdrawing an approved application releases the pet's reservation; the confirmation says so.
+
+## Shelter area
+
+- **Dashboard** (`/shelter`): pet and application counts, health items needing attention (overdue first), recent applications linking to the review page.
+- **Pets**: create, edit only the changed fields, archive (irreversible, only for available pets), photos (JPEG, PNG or WebP up to 5 MB, uploaded through the API to Cloudinary) and health records. Adopted and archived pets are read-only.
+- **Applications** (`/shelter/applications`): status and pet filters in the URL, answers and applicant contact, private notes saved with each decision. Approving reserves the pet; revoking releases it; completing the adoption (from the approved application or the reserved pet's page, using the same action) marks the pet adopted and rejects the remaining pending applications.
+- A conflict (`409`), for example an adopter withdrawing while the page is open, shows the server's reason and refreshes what is on screen. The sidebar shows the number of pending applications.

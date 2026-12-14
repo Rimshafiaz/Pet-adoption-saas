@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { FavouriteHeart } from "@/components/adopter/favourite-heart";
 import { StatusPill } from "@/components/ui/status-pill";
 import type { PetRead } from "@/lib/api/types";
 import { cx } from "@/lib/cx";
@@ -36,6 +37,7 @@ export function PetCard({
         featured && "@min-[31.25rem]:flex-row @min-[47.5rem]:flex-col",
       )}
     >
+      <FavouriteHeart petId={pet.id} petName={pet.name} />
       <PetPhoto
         src={pet.primary_photo_url}
         alt={petPhotoAlt(pet)}

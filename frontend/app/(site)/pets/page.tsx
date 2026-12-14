@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { FavouritesProvider } from "@/components/adopter/favourites-provider";
 import { FilterBar } from "@/components/pets/filter-bar";
 import { Pagination } from "@/components/pets/pagination";
 import { PetGrid } from "@/components/pets/pet-grid";
 import { PetGridSkeleton } from "@/components/pets/skeletons";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, PageHeading } from "@/components/ui/states";
+import { AccountProvider } from "@/lib/account/account-context";
 import type { PetRead } from "@/lib/api/types";
 import { getPets } from "@/lib/pets/api";
 import { activeFilterCount, browseHref, DEFAULT_FILTERS, pageCount, parseFilters } from "@/lib/pets/filters";
@@ -44,7 +46,11 @@ async function BrowseResults({ searchParams }: { searchParams: PageProps<"/pets"
           Try a different combination, or check back soon: shelters add new pets regularly.
         </EmptyState>
       ) : (
-        <PetGrid pets={data.items} now={now} hrefFor={(pet: PetRead) => detailHref(pet.id, filters)} />
+        <AccountProvider>
+          <FavouritesProvider>
+            <PetGrid pets={data.items} now={now} hrefFor={(pet: PetRead) => detailHref(pet.id, filters)} />
+          </FavouritesProvider>
+        </AccountProvider>
       )}
       <Pagination filters={filters} total={data.total} />
     </>
