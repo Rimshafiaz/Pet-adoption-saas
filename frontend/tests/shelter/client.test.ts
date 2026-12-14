@@ -66,3 +66,31 @@ test("dashboard is fetched fresh with the session token", async (t) => {
   assert.equal(calls[0].init.cache, "no-store");
   assert.equal(calls[0].headers.Authorization, "Bearer tok");
 });
+
+test("health record methods use the right methods, encoded paths and JSON bodies", async (t) => {
+  const calls = mockFetch(t, (call) =>
+    call.init.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse(200, {}),
+  );
+  await api().addVaccination("p1", { vaccine_name: "Rabies", administered_on: "2026-01-10" });
+  await api().updateVaccination("p1", "v/1", { next_due_on: null });
+  assert.equal(await api().deleteVaccination("p1", "v1"), undefined);
+  await api().addCheckup("p1", { checkup_date: "2026-11-01", weight_kg: "4.5" });
+  await api().updateCheckup("p1", "c1", { vet_notes: null });
+  await api().deleteCheckup("p 1", "c1");
+  assert.deepEqual(
+    calls.map((c) => [c.init.method, new URL(c.url).pathname]),
+    [
+      ["POST", "/pets/p1/vaccinations"],
+      ["PATCH", "/pets/p1/vaccinations/v%2F1"],
+      ["DELETE", "/pets/p1/vaccinations/v1"],
+      ["POST", "/pets/p1/checkups"],
+      ["PATCH", "/pets/p1/checkups/c1"],
+      ["DELETE", "/pets/p%201/checkups/c1"],
+    ],
+  );
+  assert.deepEqual(JSON.parse(String(calls[1].init.body)), { next_due_on: null });
+  assert.deepEqual(JSON.parse(String(calls[3].init.body)), { checkup_date: "2026-11-01", weight_kg: "4.5" });
+  assert.deepEqual(JSON.parse(String(calls[4].init.body)), { vet_notes: null });
+  assert.equal(calls[2].init.body, undefined);
+  assert.equal(calls[0].headers.Authorization, "Bearer tok");
+});

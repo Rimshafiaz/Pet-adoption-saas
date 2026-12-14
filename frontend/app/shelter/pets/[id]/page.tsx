@@ -5,16 +5,19 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { ArchiveControl } from "@/components/shelter/archive-control";
+import { HealthRecords, type HealthActions } from "@/components/shelter/health-records";
 import { PetForm } from "@/components/shelter/pet-form";
 import { PhotoManager } from "@/components/shelter/photo-manager";
 import { ButtonLink } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { StatusPill } from "@/components/ui/status-pill";
 import { api } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/request";
 import type { PetDetail, PetRead } from "@/lib/api/types";
 import { loginHref } from "@/lib/auth/redirect";
 import { reloadAt } from "@/lib/auth/sign-out";
 import { breedOrSpecies } from "@/lib/pets/format";
+import { localToday } from "@/lib/shelter/health-form";
 import { buildPetUpdate, formValuesFromPet } from "@/lib/shelter/pet-form";
 import { classifyRequestError, isEditable, petPageTitle } from "@/lib/shelter/requests";
 
@@ -25,8 +28,8 @@ const LINK =
   "inline-flex min-h-11 items-center text-sm font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral";
 
 const LOCKED: Partial<Record<PetRead["status"], string>> = {
-  adopted: "This pet has been adopted, so its details and photos can no longer be changed.",
-  archived: "This pet is archived, so its details and photos can no longer be changed.",
+  adopted: "This pet has been adopted, so its details, photos and health records can no longer be changed.",
+  archived: "This pet is archived, so its details, photos and health records can no longer be changed.",
 };
 
 function ManagePet({ id }: { id: string }) {
@@ -131,6 +134,24 @@ function ManagePet({ id }: { id: string }) {
     }
     await load();
   };
+  const mutateHealth = async (work: () => Promise<unknown>) => {
+    try {
+      await work();
+    } catch (error) {
+      handleFailure(error);
+      if (error instanceof ApiError && (error.status === 404 || error.status === 409)) await load();
+      throw error;
+    }
+    await load();
+  };
+  const health: HealthActions = {
+    addVaccination: (body) => mutateHealth(() => api.addVaccination(pet.id, body)),
+    updateVaccination: (recordId, body) => mutateHealth(() => api.updateVaccination(pet.id, recordId, body)),
+    deleteVaccination: (recordId) => mutateHealth(() => api.deleteVaccination(pet.id, recordId)),
+    addCheckup: (body) => mutateHealth(() => api.addCheckup(pet.id, body)),
+    updateCheckup: (recordId, body) => mutateHealth(() => api.updateCheckup(pet.id, recordId, body)),
+    deleteCheckup: (recordId) => mutateHealth(() => api.deleteCheckup(pet.id, recordId)),
+  };
 
   return (
     <div className="grid gap-[clamp(1.5rem,1rem+2vw,2.5rem)]">
@@ -202,6 +223,8 @@ function ManagePet({ id }: { id: string }) {
           }}
         />
       </section>
+
+      <HealthRecords pet={pet} locked={locked} today={localToday(new Date())} actions={health} />
 
       {pet.status === "available" && (
         <ArchiveControl

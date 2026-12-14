@@ -9,6 +9,12 @@ import type {
   PetUpdate,
   PhotoRead,
   ShelterDashboard,
+  CheckupCreate,
+  CheckupRead,
+  CheckupUpdate,
+  VaccinationCreate,
+  VaccinationRead,
+  VaccinationUpdate,
   UserRead,
 } from "@/lib/api/types";
 import { createClient } from "@/lib/supabase/client";
@@ -36,6 +42,24 @@ export function createApi(request: AuthedRequest) {
   return {
     me: () => request<UserRead>("/me"),
     onboard: (body: OnboardingRequest) => request<UserRead>("/onboarding", { method: "POST", body }),
+    addVaccination: (petId: string, body: VaccinationCreate) =>
+      request<VaccinationRead>(`/pets/${encodeURIComponent(petId)}/vaccinations`, { method: "POST", body }),
+    updateVaccination: (petId: string, id: string, body: VaccinationUpdate) =>
+      request<VaccinationRead>(`/pets/${encodeURIComponent(petId)}/vaccinations/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body,
+      }),
+    deleteVaccination: (petId: string, id: string) =>
+      request<void>(`/pets/${encodeURIComponent(petId)}/vaccinations/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    addCheckup: (petId: string, body: CheckupCreate) =>
+      request<CheckupRead>(`/pets/${encodeURIComponent(petId)}/checkups`, { method: "POST", body }),
+    updateCheckup: (petId: string, id: string, body: CheckupUpdate) =>
+      request<CheckupRead>(`/pets/${encodeURIComponent(petId)}/checkups/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body,
+      }),
+    deleteCheckup: (petId: string, id: string) =>
+      request<void>(`/pets/${encodeURIComponent(petId)}/checkups/${encodeURIComponent(id)}`, { method: "DELETE" }),
     shelterDashboard: () => request<ShelterDashboard>("/shelter/dashboard", { cache: "no-store" }),
     shelterPets: (query: { status?: PetStatus | null; limit: number; offset: number }) =>
       request<PetListResponse>("/shelter/pets", { query, cache: "no-store" }),

@@ -28,7 +28,7 @@ export function AttentionList({
           {items.map((item) => (
             <li key={item.key} className="border-t border-rule">
               <Link
-                href={`/shelter/pets/${item.petId}`}
+                href={`/shelter/pets/${item.petId}#health`}
                 className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3 no-underline sm:grid-cols-[5.5rem_minmax(7rem,12rem)_minmax(0,1fr)_auto]"
               >
                 <span className="col-span-2 sm:col-span-1">

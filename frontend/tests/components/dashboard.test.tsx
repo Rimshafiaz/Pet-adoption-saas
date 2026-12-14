@@ -52,7 +52,7 @@ test("attention list rows link to the pet's page with what is due and when", () 
       ]}
     />,
   );
-  assert.match(html, /href="\/shelter\/pets\/p1"/);
+  assert.match(html, /href="\/shelter\/pets\/p1#health"/);
   assert.match(html, /data-status="overdue"/);
   assert.match(html, /Rabies vaccination<\/span> · Overdue by 12 days · was due 2 Dec 2026/);
   assert.match(html, /Upcoming/);
