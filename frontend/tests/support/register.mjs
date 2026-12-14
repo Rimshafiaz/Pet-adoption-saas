@@ -13,6 +13,9 @@ function compiled(url) {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "next/image") {
+      return nextResolve(new URL("./next-image.mjs", import.meta.url).href, context);
+    }
     if (specifier.startsWith("@/")) {
       return nextResolve(compiled(new URL(specifier.slice(2), build)), context);
     }

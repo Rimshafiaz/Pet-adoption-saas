@@ -50,15 +50,18 @@ uv run python -c "import json; from app.main import app; print(json.dumps(app.op
 
 | Path | Contents |
 |---|---|
-| `app/(site)/` | Pages with the yellow top bar: home, `/login`, `/signup`, `/onboarding` and `/me`, plus their loading and error states |
+| `app/(site)/` | Pages with the yellow top bar: home, `/pets`, `/pets/[id]`, `/login`, `/signup`, `/onboarding` and `/me`, plus their loading and error states |
 | `app/shelter/` | Shelter area with the sidebar shell (shelter accounts only) |
 | `app/not-found.tsx` | 404 page |
 | `components/ui/` | Buttons, form fields, chips, status pills, counts, loading, error and empty states |
 | `components/layout/` | Site header, mobile menu, shelter sidebar shell |
+| `components/pets/` | Pet card and grid, photo with placeholder, filters, pagination, gallery, health section |
 | `components/account/` | Account type and profile fields, the account guard, the shelter area |
 | `lib/api/` | API client (`request.ts`), query strings, auth-error helpers, response and request types |
 | `lib/auth/` | Route rules, safe `?next=` redirects, sign-up outcomes and sign-out |
 | `lib/account/` | Account provider (`GET /me`), guard decisions, onboarding form and request |
+| `lib/pets/` | Browse filters held in the URL, labels and dates, overdue rules, public pet requests |
+| `lib/images/` | `next/image` loader that asks Cloudinary for resized images |
 | `lib/supabase/` | Supabase browser, server and proxy clients |
 | `proxy.ts` | Refreshes the Supabase session and sends signed-out visitors from protected pages to `/login` |
 
@@ -70,3 +73,11 @@ uv run python -c "import json; from app.main import app; print(json.dumps(app.op
 - `proxy.ts` sends signed-out visitors from `/me`, `/onboarding` and `/shelter` to `/login`, and signed-in visitors away from `/login` and `/signup`.
 
 Route guards in `proxy.ts` and the layouts are for user experience only; the FastAPI backend enforces all permissions.
+
+## Browsing pets
+
+- `/pets` and `/pets/[id]` are public and rendered on the server; they call the API without a token and are never cached, so status changes show straight away.
+- Filters live in the URL (`species`, `size`, `sex`, `age`, `status`, `page`), so results can be shared and the back button works. Unknown values are ignored rather than sent to the API. Choosing an age hides pets whose age isn't known.
+- The longest-listed pet on the current page is shown once as the "Featured pet" (pages with at least three pets).
+- Photos use `next/image` with a custom loader: Cloudinary URLs get a width-limited, auto-format transformation, so resizing happens at Cloudinary rather than on the Next.js server.
+- "Listed … days ago" and overdue markers use UTC calendar dates.

@@ -16,7 +16,13 @@ export function SiteHeader() {
     <header className="bg-yellow">
       <div className="relative mx-auto flex min-h-[68px] max-w-page items-center gap-6 px-gutter">
         <Wordmark />
-        <Suspense fallback={<HeaderNav signedIn={null} />}>
+        <Suspense
+          fallback={
+            <Suspense>
+              <HeaderNav signedIn={null} />
+            </Suspense>
+          }
+        >
           <SignedInNav />
         </Suspense>
       </div>

@@ -28,6 +28,12 @@
   --color-red-wash: #fde4df;
   --color-rose: #f6c3bb;
 
+  --color-photo-dog: #f8d97a;
+  --color-photo-cat: #f59a88;
+  --color-photo-rabbit: #b4c8b1;
+  --color-photo-bird: #9ccbea;
+  --color-photo-other: #e9dbbb;
+
   --radius-control: 12px;
   --radius-card: 20px;
 
@@ -78,6 +84,33 @@
 
   img[hidden] {
     display: none;
+  }
+}
+
+@layer components {
+  .filter-panel > summary {
+    list-style: none;
+  }
+
+  .filter-panel > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .filter-panel[open] .filter-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+@media (min-width: 64rem) {
+  @supports selector(::details-content) {
+    .filter-panel > summary {
+      display: none;
+    }
+
+    .filter-panel::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
   }
 }
 
