@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AdopterPanel } from "@/components/adopter/adopter-panel";
 import { HealthSection } from "@/components/pets/health-section";
 import { petPhotoAlt } from "@/components/pets/pet-card";
 import { PetGallery } from "@/components/pets/pet-gallery";
 import { PetDetailSkeleton } from "@/components/pets/skeletons";
 import { StatusPill } from "@/components/ui/status-pill";
+import { AccountProvider } from "@/lib/account/account-context";
 import { getPet } from "@/lib/pets/api";
 import { listedLabel, longAge, sexLabel, sizeLabel, speciesLabel } from "@/lib/pets/format";
 import { todayUtc } from "@/lib/pets/health";
@@ -67,6 +69,9 @@ async function PetDetailView({ params, searchParams }: PageProps<"/pets/[id]">) 
               </div>
             ))}
           </dl>
+          <AccountProvider>
+            <AdopterPanel petId={pet.id} petName={pet.name} petStatus={pet.status} />
+          </AccountProvider>
           {pet.description?.trim() && <Text title={`About ${pet.name}`}>{pet.description.trim()}</Text>}
           {pet.temperament?.trim() && <Text title="Temperament">{pet.temperament.trim()}</Text>}
         </div>

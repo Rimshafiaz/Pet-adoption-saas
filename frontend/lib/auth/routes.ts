@@ -5,7 +5,18 @@ export const PROTECTED_PREFIXES = ["/me", "/onboarding", "/shelter"] as const;
 export const AUTH_PAGES = ["/login", "/signup"] as const;
 export const ONBOARDING_PATH = "/onboarding";
 
-const ROLE_AREAS: { prefix: string; role: UserRole }[] = [{ prefix: "/shelter", role: "shelter" }];
+const ROLE_AREAS: { prefix: string; role: UserRole }[] = [
+  { prefix: "/shelter", role: "shelter" },
+  { prefix: "/me/applications", role: "adopter" },
+  { prefix: "/me/favourites", role: "adopter" },
+  { prefix: "/me/adopted", role: "adopter" },
+];
+
+const APPLY_PAGE = /^\/pets\/[^/]+\/apply\/?$/;
+
+export function applyHref(petId: string): string {
+  return `/pets/${encodeURIComponent(petId)}/apply`;
+}
 
 const ROLE_HOMES: Record<UserRole, string> = { adopter: "/me", shelter: "/shelter" };
 
@@ -14,7 +25,7 @@ export function underPrefix(pathname: string, prefix: string): boolean {
 }
 
 export function isProtected(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some((prefix) => underPrefix(pathname, prefix));
+  return PROTECTED_PREFIXES.some((prefix) => underPrefix(pathname, prefix)) || APPLY_PAGE.test(pathname);
 }
 
 export function isAuthPage(pathname: string): boolean {
@@ -22,6 +33,7 @@ export function isAuthPage(pathname: string): boolean {
 }
 
 export function requiredRoleFor(pathname: string): UserRole | null {
+  if (APPLY_PAGE.test(pathname)) return "adopter";
   return ROLE_AREAS.find((area) => underPrefix(pathname, area.prefix))?.role ?? null;
 }
 

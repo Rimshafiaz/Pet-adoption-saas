@@ -32,7 +32,10 @@ test("errors from GET /me map to account states", () => {
 test("loading waits and errors are shown, on every kind of page", () => {
   for (const kind of ["account", "onboarding"] as const) {
     assert.deepEqual(guardDecision({ status: "loading" }, { pathname: "/me", kind }), { action: "wait" });
-    assert.deepEqual(guardDecision({ status: "error", message: "down" }, { pathname: "/me", kind }), { action: "error", message: "down" });
+    assert.deepEqual(guardDecision({ status: "error", message: "down" }, { pathname: "/me", kind }), {
+      action: "error",
+      message: "down",
+    });
   }
 });
 
@@ -48,19 +51,39 @@ test("signed-out users go to login and come back to the same page", () => {
 });
 
 test("users without a profile are sent to onboarding, which they can see", () => {
-  assert.deepEqual(guardDecision({ status: "needs-onboarding" }, { pathname: "/me", kind: "account" }), { action: "redirect", to: "/onboarding" });
-  assert.deepEqual(guardDecision({ status: "needs-onboarding" }, { pathname: "/shelter", kind: "account" }), { action: "redirect", to: "/onboarding" });
-  assert.deepEqual(guardDecision({ status: "needs-onboarding" }, { pathname: "/onboarding", kind: "onboarding" }), { action: "render" });
+  assert.deepEqual(guardDecision({ status: "needs-onboarding" }, { pathname: "/me", kind: "account" }), {
+    action: "redirect",
+    to: "/onboarding",
+  });
+  assert.deepEqual(guardDecision({ status: "needs-onboarding" }, { pathname: "/shelter", kind: "account" }), {
+    action: "redirect",
+    to: "/onboarding",
+  });
+  assert.deepEqual(guardDecision({ status: "needs-onboarding" }, { pathname: "/onboarding", kind: "onboarding" }), {
+    action: "render",
+  });
 });
 
 test("onboarded users leave the onboarding page for their own home", () => {
-  assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/onboarding", kind: "onboarding" }), { action: "redirect", to: "/me" });
-  assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/onboarding", kind: "onboarding" }), { action: "redirect", to: "/shelter" });
+  assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/onboarding", kind: "onboarding" }), {
+    action: "redirect",
+    to: "/me",
+  });
+  assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/onboarding", kind: "onboarding" }), {
+    action: "redirect",
+    to: "/shelter",
+  });
 });
 
 test("the wrong role is sent to its own home; the right role and shared pages render", () => {
-  assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/shelter", kind: "account" }), { action: "redirect", to: "/me" });
-  assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/shelter/pets", kind: "account" }), { action: "redirect", to: "/me" });
+  assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/shelter", kind: "account" }), {
+    action: "redirect",
+    to: "/me",
+  });
+  assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/shelter/pets", kind: "account" }), {
+    action: "redirect",
+    to: "/me",
+  });
   assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/shelter", kind: "account" }), { action: "render" });
   assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/me", kind: "account" }), { action: "render" });
   assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/me", kind: "account" }), { action: "render" });
@@ -97,4 +120,19 @@ test("there is no destination while loading, signed out or failed", () => {
   assert.equal(destinationAfterSignIn({ status: "loading" }, "/me"), null);
   assert.equal(destinationAfterSignIn({ status: "signed-out" }, "/me"), null);
   assert.equal(destinationAfterSignIn({ status: "error", message: "x" }, "/me"), null);
+});
+
+test("adopter pages send shelters home and signed-out visitors to login with the page as return path", () => {
+  for (const pathname of ["/me/applications", "/me/favourites", "/me/adopted", "/pets/p1/apply"]) {
+    assert.deepEqual(guardDecision(ready("adopter"), { pathname, kind: "account" }), { action: "render" }, pathname);
+    assert.deepEqual(guardDecision(ready("shelter"), { pathname, kind: "account" }), {
+      action: "redirect",
+      to: "/shelter",
+    });
+    assert.deepEqual(guardDecision({ status: "signed-out" }, { pathname, kind: "account" }), {
+      action: "redirect",
+      to: `/login?next=${encodeURIComponent(pathname)}`,
+    });
+  }
+  assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/me", kind: "account" }), { action: "render" });
 });

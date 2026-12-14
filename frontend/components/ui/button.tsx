@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ComponentProps } from "react";
+import type { ComponentProps } from "react";
 
 import { cx } from "@/lib/cx";
 
@@ -40,7 +40,7 @@ export function Button({
   className,
   type = "button",
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & StyleProps) {
+}: ComponentProps<"button"> & StyleProps) {
   return <button type={type} className={cx(buttonClasses({ variant, size }), DISABLED, className)} {...props} />;
 }
 

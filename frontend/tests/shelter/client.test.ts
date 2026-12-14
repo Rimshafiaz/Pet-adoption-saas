@@ -94,3 +94,34 @@ test("health record methods use the right methods, encoded paths and JSON bodies
   assert.equal(calls[2].init.body, undefined);
   assert.equal(calls[0].headers.Authorization, "Bearer tok");
 });
+
+test("adopter methods use the right methods, encoded paths, bodies and fresh reads", async (t) => {
+  const calls = mockFetch(t, (call) =>
+    ["PUT", "DELETE"].includes(String(call.init.method)) ? new Response(null, { status: 204 }) : jsonResponse(200, []),
+  );
+  await api().pet("p/1");
+  await api().myApplications();
+  await api().myFavourites();
+  await api().myAdoptedPets();
+  await api().apply("p 1", { housing_type: "house", has_garden: null });
+  await api().withdrawApplication("a/1");
+  assert.equal(await api().addFavourite("p1"), undefined);
+  assert.equal(await api().removeFavourite("p1"), undefined);
+  assert.deepEqual(
+    calls.map((c) => [c.init.method ?? "GET", new URL(c.url).pathname]),
+    [
+      ["GET", "/pets/p%2F1"],
+      ["GET", "/me/applications"],
+      ["GET", "/me/favourites"],
+      ["GET", "/me/adopted-pets"],
+      ["POST", "/pets/p%201/applications"],
+      ["POST", "/applications/a%2F1/withdraw"],
+      ["PUT", "/pets/p1/favourite"],
+      ["DELETE", "/pets/p1/favourite"],
+    ],
+  );
+  for (const call of calls.slice(0, 4)) assert.equal(call.init.cache, "no-store");
+  assert.deepEqual(JSON.parse(String(calls[4].init.body)), { housing_type: "house", has_garden: null });
+  assert.equal(calls[5].init.body, undefined);
+  assert.ok(calls.every((c) => c.headers.Authorization === "Bearer tok"));
+});

@@ -9,6 +9,8 @@ import type {
   PetUpdate,
   PhotoRead,
   ShelterDashboard,
+  AdoptionApplicationCreate,
+  AdoptionApplicationRead,
   CheckupCreate,
   CheckupRead,
   CheckupUpdate,
@@ -41,6 +43,17 @@ type AuthedRequest = ReturnType<typeof createAuthedRequest>;
 export function createApi(request: AuthedRequest) {
   return {
     me: () => request<UserRead>("/me"),
+    pet: (id: string) => request<PetDetail>(`/pets/${encodeURIComponent(id)}`, { cache: "no-store" }),
+    myApplications: () => request<AdoptionApplicationRead[]>("/me/applications", { cache: "no-store" }),
+    myFavourites: () => request<PetRead[]>("/me/favourites", { cache: "no-store" }),
+    myAdoptedPets: () => request<PetRead[]>("/me/adopted-pets", { cache: "no-store" }),
+    apply: (petId: string, body: AdoptionApplicationCreate) =>
+      request<AdoptionApplicationRead>(`/pets/${encodeURIComponent(petId)}/applications`, { method: "POST", body }),
+    withdrawApplication: (id: string) =>
+      request<AdoptionApplicationRead>(`/applications/${encodeURIComponent(id)}/withdraw`, { method: "POST" }),
+    addFavourite: (petId: string) => request<void>(`/pets/${encodeURIComponent(petId)}/favourite`, { method: "PUT" }),
+    removeFavourite: (petId: string) =>
+      request<void>(`/pets/${encodeURIComponent(petId)}/favourite`, { method: "DELETE" }),
     onboard: (body: OnboardingRequest) => request<UserRead>("/onboarding", { method: "POST", body }),
     addVaccination: (petId: string, body: VaccinationCreate) =>
       request<VaccinationRead>(`/pets/${encodeURIComponent(petId)}/vaccinations`, { method: "POST", body }),
