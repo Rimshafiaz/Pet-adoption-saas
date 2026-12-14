@@ -10,7 +10,8 @@ import { useReadyUser } from "@/lib/account/account-context";
 import { useLogOut } from "@/lib/auth/session";
 
 const ITEMS = [
-  { href: "/shelter", label: "Home" },
+  { href: "/shelter", label: "Home", exact: true },
+  { href: "/shelter/pets", label: "Pets" },
   { href: "/me", label: "My account" },
 ];
 

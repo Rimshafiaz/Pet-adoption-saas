@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { createApi, createAuthedRequest } from "@/lib/api/client";
+
+import { jsonResponse, mockFetch } from "../support/fetch";
+
+const api = () => createApi(createAuthedRequest(async () => "tok"));
+
+test("shelter pets list sends status and paging, and skips a missing status", async (t) => {
+  const calls = mockFetch(t, () => jsonResponse(200, { items: [], total: 0, limit: 20, offset: 0 }));
+  await api().shelterPets({ status: "reserved", limit: 20, offset: 40 });
+  await api().shelterPets({ status: null, limit: 20, offset: 0 });
+  assert.match(calls[0].url, /\/shelter\/pets\?status=reserved&limit=20&offset=40$/);
+  assert.match(calls[1].url, /\/shelter\/pets\?limit=20&offset=0$/);
+  assert.equal(calls[0].headers.Authorization, "Bearer tok");
+  assert.equal(calls[0].init.cache, "no-store");
+});
+
+test("pet create, update and archive use the right methods, paths and JSON bodies", async (t) => {
+  const calls = mockFetch(t, () => jsonResponse(200, {}));
+  await api().createPet({ name: "Miso", species: "cat", sex: "female", size: "small" });
+  await api().updatePet("p/1", { breed: null });
+  await api().archivePet("p1");
+  await api().shelterPet("p1");
+  assert.deepEqual(
+    calls.map((c) => [c.init.method ?? "GET", new URL(c.url).pathname]),
+    [
+      ["POST", "/pets"],
+      ["PATCH", "/pets/p%2F1"],
+      ["POST", "/pets/p1/archive"],
+      ["GET", "/shelter/pets/p1"],
+    ],
+  );
+  assert.deepEqual(JSON.parse(String(calls[1].init.body)), { breed: null });
+  assert.equal(calls[0].headers["Content-Type"], "application/json");
+});
+
+test("photo upload sends multipart form data with the file under 'file' and no JSON content type", async (t) => {
+  const calls = mockFetch(t, () => jsonResponse(201, { id: "ph1" }));
+  const file = new File([new Uint8Array([1, 2, 3])], "dog.png", { type: "image/png" });
+  await api().uploadPhoto("p1", file);
+  const body = calls[0].init.body;
+  assert.ok(body instanceof FormData);
+  assert.equal((body.get("file") as File).name, "dog.png");
+  assert.equal("Content-Type" in calls[0].headers, false);
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(new URL(calls[0].url).pathname, "/pets/p1/photos");
+});
+
+test("photo delete returns nothing on 204, and set-primary posts to the primary path", async (t) => {
+  const calls = mockFetch(t, (call) =>
+    call.init.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse(200, { id: "ph1" }),
+  );
+  assert.equal(await api().deletePhoto("p1", "ph1"), undefined);
+  await api().setPrimaryPhoto("p1", "ph1");
+  assert.equal(new URL(calls[0].url).pathname, "/pets/p1/photos/ph1");
+  assert.equal(new URL(calls[1].url).pathname, "/pets/p1/photos/ph1/primary");
+  assert.equal(calls[1].init.method, "POST");
+});

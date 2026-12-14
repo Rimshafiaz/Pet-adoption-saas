@@ -8,7 +8,7 @@ import { Count } from "@/components/ui/count";
 
 import { Wordmark } from "./wordmark";
 
-export type ShelterNavItem = { href: string; label: string; count?: number; countLabel?: string };
+export type ShelterNavItem = { href: string; label: string; exact?: boolean; count?: number; countLabel?: string };
 
 export function ShelterShell({
   organisation,
@@ -35,7 +35,7 @@ export function ShelterShell({
         <nav aria-label="Shelter" className="order-last w-full min-w-0 nav:order-none nav:w-auto">
           <ul className="m-0 flex list-none gap-0.5 overflow-x-auto p-0 nav:grid">
             {items.map((item) => {
-              const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const current = pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));
               return (
                 <li key={item.href} className="shrink-0">
                   <Link

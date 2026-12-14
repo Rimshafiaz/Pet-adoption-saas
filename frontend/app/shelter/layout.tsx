@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { ShelterArea } from "@/components/account/shelter-area";
+import { LoadingState } from "@/components/ui/states";
 import { AccountProvider } from "@/lib/account/account-context";
 
 export const metadata: Metadata = { title: "Shelter" };
@@ -14,9 +16,17 @@ export default function ShelterLayout({ children }: LayoutProps<"/shelter">) {
       >
         Skip to content
       </a>
-      <AccountProvider>
-        <ShelterArea>{children}</ShelterArea>
-      </AccountProvider>
+      <Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-xl px-gutter py-8">
+            <LoadingState label="Loading your account…" />
+          </div>
+        }
+      >
+        <AccountProvider>
+          <ShelterArea>{children}</ShelterArea>
+        </AccountProvider>
+      </Suspense>
     </>
   );
 }

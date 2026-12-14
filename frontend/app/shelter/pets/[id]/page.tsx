@@ -1,0 +1,236 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+
+import { ArchiveControl } from "@/components/shelter/archive-control";
+import { PetForm } from "@/components/shelter/pet-form";
+import { PhotoManager } from "@/components/shelter/photo-manager";
+import { ButtonLink } from "@/components/ui/button";
+import { ErrorState, LoadingState } from "@/components/ui/states";
+import { StatusPill } from "@/components/ui/status-pill";
+import { api } from "@/lib/api/client";
+import type { PetDetail, PetRead } from "@/lib/api/types";
+import { loginHref } from "@/lib/auth/redirect";
+import { reloadAt } from "@/lib/auth/sign-out";
+import { breedOrSpecies } from "@/lib/pets/format";
+import { buildPetUpdate, formValuesFromPet } from "@/lib/shelter/pet-form";
+import { classifyRequestError, isEditable, petPageTitle } from "@/lib/shelter/requests";
+
+type State =
+  { kind: "loading" } | { kind: "not-found" } | { kind: "error"; message: string } | { kind: "ready"; pet: PetDetail };
+
+const LINK =
+  "inline-flex min-h-11 items-center text-sm font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral";
+
+const LOCKED: Partial<Record<PetRead["status"], string>> = {
+  adopted: "This pet has been adopted, so its details and photos can no longer be changed.",
+  archived: "This pet is archived, so its details and photos can no longer be changed.",
+};
+
+function ManagePet({ id }: { id: string }) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [created] = useState(() => searchParams.get("created") === "1");
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const generation = useRef(0);
+  const path = `/shelter/pets/${id}`;
+
+  const handleFailure = useCallback(
+    (error: unknown) => {
+      const failure = classifyRequestError(error);
+      if (failure.kind === "signed-out") reloadAt(loginHref(path));
+      else if (failure.kind === "onboarding") reloadAt("/onboarding");
+      return failure;
+    },
+    [path],
+  );
+
+  const apply = useCallback(
+    (current: number, result: { pet: PetDetail } | { error: unknown }) => {
+      if (current !== generation.current) return;
+      if ("pet" in result) return setState({ kind: "ready", pet: result.pet });
+      const failure = handleFailure(result.error);
+      if (failure.kind === "not-found") setState({ kind: "not-found" });
+      else if (failure.kind === "message") setState({ kind: "error", message: failure.message });
+    },
+    [handleFailure],
+  );
+
+  const load = useCallback(async () => {
+    const current = ++generation.current;
+    try {
+      apply(current, { pet: await api.shelterPet(id) });
+    } catch (error) {
+      apply(current, { error });
+    }
+  }, [id, apply]);
+
+  useEffect(() => {
+    if (created) router.replace(path, { scroll: false });
+  }, [created, router, path]);
+
+  useEffect(() => {
+    let active = true;
+    const current = ++generation.current;
+    api.shelterPet(id).then(
+      (pet) => {
+        if (active) apply(current, { pet });
+      },
+      (error: unknown) => {
+        if (active) apply(current, { error });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [id, apply]);
+
+  if (state.kind === "loading") return <LoadingState label="Loading pet…" />;
+  if (state.kind === "not-found") {
+    return (
+      <div className="grid justify-items-start gap-4">
+        <title>{petPageTitle(null)}</title>
+        <h1 className="m-0 font-display text-[clamp(2rem,1.25rem+3vw,2.5rem)] leading-tight font-extrabold">
+          We couldn’t find that pet
+        </h1>
+        <p className="m-0 text-ink-2">It may have been removed, or it belongs to another shelter.</p>
+        <ButtonLink href="/shelter/pets" variant="primary">
+          Back to your pets
+        </ButtonLink>
+      </div>
+    );
+  }
+  if (state.kind === "error") {
+    return (
+      <ErrorState
+        title="Couldn’t load this pet"
+        message={state.message}
+        onRetry={() => {
+          setState({ kind: "loading" });
+          void load();
+        }}
+      />
+    );
+  }
+
+  const pet = state.pet;
+  const locked = !isEditable(pet.status);
+  const setPet = (next: PetRead) =>
+    setState((current) => (current.kind === "ready" ? { kind: "ready", pet: { ...current.pet, ...next } } : current));
+  const refresh = async (work: () => Promise<unknown>) => {
+    try {
+      await work();
+    } catch (error) {
+      const failure = handleFailure(error);
+      await load();
+      throw error instanceof Error && failure.kind !== "not-found"
+        ? error
+        : new Error("This pet is no longer available.");
+    }
+    await load();
+  };
+
+  return (
+    <div className="grid gap-[clamp(1.5rem,1rem+2vw,2.5rem)]">
+      <title>{petPageTitle(pet.name)}</title>
+      <div>
+        <p className="m-0">
+          <Link href="/shelter/pets" className={LINK}>
+            ← Your pets
+          </Link>
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="m-0 min-w-0 font-display text-[clamp(2rem,1.25rem+3vw,2.75rem)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
+            {pet.name}
+          </h1>
+          <StatusPill status={pet.status} />
+        </div>
+        <p className="m-0 mt-1 text-ink-2">
+          {breedOrSpecies(pet)}
+          {pet.status !== "archived" && (
+            <>
+              {" · "}
+              <Link
+                href={`/pets/${pet.id}`}
+                className="font-bold underline decoration-2 underline-offset-4 hover:decoration-coral"
+              >
+                View public page
+              </Link>
+            </>
+          )}
+        </p>
+        {created && (
+          <p role="status" className="m-0 mt-4 rounded-control bg-sage/40 px-4 py-3 font-bold">
+            {pet.name} has been added. Add some photos so adopters can meet them.
+          </p>
+        )}
+        {LOCKED[pet.status] && (
+          <p className="m-0 mt-4 rounded-control bg-sand px-4 py-3 font-semibold">{LOCKED[pet.status]}</p>
+        )}
+      </div>
+
+      <PhotoManager
+        pet={pet}
+        locked={locked}
+        onUpload={(file) => refresh(() => api.uploadPhoto(pet.id, file))}
+        onSetPrimary={(photoId) => refresh(() => api.setPrimaryPhoto(pet.id, photoId))}
+        onDelete={(photoId) => refresh(() => api.deletePhoto(pet.id, photoId))}
+      />
+
+      <section aria-labelledby="details-title" className="grid max-w-3xl gap-4">
+        <h2 id="details-title" className="m-0 font-display text-2xl leading-tight font-extrabold tracking-[-0.02em]">
+          Details
+        </h2>
+        <PetForm
+          initial={formValuesFromPet(pet)}
+          submitLabel="Save changes"
+          pendingLabel="Saving…"
+          disabled={locked}
+          onSignedOut={() => reloadAt(loginHref(path))}
+          onSubmit={async (values) => {
+            const changes = buildPetUpdate(values, pet);
+            if (Object.keys(changes).length === 0) return { message: "No changes to save." };
+            try {
+              setPet(await api.updatePet(pet.id, changes));
+            } catch (error) {
+              void load();
+              throw error;
+            }
+            return { message: "Changes saved." };
+          }}
+        />
+      </section>
+
+      {pet.status === "available" && (
+        <ArchiveControl
+          name={pet.name}
+          onArchive={async () => {
+            try {
+              setPet(await api.archivePet(pet.id));
+              return null;
+            } catch (error) {
+              const failure = handleFailure(error);
+              void load();
+              return failure.kind === "message" ? failure.message : "This pet can no longer be archived.";
+            }
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ManagePetRoute() {
+  const { id } = useParams<{ id: string }>();
+  return <ManagePet key={id} id={id} />;
+}
+
+export default function ManagePetPage() {
+  return (
+    <Suspense fallback={<LoadingState label="Loading pet…" />}>
+      <ManagePetRoute />
+    </Suspense>
+  );
+}

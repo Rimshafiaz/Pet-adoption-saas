@@ -10,9 +10,14 @@ export default function ShelterHomePage() {
     <div className="max-w-2xl">
       <PageHeading title={user.display_name} />
       {user.shelter && <p className="mt-0 mb-6 text-lg text-ink-2">{user.shelter.city}</p>}
-      <ButtonLink href="/me" variant="secondary">
-        My account
-      </ButtonLink>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/shelter/pets" variant="primary">
+          Manage pets
+        </ButtonLink>
+        <ButtonLink href="/me" variant="secondary">
+          My account
+        </ButtonLink>
+      </div>
     </div>
   );
 }
