@@ -139,7 +139,7 @@ export function ApplicationCard({
         <div className="grid min-w-0 gap-0.5">
           <h2 id={titleId} className="m-0 font-display text-subsection font-extrabold">
             {applicant.display_name}
-            <span className="font-body text-lead font-bold text-ink-2"> for </span>
+            <span className="font-body text-lead font-normal text-ink-2"> for </span>
             <Link
               href={`/shelter/pets/${pet.id}`}
               className={`${LINK} max-nav:inline-block max-nav:py-2.5`}
@@ -185,7 +185,7 @@ export function ApplicationCard({
         </div>
       </details>
 
-      {blocked && <p className="m-0 text-meta font-semibold text-ink-2">{blocked}</p>}
+      {blocked && <p className="m-0 text-meta text-ink-2">{blocked}</p>}
 
       {decision ? (
         <div

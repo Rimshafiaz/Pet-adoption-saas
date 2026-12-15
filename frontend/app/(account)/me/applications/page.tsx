@@ -174,9 +174,9 @@ function ApplicationCard({
         </div>
         <StatusPill status={application.status} />
       </div>
-      <p className="m-0 font-bold">{statusNote(application)}</p>
+      <p className="m-0 text-lead">{statusNote(application)}</p>
       <details className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-extrabold underline decoration-2 underline-offset-4">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-meta font-bold underline decoration-2 underline-offset-4">
           Your answers
         </summary>
         <dl className="m-0 mt-2 grid gap-3">

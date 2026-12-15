@@ -50,7 +50,7 @@ export function PetTable({ pets }: { pets: PetRead[] }) {
             </div>
             <div className="min-w-0 text-meta">
               <span className={LABEL}>Details</span>
-              <p className="m-0 font-semibold">
+              <p className="m-0">
                 {shortAge(pet.age_months)} · {sizeLabel(pet.size)}
               </p>
             </div>

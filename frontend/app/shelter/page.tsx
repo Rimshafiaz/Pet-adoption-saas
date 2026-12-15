@@ -87,7 +87,7 @@ function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; to
   if (petTotal(dashboard) === 0) {
     return (
       <>
-        {city && <p className="m-0 -mt-3 mb-6 text-lead font-semibold text-ink-2">{city}</p>}
+        {city && <p className="m-0 -mt-3 mb-6 text-lead text-ink-2">{city}</p>}
         <EmptyState
           title="Add your first pet"
           action={
@@ -104,7 +104,7 @@ function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; to
   const { pets, applications } = dashboard;
   return (
     <div className="grid gap-[clamp(2.25rem,1.5rem+2vw,3.5rem)]">
-      <p className="m-0 -mt-3 text-lead font-semibold text-ink-2">{summary}</p>
+      <p className="m-0 -mt-3 text-lead text-ink-2">{summary}</p>
       <div className="grid gap-[clamp(1.75rem,1.25rem+1.5vw,2.5rem)]">
         <StatGroup
           title="Pets"

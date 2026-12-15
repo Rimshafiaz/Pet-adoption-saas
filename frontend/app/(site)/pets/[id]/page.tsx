@@ -60,7 +60,7 @@ async function PetDetailView({ params, searchParams }: PageProps<"/pets/[id]">) 
             {facts.map(([term, value]) => (
               <div key={term} className="min-w-0">
                 <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
-                <dd className="m-0 mt-0.5 text-lead font-bold [overflow-wrap:anywhere]">{value}</dd>
+                <dd className="m-0 mt-0.5 text-lead font-semibold [overflow-wrap:anywhere]">{value}</dd>
               </div>
             ))}
           </dl>

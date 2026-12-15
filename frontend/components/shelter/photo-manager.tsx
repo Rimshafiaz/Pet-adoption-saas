@@ -66,13 +66,15 @@ export function PhotoManager({
     await run({ kind: "upload" }, () => onUpload(file), "Photo uploaded.");
   }
 
+  const single = pet.photos.length === 1;
+
   return (
     <section aria-labelledby="photos-title" className="grid gap-4 rounded-card bg-paper p-[clamp(1rem,0.75rem+1vw,1.5rem)]">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="photos-title" className="m-0 font-display text-section font-extrabold tracking-[-0.02em]">
           Photos
         </h2>
-        <p className="m-0 text-meta font-semibold text-ink-2">
+        <p className="m-0 text-meta text-ink-2">
           {pet.photos.length} of {MAX_PHOTOS}
         </p>
       </div>
@@ -83,20 +85,27 @@ export function PhotoManager({
       ) : (
         <ul
           role="list"
-          className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3 p-0"
+          className={cx(
+            "m-0 grid list-none gap-3 p-0",
+            single ? "max-w-[32rem] grid-cols-1" : "grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]",
+          )}
         >
           {pet.photos.map((photo, index) => {
             const working = action !== null && action.kind !== "upload" && action.photoId === photo.id;
             return (
               <li key={photo.id} className="grid content-start gap-2 rounded-card bg-cream p-2">
                 <div
-                  className={cx("relative aspect-square overflow-hidden rounded-control", SPECIES_PHOTO[pet.species])}
+                  className={cx(
+                    "relative overflow-hidden rounded-control",
+                    single ? "aspect-[4/3]" : "aspect-square",
+                    SPECIES_PHOTO[pet.species],
+                  )}
                 >
                   <Image
                     src={photo.url}
                     alt={`Photo ${index + 1} of ${pet.name}`}
                     fill
-                    sizes="(min-width: 768px) 240px, 50vw"
+                    sizes={single ? "(min-width: 768px) 512px, 100vw" : "(min-width: 768px) 240px, 50vw"}
                     className="object-cover"
                   />
                   {photo.is_primary && (

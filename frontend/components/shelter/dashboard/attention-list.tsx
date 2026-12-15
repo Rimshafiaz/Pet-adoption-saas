@@ -17,7 +17,7 @@ export function AttentionList({
     <section aria-labelledby="attention-title" className="grid content-start gap-3">
       <SectionLabel id="attention-title">Needs attention</SectionLabel>
       {items.length === 0 ? (
-        <p className="m-0 rounded-card bg-sage/35 px-5 py-4 text-lead font-semibold">
+        <p className="m-0 rounded-card bg-sage/35 px-5 py-4 text-lead">
           All caught up: no checkups due in the next 30 days and no overdue vaccinations.
         </p>
       ) : (

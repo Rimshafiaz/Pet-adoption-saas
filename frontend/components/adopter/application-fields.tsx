@@ -61,7 +61,7 @@ function Choice({
 function optional(text: string) {
   return (
     <>
-      {text} <span className="font-body text-base font-semibold tracking-normal text-ink-2">(optional)</span>
+      {text} <span className="font-body text-base font-normal tracking-normal text-ink-2">(optional)</span>
     </>
   );
 }

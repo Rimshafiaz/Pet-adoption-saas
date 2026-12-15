@@ -113,7 +113,7 @@ function RecordEditor({
           Cancel
         </Button>
         {notice && (
-          <p role="status" className="m-0 font-bold text-ink-2">
+          <p role="status" className="m-0 text-ink-2">
             {notice}
           </p>
         )}
@@ -200,7 +200,7 @@ function VaccinationSummary({ record, overdue }: { record: VaccinationRead; over
         {record.administered_by && <> · by {record.administered_by}</>}
       </p>
       {record.next_due_on && (
-        <p className="m-0 mt-0.5 flex flex-wrap items-center gap-2 text-small font-semibold">
+        <p className="m-0 mt-0.5 flex flex-wrap items-center gap-2 text-small text-ink-2">
           Next due {formatDate(record.next_due_on)}
           {overdue && <OverdueBadge />}
         </p>
@@ -217,7 +217,7 @@ function CheckupSummary({ record }: { record: CheckupRead }) {
       <p className="m-0 font-bold">{formatDate(record.checkup_date)}</p>
       {details.length > 0 && <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">{details.join(" · ")}</p>}
       {record.next_checkup_date && (
-        <p className="m-0 mt-0.5 text-small font-semibold">Next checkup {formatDate(record.next_checkup_date)}</p>
+        <p className="m-0 mt-0.5 text-small text-ink-2">Next checkup {formatDate(record.next_checkup_date)}</p>
       )}
       {record.vet_notes && (
         <p className="m-0 mt-1 text-small whitespace-pre-line [overflow-wrap:anywhere]">{record.vet_notes}</p>
@@ -230,7 +230,7 @@ function ListHeading({ id, title, count, action }: { id: string; title: string; 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h3 id={id} tabIndex={-1} className={SUBHEADING}>
-        {title} <span className="font-body text-base font-bold text-ink-2">({count})</span>
+        {title} <span className="font-body text-base font-normal text-ink-2">({count})</span>
       </h3>
       {action}
     </div>
@@ -387,7 +387,7 @@ export function HealthRecords({
           </span>
         </p>
         {locked && (
-          <p className="m-0 mt-1 text-small font-semibold text-ink-2">
+          <p className="m-0 mt-1 text-small text-ink-2">
             Health records are read-only for adopted and archived pets.
           </p>
         )}

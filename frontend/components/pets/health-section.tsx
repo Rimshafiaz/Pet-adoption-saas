@@ -26,7 +26,7 @@ function Summary({ pet, today }: { pet: PetDetail; today: string }) {
       {items.map(([term, value, overdue]) => (
         <div key={term} className="rounded-control bg-sand px-4 py-3">
           <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
-          <dd className="m-0 mt-1 flex flex-wrap items-center gap-2 text-lead font-bold">
+          <dd className="m-0 mt-1 flex flex-wrap items-center gap-2 text-lead font-semibold">
             {value}
             {overdue && <OverdueBadge />}
           </dd>
@@ -51,7 +51,7 @@ function Vaccinations({ records, today }: { records: VaccinationRead[]; today: s
             </p>
           </div>
           {record.next_due_on && (
-            <p className="m-0 flex items-center gap-2 text-meta font-semibold">
+            <p className="m-0 flex items-center gap-2 text-meta text-ink-2">
               Next due {formatDate(record.next_due_on)}
               {overdue.has(record.id) && <OverdueBadge />}
             </p>
@@ -74,7 +74,7 @@ function Checkups({ records }: { records: CheckupRead[] }) {
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p className="m-0 text-lead font-bold">{formatDate(record.checkup_date)}</p>
               {record.next_checkup_date && (
-                <p className="m-0 text-meta font-semibold">Next {formatDate(record.next_checkup_date)}</p>
+                <p className="m-0 text-meta text-ink-2">Next {formatDate(record.next_checkup_date)}</p>
               )}
             </div>
             {details.length > 0 && <p className="m-0 text-meta text-ink-2">{details.join(" · ")}</p>}

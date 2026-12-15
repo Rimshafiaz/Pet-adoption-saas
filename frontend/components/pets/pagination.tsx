@@ -19,7 +19,7 @@ export function Pagination({ filters, total }: { filters: PetFilters; total: num
           ← Previous
         </span>
       )}
-      <p className="m-0 font-bold">
+      <p className="m-0 text-ink-2">
         Page {page} of {pages}
       </p>
       {page < pages ? (
