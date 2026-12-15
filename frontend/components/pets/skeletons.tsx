@@ -17,8 +17,8 @@ export function PetGridSkeleton() {
 export function PetDetailSkeleton() {
   return (
     <div role="status" aria-label="Loading pet" className="grid gap-6">
-      <div className="grid gap-6 min-[56rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className={`aspect-[4/3.4] ${BLOCK}`} />
+      <div className="grid gap-6 min-[56rem]:grid-cols-[minmax(0,min(36rem,45%))_minmax(0,1fr)]">
+        <div className={`aspect-[4/3] w-full max-w-[36rem] ${BLOCK}`} />
         <div className="grid content-start gap-3">
           <div className="h-12 w-2/3 animate-pulse rounded-control bg-sand" />
           <div className={`h-40 ${BLOCK}`} />

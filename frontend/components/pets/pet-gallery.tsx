@@ -27,7 +27,7 @@ export function PetGallery({
   );
   const selected = photos[index] ?? null;
   return (
-    <div className="grid gap-3">
+    <div className="grid w-full max-w-[36rem] gap-3">
       <PetPhoto
         key={selected?.id ?? "none"}
         src={selected?.url ?? null}
@@ -35,8 +35,8 @@ export function PetGallery({
         name={name}
         species={species}
         priority
-        sizes="(min-width: 1200px) 560px, (min-width: 900px) 48vw, 100vw"
-        className="aspect-[4/3.4] rounded-card"
+        sizes="(min-width: 900px) 576px, 100vw"
+        className="aspect-[4/3] rounded-card"
       />
       {photos.length > 1 && (
         <ul role="list" aria-label={`Photos of ${name}`} className="m-0 flex list-none flex-wrap gap-2 p-0">

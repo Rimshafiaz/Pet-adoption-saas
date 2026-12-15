@@ -34,7 +34,6 @@ export function PetCard({
         "relative flex h-full min-w-0 flex-col overflow-hidden rounded-card",
         SPECIES_PLATE[pet.species],
         FOCUS_WITHIN,
-        featured && "@min-[76.5rem]:flex-row",
       )}
     >
       <FavouriteHeart petId={pet.id} petName={pet.name} />
@@ -46,20 +45,18 @@ export function PetCard({
         priority={featured}
         sizes={
           featured
-            ? "(min-width: 1600px) 25vw, (min-width: 1200px) 33vw, (min-width: 760px) 50vw, 100vw"
+            ? "(min-width: 1600px) 45vw, (min-width: 1200px) 33vw, (min-width: 760px) 50vw, 100vw"
             : "(min-width: 1200px) 25vw, (min-width: 760px) 33vw, (min-width: 500px) 50vw, 100vw"
         }
         className={cx(
-          "aspect-square",
-          featured &&
-            "@min-[76.5rem]:aspect-auto @min-[76.5rem]:flex-1",
+          "aspect-[5/4]",
+          featured && "@min-[76.5rem]:aspect-auto @min-[76.5rem]:min-h-0 @min-[76.5rem]:flex-1",
         )}
       />
       <div
         className={cx(
-          "flex flex-1 flex-col gap-1.5 px-4 pt-3 pb-4",
-          featured &&
-            "gap-2 @min-[76.5rem]:flex-1 @min-[76.5rem]:justify-end @min-[76.5rem]:px-5 @min-[76.5rem]:pb-5",
+          "flex flex-1 flex-col gap-2 px-5 pt-4 pb-5",
+          featured && "@min-[76.5rem]:flex-none @min-[76.5rem]:px-6 @min-[76.5rem]:pb-6",
         )}
       >
         {featured && <p className="m-0 text-xs font-extrabold tracking-[0.09em] uppercase">Featured pet</p>}

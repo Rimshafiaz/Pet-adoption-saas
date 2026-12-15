@@ -47,12 +47,12 @@ async function PetDetailView({ params, searchParams }: PageProps<"/pets/[id]">) 
       <p className="m-0 -mt-2 -mb-4">
         <Link
           href={back}
-          className="inline-flex min-h-11 items-center text-sm font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-sand px-5 text-base font-extrabold no-underline shadow-lip hover:bg-sand-2"
         >
           ← All pets
         </Link>
       </p>
-      <div className="grid items-start gap-[clamp(1.5rem,1rem+2vw,2.5rem)] min-[56rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-[clamp(1.5rem,1rem+2vw,2.5rem)] min-[56rem]:grid-cols-[minmax(0,min(36rem,45%))_minmax(0,1fr)]">
         <PetGallery photos={pet.photos} name={pet.name} alt={petPhotoAlt(pet)} species={pet.species} />
         <div className="grid min-w-0 gap-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
