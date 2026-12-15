@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { PetDetail } from "@/lib/api/types";
@@ -10,6 +10,8 @@ import { SPECIES_PHOTO } from "@/lib/pets/species";
 import { MAX_PHOTOS, PHOTO_TYPES, photoErrorMessage, photoFileProblem } from "@/lib/shelter/photos";
 
 type Action = { kind: "upload" } | { kind: "primary" | "delete"; photoId: string };
+
+export const STATUS_VISIBLE_MS = 5000;
 
 export function PhotoManager({
   pet,
@@ -31,6 +33,12 @@ export function PhotoManager({
   const [status, setStatus] = useState("");
   const full = pet.photos.length >= MAX_PHOTOS;
   const busy = action !== null;
+
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(""), STATUS_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
 
   async function run(next: Action, work: () => Promise<void>, done: string) {
     setAction(next);
@@ -55,7 +63,7 @@ export function PhotoManager({
       setError(problem);
       return;
     }
-    await run({ kind: "upload" }, () => onUpload(file), "Photo added.");
+    await run({ kind: "upload" }, () => onUpload(file), "Photo uploaded.");
   }
 
   return (
@@ -174,7 +182,7 @@ export function PhotoManager({
           {error}
         </p>
       )}
-      <p role="status" className="sr-only">
+      <p role="status" className={status ? "m-0 rounded-control bg-sage/40 px-4 py-3 font-bold" : "sr-only"}>
         {status}
       </p>
     </section>

@@ -192,7 +192,7 @@ function ManagePet({ id }: { id: string }) {
             Applications
           </Link>
         </p>
-        {created && (
+        {created && pet.photos.length === 0 && (
           <p role="status" className="m-0 mt-4 rounded-control bg-sage/40 px-4 py-3 font-bold">
             {pet.name} has been added. Add some photos so adopters can meet them.
           </p>

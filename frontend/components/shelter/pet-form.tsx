@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { FormErrorList } from "@/components/account/profile-fields";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,20 @@ export function PetForm({
   const [errors, setErrors] = useState<FormErrors>(emptyFormErrors());
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const navigated = useRef(false);
+
+  useLayoutEffect(
+    () => () => {
+      if (!navigated.current) return;
+      navigated.current = false;
+      form.current?.reset();
+      setErrors(emptyFormErrors());
+      setNotice(null);
+      setPending(false);
+    },
+    [],
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,7 +61,10 @@ export function PetForm({
     setPending(true);
     try {
       const result = await onSubmit(values);
-      if ("navigating" in result) return;
+      if ("navigating" in result) {
+        navigated.current = true;
+        return;
+      }
       setNotice(result.message);
     } catch (error) {
       const invalid = validationErrors(error);
@@ -66,7 +83,7 @@ export function PetForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-5">
+    <form ref={form} onSubmit={handleSubmit} noValidate className="grid gap-5">
       <PetFormFields values={initial} errors={errors} disabled={pending || disabled} />
       <FormErrorList errors={errors.form} />
       <div className="flex flex-wrap items-center gap-3">
