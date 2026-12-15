@@ -3,7 +3,7 @@ import { ApiError } from "@/lib/api/request";
 import type { UserRead, UserRole } from "@/lib/api/types";
 import { loginHref, safeNext } from "@/lib/auth/redirect";
 import type { LogOutPhase } from "@/lib/auth/log-out";
-import { ONBOARDING_PATH, requiredRoleFor, roleHome } from "@/lib/auth/routes";
+import { ONBOARDING_PATH, requiredRoleFor, roleHome, underPrefix } from "@/lib/auth/routes";
 
 export type AccountState =
   | { status: "loading" }
@@ -59,7 +59,9 @@ export function destinationAfterSignIn(state: AccountState, next: string | null)
   const home = roleHome(role);
   if (!next) return home;
   const target = safeNext(next, home);
-  const required = requiredRoleFor(new URL(target, "http://localhost").pathname);
+  const path = new URL(target, "http://localhost").pathname;
+  if (role === "shelter" && !underPrefix(path, home)) return home;
+  const required = requiredRoleFor(path);
   if (required && required !== role) return home;
   if (new URL(target, "http://localhost").pathname === ONBOARDING_PATH) return home;
   return target;

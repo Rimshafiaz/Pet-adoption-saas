@@ -19,7 +19,7 @@ async function AccountAction() {
 
 export default function HomePage() {
   return (
-    <section className="flex min-h-[min(46rem,calc(100dvh-68px-2*clamp(2rem,1rem+5vw,3rem)))] flex-col justify-center py-[clamp(1rem,2.5vw,2rem)]">
+    <section className="flex min-h-[min(48rem,calc(100dvh-68px-2*clamp(2rem,1rem+5vw,3rem)))] flex-col justify-center pt-[clamp(1rem,2.5vw,2rem)] pb-[clamp(2rem,8vh,6rem)]">
       <p className="m-0 mb-5 text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">Adopt from a shelter</p>
       <h1 className="m-0 max-w-[14ch] font-display text-[clamp(44px,1.6rem+5.2vw,104px)] leading-[0.95] font-extrabold tracking-[-0.045em]">
         Find the one who’s been{" "}

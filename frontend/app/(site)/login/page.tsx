@@ -15,7 +15,7 @@ async function LoginFormWithRedirect({ searchParams }: Pick<PageProps<"/login">,
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <div className="mx-auto w-full max-w-sm">
+    <div className="mx-auto flex min-h-main w-full max-w-[36rem] flex-col justify-center">
       <PageHeading title="Log in" />
       <Suspense>
         <LoginFormWithRedirect searchParams={searchParams} />

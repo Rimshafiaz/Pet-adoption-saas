@@ -29,13 +29,21 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={cx("grid content-start", large ? "gap-2" : "gap-1.5", className)}>
-      <label htmlFor={id} className={large ? "text-question font-bold" : "text-sm font-bold"}>
+    <div className={cx("grid content-start", large ? "gap-2.5" : "gap-1.5", className)}>
+      <label
+        htmlFor={id}
+        className={large ? "font-display text-question font-extrabold tracking-[-0.01em]" : "text-sm font-bold"}
+      >
         {label}
       </label>
+      {large && hint && (
+        <p id={hintId} className="-mt-1 text-base text-ink-2">
+          {hint}
+        </p>
+      )}
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
-      {hint && (
-        <p id={hintId} className={large ? "text-base text-ink-2" : "text-[13px] text-ink-2"}>
+      {!large && hint && (
+        <p id={hintId} className="text-[13px] text-ink-2">
           {hint}
         </p>
       )}

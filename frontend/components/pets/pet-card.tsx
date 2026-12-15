@@ -21,11 +21,13 @@ export function PetCard({
   href,
   now,
   featured = false,
+  roomy = false,
 }: {
   pet: PetRead;
   href: string;
   now: Date;
   featured?: boolean;
+  roomy?: boolean;
 }) {
   return (
     <article
@@ -80,9 +82,9 @@ export function PetCard({
           </h2>
           <StatusPill status={pet.status} onPlate />
         </div>
-        <p className="m-0 text-meta font-semibold">{cardFacts(pet)}</p>
+        <p className={cx("m-0 font-semibold", roomy ? "text-lead" : "text-meta")}>{cardFacts(pet)}</p>
         {featured && pet.description && <p className="m-0 line-clamp-3 max-w-[52ch] text-lead">{pet.description}</p>}
-        <p className={cx("m-0 text-small font-bold text-ink/75", !featured && "mt-auto pt-2")}>
+        <p className={cx("m-0 font-bold text-ink/75", roomy ? "text-meta" : "text-small", !featured && "mt-auto pt-2")}>
           {listedLabel(pet.created_at, now)}
         </p>
       </div>

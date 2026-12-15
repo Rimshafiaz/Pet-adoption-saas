@@ -7,8 +7,6 @@ const MAX_PAGE = 10_000;
 export const SPECIES: readonly Species[] = ["dog", "cat", "rabbit", "bird", "other"];
 export const SIZES: readonly PetSize[] = ["small", "medium", "large", "unknown"];
 export const SEXES: readonly PetSex[] = ["female", "male", "unknown"];
-export const LISTING_STATUSES = ["available", "reserved", "adopted"] as const;
-export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
 export const AGE_BANDS = {
   baby: { label: "Under 1 year", min: 0, max: 11 },
@@ -24,7 +22,6 @@ export type PetFilters = {
   size: PetSize | null;
   sex: PetSex | null;
   age: AgeBand | null;
-  status: ListingStatus;
   page: number;
 };
 
@@ -33,7 +30,6 @@ export const DEFAULT_FILTERS: PetFilters = Object.freeze({
   size: null,
   sex: null,
   age: null,
-  status: "available",
   page: 1,
 });
 
@@ -59,7 +55,6 @@ export function parseFilters(params: SearchParams): PetFilters {
     size: oneOf(SIZES, first(params.size)),
     sex: oneOf(SEXES, first(params.sex)),
     age: oneOf(AGE_BAND_KEYS, first(params.age)),
-    status: oneOf(LISTING_STATUSES, first(params.status)) ?? "available",
     page: parsePage(first(params.page)),
   };
 }
@@ -72,7 +67,6 @@ export function browseHref(filters: PetFilters, changes: Partial<PetFilters> = {
   if (next.size) search.set("size", next.size);
   if (next.sex) search.set("sex", next.sex);
   if (next.age) search.set("age", next.age);
-  if (next.status !== DEFAULT_FILTERS.status) search.set("status", next.status);
   if (next.page > 1) search.set("page", String(next.page));
   const query = search.toString();
   return query ? `/pets?${query}` : "/pets";
@@ -86,17 +80,14 @@ export function apiQuery(filters: PetFilters): QueryParams {
     sex: filters.sex,
     min_age_months: band?.min,
     max_age_months: band?.max,
-    status: filters.status,
+    status: "available",
     limit: PAGE_SIZE,
     offset: (filters.page - 1) * PAGE_SIZE,
   };
 }
 
 export function activeFilterCount(filters: PetFilters): number {
-  return (
-    [filters.species, filters.size, filters.sex, filters.age].filter(Boolean).length +
-    (filters.status !== DEFAULT_FILTERS.status ? 1 : 0)
-  );
+  return [filters.species, filters.size, filters.sex, filters.age].filter(Boolean).length;
 }
 
 export function pageCount(total: number): number {

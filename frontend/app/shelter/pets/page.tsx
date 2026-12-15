@@ -164,7 +164,7 @@ export default function ShelterPetsPage() {
   return (
     <>
       <PageHeading title="Your pets">
-        <ButtonLink href="/shelter/pets/new" variant="primary" className="ml-auto">
+        <ButtonLink href="/shelter/pets/new" variant="primary" size="lg" className="ml-auto">
           Add pet
         </ButtonLink>
       </PageHeading>

@@ -103,6 +103,17 @@ test("after signing in, users go to a safe next page or their role's home", () =
   assert.equal(destinationAfterSignIn(ready("shelter"), "/shelter/pets"), "/shelter/pets");
 });
 
+test("after signing in, shelters land on their dashboard unless the destination is a shelter page", () => {
+  for (const next of ["/me", "/", "/pets", "/pets/abc", "/me/favourites"]) {
+    assert.equal(destinationAfterSignIn(ready("shelter"), next), "/shelter", next);
+  }
+  assert.equal(destinationAfterSignIn(ready("shelter"), "/shelter"), "/shelter");
+  assert.equal(destinationAfterSignIn(ready("shelter"), "/shelter/applications?status=pending"), "/shelter/applications?status=pending");
+  assert.equal(destinationAfterSignIn(ready("shelter"), "/shelterx"), "/shelter");
+  assert.equal(destinationAfterSignIn(ready("adopter"), "/me"), "/me");
+  assert.equal(destinationAfterSignIn(ready("adopter"), "/pets/abc"), "/pets/abc");
+});
+
 test("after signing in, unsafe, wrong-role and onboarding destinations fall back to home", () => {
   for (const next of ["//evil.example", "https://evil.example", "/\\evil"]) {
     assert.equal(destinationAfterSignIn(ready("shelter"), next), "/shelter", next);

@@ -8,14 +8,12 @@ import {
   activeFilterCount,
   browseHref,
   DEFAULT_FILTERS,
-  LISTING_STATUSES,
   type PetFilters,
   SEXES,
   SIZES,
   SPECIES,
 } from "@/lib/pets/filters";
 import { speciesPlural } from "@/lib/pets/format";
-import { statusLabel } from "@/components/ui/status-pill";
 
 type Option = { label: string; changes: Partial<PetFilters>; current: boolean };
 
@@ -26,15 +24,6 @@ function groups(filters: PetFilters): { id: string; label: string; options: Opti
     current: filters[key] === null,
   });
   return [
-    {
-      id: "status",
-      label: "Status",
-      options: LISTING_STATUSES.map((status) => ({
-        label: statusLabel(status),
-        changes: { status },
-        current: filters.status === status,
-      })),
-    },
     {
       id: "species",
       label: "Species",

@@ -17,8 +17,8 @@ test("empty search params give the defaults (available, page 1)", () => {
 
 test("valid values are kept and the first of repeated values wins", () => {
   assert.deepEqual(
-    parseFilters({ species: ["cat", "dog"], size: "small", sex: "female", age: "young", status: "adopted", page: "3" }),
-    { species: "cat", size: "small", sex: "female", age: "young", status: "adopted", page: 3 },
+    parseFilters({ species: ["cat", "dog"], size: "small", sex: "female", age: "young", page: "3" }),
+    { species: "cat", size: "small", sex: "female", age: "young", page: 3 },
   );
 });
 
@@ -32,6 +32,7 @@ test("unknown or malformed values fall back instead of reaching the API", () => 
     page: "-2",
   });
   assert.deepEqual(filters, DEFAULT_FILTERS);
+  assert.deepEqual(parseFilters({ status: "adopted" }), DEFAULT_FILTERS);
   for (const page of ["0", "1.5", "abc", "1e3", " 2", "9999999"]) {
     assert.equal(parseFilters({ page }).page, 1, page);
   }
@@ -45,7 +46,6 @@ test("browseHref omits defaults, resets the page when a filter changes and keeps
   assert.equal(browseHref(filters, { size: "large" }), "/pets?species=dog&size=large");
   assert.equal(browseHref(filters, { page: 4 }), "/pets?species=dog&page=4");
   assert.equal(browseHref(filters, { species: null }), "/pets");
-  assert.equal(browseHref(DEFAULT_FILTERS, { status: "reserved" }), "/pets?status=reserved");
 });
 
 test("browseHref round-trips through parseFilters", () => {
@@ -54,7 +54,6 @@ test("browseHref round-trips through parseFilters", () => {
     size: "unknown",
     sex: "male",
     age: "senior",
-    status: "adopted",
     page: 2,
   } as const;
   const query = new URLSearchParams(browseHref(filters).split("?")[1]);
@@ -94,8 +93,8 @@ test("activeFilterCount counts non-default filters and ignores the page", () => 
   assert.equal(activeFilterCount(DEFAULT_FILTERS), 0);
   assert.equal(activeFilterCount({ ...DEFAULT_FILTERS, page: 5 }), 0);
   assert.equal(
-    activeFilterCount({ species: "cat", size: "small", sex: "male", age: "baby", status: "reserved", page: 1 }),
-    5,
+    activeFilterCount({ species: "cat", size: "small", sex: "male", age: "baby", page: 1 }),
+    4,
   );
 });
 

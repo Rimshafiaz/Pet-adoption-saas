@@ -56,7 +56,7 @@ export default function OnboardingPage() {
       <form onSubmit={handleSubmit} noValidate className="grid gap-5">
         <ProfileFields errors={errors} disabled={pending} />
         <FormErrorList errors={errors.form} />
-        <Button type="submit" variant="primary" disabled={pending} className="justify-self-start">
+        <Button type="submit" variant="primary" size="lg" disabled={pending} className="justify-self-start">
           {pending ? "Saving…" : "Finish setting up"}
         </Button>
       </form>

@@ -134,7 +134,7 @@ export function SignUpForm() {
       )}
       <ProfileFields errors={errors} disabled={pending} />
       <FormErrorList errors={errors.form} />
-      <Button type="submit" variant="primary" disabled={pending} className="justify-self-start">
+      <Button type="submit" variant="primary" size="lg" disabled={pending} className="justify-self-start">
         {pending ? "Creating your account…" : accountCreated ? "Finish setting up" : "Create account"}
       </Button>
     </form>

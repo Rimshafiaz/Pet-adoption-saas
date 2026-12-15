@@ -22,9 +22,9 @@ test("back links ignore anything that isn't a known filter", () => {
 });
 
 test("result summaries name the status and handle singular and zero", () => {
-  assert.equal(resultSummary(1, "available"), "1 pet available for adoption");
-  assert.equal(resultSummary(18, "adopted"), "18 pets adopted");
-  assert.equal(resultSummary(0, "reserved"), "No pets reserved");
+  assert.equal(resultSummary(1), "1 pet available for adoption");
+  assert.equal(resultSummary(18), "18 pets available for adoption");
+  assert.equal(resultSummary(0), "No pets available for adoption");
 });
 
 test("Cloudinary upload URLs get a width-limited, auto-format transformation", () => {

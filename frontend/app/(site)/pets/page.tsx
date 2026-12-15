@@ -30,7 +30,7 @@ async function BrowseResults({ searchParams }: { searchParams: PageProps<"/pets"
     <>
       <FilterBar filters={filters} />
       <p role="status" className="m-0 mb-4 font-bold text-ink-2">
-        {resultSummary(data.total, filters.status)}
+        {resultSummary(data.total)}
       </p>
       {data.items.length === 0 ? (
         <EmptyState

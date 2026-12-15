@@ -53,7 +53,7 @@ export default function ShelterDashboardPage() {
   return (
     <>
       <PageHeading title={user.display_name}>
-        <ButtonLink href="/shelter/pets/new" variant="primary" className="ml-auto">
+        <ButtonLink href="/shelter/pets/new" variant="primary" size="lg" className="ml-auto">
           Add pet
         </ButtonLink>
       </PageHeading>
@@ -103,9 +103,9 @@ function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; to
   }
   const { pets, applications } = dashboard;
   return (
-    <div className="grid gap-[clamp(1.75rem,1.25rem+1.5vw,2.75rem)]">
+    <div className="grid gap-[clamp(2.25rem,1.5rem+2vw,3.5rem)]">
       <p className="m-0 -mt-3 text-lead font-semibold text-ink-2">{summary}</p>
-      <div className="grid gap-[clamp(1.25rem,1rem+1vw,1.75rem)] min-[100rem]:grid-cols-[4fr_5fr] min-[100rem]:gap-8">
+      <div className="grid gap-[clamp(1.75rem,1.25rem+1.5vw,2.5rem)]">
         <StatGroup
           title="Pets"
           stats={[
@@ -126,7 +126,7 @@ function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; to
           ]}
         />
       </div>
-      <div className="grid items-start gap-[clamp(1.75rem,1.25rem+1.5vw,2.75rem)] min-[100rem]:grid-cols-2 min-[100rem]:gap-8">
+      <div className="grid items-start gap-[clamp(2.25rem,1.5rem+2vw,3.5rem)] min-[80rem]:grid-cols-2 min-[80rem]:gap-10">
         <AttentionList
           items={items}
           today={today}

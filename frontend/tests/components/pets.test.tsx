@@ -83,7 +83,8 @@ test("filter chips are links, the current choices are marked, and changing one r
   assert.match(link(html, "Small"), /href="\/pets\?species=cat&amp;size=small"/);
   assert.doesNotMatch(link(html, "Small"), /aria-current/);
   assert.match(link(html, "Clear filters"), /href="\/pets"/);
-  assert.equal(count(html, /role="group"/), 5);
+  assert.equal(count(html, /role="group"/), 4);
+  assert.doesNotMatch(html, /Status|status=/);
   assert.match(html, /Filters<span[^>]*>1<\/span>/);
 });
 

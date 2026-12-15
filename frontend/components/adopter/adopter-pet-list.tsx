@@ -11,7 +11,7 @@ export function AdopterPetList({ pets, action }: { pets: PetRead[]; action?: (pe
     <ul role="list" className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,max(18rem,calc((100%-4.5rem)/4))),1fr))] gap-6 p-0">
       {pets.map((pet) => (
         <li key={pet.id} className="grid min-w-0 grid-rows-[1fr_auto] gap-3">
-          <PetCard pet={pet} href={`/pets/${pet.id}`} now={now} />
+          <PetCard pet={pet} href={`/pets/${pet.id}`} now={now} roomy />
           {action?.(pet)}
         </li>
       ))}

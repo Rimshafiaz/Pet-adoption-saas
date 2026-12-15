@@ -163,7 +163,7 @@ function ApplicationForm({ pet }: { pet: PetDetail }) {
   }
 
   return (
-    <div className="grid max-w-3xl gap-8 break-words">
+    <div className="grid gap-8 break-words">
       <div>
         <p className="m-0 mb-5">
           <BackLink href={`/pets/${pet.id}`}>Back to {pet.name}</BackLink>
@@ -187,11 +187,11 @@ function ApplicationForm({ pet }: { pet: PetDetail }) {
         id="application-form"
         onSubmit={submit}
         noValidate
-        className="grid gap-[clamp(1.5rem,1.25rem+0.75vw,2rem)] rounded-card bg-paper p-[clamp(1.25rem,0.75rem+2vw,2.25rem)]"
+        className="grid gap-[clamp(1.75rem,1.5rem+1vw,2.5rem)] rounded-card border-t-4 border-yellow bg-sand p-[clamp(1.25rem,0.5rem+3vw,3rem)]"
       >
         <ApplicationFields errors={errors} disabled={pending} />
         <FormErrorList errors={errors.form} />
-        <div className="border-t border-rule pt-6">
+        <div className="border-t border-ink/15 pt-[clamp(1.5rem,1.25rem+1vw,2rem)]">
           <Button type="submit" variant="primary" size="lg" disabled={pending}>
             {pending ? "Sending…" : "Send application"}
           </Button>
