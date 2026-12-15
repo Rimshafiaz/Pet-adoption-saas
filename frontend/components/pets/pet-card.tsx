@@ -34,7 +34,7 @@ export function PetCard({
         "relative flex h-full min-w-0 flex-col overflow-hidden rounded-card",
         SPECIES_PLATE[pet.species],
         FOCUS_WITHIN,
-        featured && "@min-[31.25rem]:flex-row @min-[47.5rem]:flex-col",
+        featured && "@min-[76.5rem]:flex-row",
       )}
     >
       <FavouriteHeart petId={pet.id} petName={pet.name} />
@@ -46,20 +46,20 @@ export function PetCard({
         priority={featured}
         sizes={
           featured
-            ? "(min-width: 1200px) 580px, (min-width: 760px) 60vw, 100vw"
-            : "(min-width: 1200px) 280px, (min-width: 760px) 33vw, (min-width: 500px) 50vw, 100vw"
+            ? "(min-width: 1600px) 25vw, (min-width: 1200px) 33vw, (min-width: 760px) 50vw, 100vw"
+            : "(min-width: 1200px) 25vw, (min-width: 760px) 33vw, (min-width: 500px) 50vw, 100vw"
         }
         className={cx(
           "aspect-square",
           featured &&
-            "@min-[31.25rem]:aspect-auto @min-[31.25rem]:min-h-64 @min-[31.25rem]:flex-[1.2] @min-[47.5rem]:min-h-80 @min-[47.5rem]:flex-1",
+            "@min-[76.5rem]:aspect-auto @min-[76.5rem]:flex-1",
         )}
       />
       <div
         className={cx(
           "flex flex-1 flex-col gap-1.5 px-4 pt-3 pb-4",
           featured &&
-            "gap-2 @min-[31.25rem]:flex-1 @min-[31.25rem]:justify-end @min-[47.5rem]:flex-none @min-[47.5rem]:px-5 @min-[47.5rem]:pb-5",
+            "gap-2 @min-[76.5rem]:flex-1 @min-[76.5rem]:justify-end @min-[76.5rem]:px-5 @min-[76.5rem]:pb-5",
         )}
       >
         {featured && <p className="m-0 text-xs font-extrabold tracking-[0.09em] uppercase">Featured pet</p>}
@@ -67,7 +67,7 @@ export function PetCard({
           <h2
             className={cx(
               "m-0 min-w-0 font-display leading-none font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]",
-              featured ? "text-[clamp(2rem,1.4rem+2vw,3rem)]" : "text-[1.75rem]",
+              featured ? "text-[clamp(2rem,1.6rem+1vw,2.5rem)]" : "text-[1.75rem]",
             )}
           >
             <Link

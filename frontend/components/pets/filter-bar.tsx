@@ -96,12 +96,12 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
         </span>
         <span aria-hidden="true" className="filter-chevron select-chevron size-5 bg-center" />
       </summary>
-      <div className="flex flex-wrap gap-x-8 gap-y-4 px-4 pt-1 pb-4 lg:px-5 lg:pt-4">
+      <div className="flex flex-wrap gap-x-14 gap-y-6 px-4 pt-1 pb-5 lg:px-6 lg:pt-6 lg:pb-6">
         {groups(filters).map((group) => (
           <div key={group.id} role="group" aria-labelledby={`filter-${group.id}`} className="min-w-0 max-w-full">
             <p
               id={`filter-${group.id}`}
-              className="m-0 mb-2 text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase"
+              className="m-0 mb-3 text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase"
             >
               {group.label}
             </p>
@@ -112,7 +112,7 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
                     href={browseHref(filters, option.changes)}
                     aria-current={option.current ? "true" : undefined}
                     scroll={false}
-                    className={cx(chipClasses(option.current), "max-nav:h-11 max-nav:px-4")}
+                    className={cx(chipClasses(option.current), "h-10 px-4 max-nav:h-11")}
                   >
                     {option.label}
                   </Link>
