@@ -250,7 +250,7 @@ function ManagePet({ id }: { id: string }) {
         </section>
       )}
 
-      <div className="grid items-start gap-[clamp(2.5rem,1.75rem+3vw,4rem)] min-[80rem]:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)] min-[80rem]:gap-x-12">
+      <div className="grid items-start gap-[clamp(2.5rem,1.75rem+3vw,4rem)] min-[80rem]:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)] min-[80rem]:gap-x-[clamp(4rem,1rem+4vw,7rem)]">
         <div className="min-[80rem]:col-start-2 min-[80rem]:row-start-1">
           <PhotoManager
             pet={pet}
