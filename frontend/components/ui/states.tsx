@@ -57,10 +57,18 @@ export function EmptyState({
   );
 }
 
+export function SectionLabel({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="m-0 text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">
+      {children}
+    </h2>
+  );
+}
+
 export function PageHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-      <h1 className="m-0 font-display text-[clamp(2rem,1.25rem+3vw,2.5rem)] leading-[1.05] font-extrabold tracking-[-0.03em]">{title}</h1>
+    <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <h1 className="m-0 font-display text-page font-extrabold tracking-[-0.03em]">{title}</h1>
       {children}
     </div>
   );

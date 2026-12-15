@@ -44,7 +44,7 @@ type Notice = { tone: "status" | "alert"; text: string } | null;
 
 const NOUN: Record<Kind, string> = { vaccination: "Vaccination", checkup: "Checkup" };
 
-const SUBHEADING = "m-0 font-display text-xl leading-tight font-extrabold tracking-[-0.02em] focus:outline-none";
+const SUBHEADING = "m-0 font-display text-subsection font-extrabold tracking-[-0.02em] focus:outline-none";
 
 function OverdueBadge() {
   return <span className="rounded-full bg-rose px-2 py-0.5 text-xs font-extrabold text-ink">Overdue</span>;
@@ -366,12 +366,12 @@ export function HealthRecords({
   const isOpen = (kind: Kind, id: string) => !locked && open?.kind === kind && open.id === id;
 
   return (
-    <section id="health" ref={sectionRef} aria-labelledby="health-title" className="grid max-w-3xl scroll-mt-6 gap-5">
+    <section id="health" ref={sectionRef} aria-labelledby="health-title" className="grid scroll-mt-6 gap-5">
       <div className="grid gap-1.5">
-        <h2 id="health-title" className="m-0 font-display text-2xl leading-tight font-extrabold tracking-[-0.02em]">
+        <h2 id="health-title" className="m-0 font-display text-section font-extrabold tracking-[-0.02em]">
           Health records
         </h2>
-        <p className="m-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-2">
+        <p className="m-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-meta text-ink-2">
           <span>
             Last checkup{" "}
             <b className="text-ink">{pet.last_checkup_date ? formatDate(pet.last_checkup_date) : "none recorded"}</b>

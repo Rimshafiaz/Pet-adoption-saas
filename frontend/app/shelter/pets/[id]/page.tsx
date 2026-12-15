@@ -9,6 +9,7 @@ import { CompleteAdoption } from "@/components/shelter/complete-adoption";
 import { HealthRecords, type HealthActions } from "@/components/shelter/health-records";
 import { PetForm } from "@/components/shelter/pet-form";
 import { PhotoManager } from "@/components/shelter/photo-manager";
+import { BackLink } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -25,9 +26,6 @@ import { classifyRequestError, isEditable, petPageTitle } from "@/lib/shelter/re
 
 type State =
   { kind: "loading" } | { kind: "not-found" } | { kind: "error"; message: string } | { kind: "ready"; pet: PetDetail };
-
-const LINK =
-  "inline-flex min-h-11 items-center text-sm font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral";
 
 const LOCKED: Partial<Record<PetRead["status"], string>> = {
   adopted: "This pet has been adopted, so its details, photos and health records can no longer be changed.",
@@ -160,18 +158,16 @@ function ManagePet({ id }: { id: string }) {
     <div className="grid gap-[clamp(1.5rem,1rem+2vw,2.5rem)]">
       <title>{petPageTitle(pet.name)}</title>
       <div>
-        <p className="m-0">
-          <Link href="/shelter/pets" className={LINK}>
-            ← Your pets
-          </Link>
+        <p className="m-0 mb-5">
+          <BackLink href="/shelter/pets">Your pets</BackLink>
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="m-0 min-w-0 font-display text-[clamp(2rem,1.25rem+3vw,2.75rem)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
+          <h1 className="m-0 min-w-0 font-display text-page font-extrabold tracking-[-0.03em] break-words">
             {pet.name}
           </h1>
           <StatusPill status={pet.status} />
         </div>
-        <p className="m-0 mt-1 text-ink-2">
+        <p className="m-0 mt-2 text-lead text-ink-2">
           {breedOrSpecies(pet)}
           {pet.status !== "archived" && (
             <>
@@ -219,7 +215,7 @@ function ManagePet({ id }: { id: string }) {
           aria-labelledby="adoption-title"
           className="grid max-w-3xl gap-3 rounded-card bg-yellow-tint p-[clamp(1rem,0.6rem+1.5vw,1.5rem)]"
         >
-          <h2 id="adoption-title" className="m-0 font-display text-xl leading-tight font-extrabold">
+          <h2 id="adoption-title" className="m-0 font-display text-subsection font-extrabold">
             {pet.name} is reserved
           </h2>
           <p className="m-0 max-w-[60ch] text-ink-2">
@@ -254,55 +250,61 @@ function ManagePet({ id }: { id: string }) {
         </section>
       )}
 
-      <PhotoManager
-        pet={pet}
-        locked={locked}
-        onUpload={(file) => refresh(() => api.uploadPhoto(pet.id, file))}
-        onSetPrimary={(photoId) => refresh(() => api.setPrimaryPhoto(pet.id, photoId))}
-        onDelete={(photoId) => refresh(() => api.deletePhoto(pet.id, photoId))}
-      />
+      <div className="grid items-start gap-[clamp(1.5rem,1rem+2vw,2.5rem)] min-[80rem]:grid-cols-[minmax(0,48rem)_minmax(20rem,1fr)] min-[80rem]:gap-x-12">
+        <div className="min-[80rem]:col-start-2 min-[80rem]:row-start-1">
+          <PhotoManager
+            pet={pet}
+            locked={locked}
+            onUpload={(file) => refresh(() => api.uploadPhoto(pet.id, file))}
+            onSetPrimary={(photoId) => refresh(() => api.setPrimaryPhoto(pet.id, photoId))}
+            onDelete={(photoId) => refresh(() => api.deletePhoto(pet.id, photoId))}
+          />
+        </div>
 
-      <section aria-labelledby="details-title" className="grid max-w-3xl gap-4">
-        <h2 id="details-title" className="m-0 font-display text-2xl leading-tight font-extrabold tracking-[-0.02em]">
-          Details
-        </h2>
-        <PetForm
-          initial={formValuesFromPet(pet)}
-          submitLabel="Save changes"
-          pendingLabel="Saving…"
-          disabled={locked}
-          onSignedOut={() => reloadAt(loginHref(path))}
-          onSubmit={async (values) => {
-            const changes = buildPetUpdate(values, pet);
-            if (Object.keys(changes).length === 0) return { message: "No changes to save." };
-            try {
-              setPet(await api.updatePet(pet.id, changes));
-            } catch (error) {
-              void load();
-              throw error;
-            }
-            return { message: "Changes saved." };
-          }}
-        />
-      </section>
+        <div className="grid min-w-0 gap-[clamp(2rem,1.5rem+2vw,3rem)] min-[80rem]:col-start-1 min-[80rem]:row-start-1">
+          <section aria-labelledby="details-title" className="grid gap-4">
+            <h2 id="details-title" className="m-0 font-display text-section font-extrabold tracking-[-0.02em]">
+              Details
+            </h2>
+            <PetForm
+              initial={formValuesFromPet(pet)}
+              submitLabel="Save changes"
+              pendingLabel="Saving…"
+              disabled={locked}
+              onSignedOut={() => reloadAt(loginHref(path))}
+              onSubmit={async (values) => {
+                const changes = buildPetUpdate(values, pet);
+                if (Object.keys(changes).length === 0) return { message: "No changes to save." };
+                try {
+                  setPet(await api.updatePet(pet.id, changes));
+                } catch (error) {
+                  void load();
+                  throw error;
+                }
+                return { message: "Changes saved." };
+              }}
+            />
+          </section>
 
-      <HealthRecords pet={pet} locked={locked} today={localToday(new Date())} actions={health} />
+          <HealthRecords pet={pet} locked={locked} today={localToday(new Date())} actions={health} />
 
-      {pet.status === "available" && (
-        <ArchiveControl
-          name={pet.name}
-          onArchive={async () => {
-            try {
-              setPet(await api.archivePet(pet.id));
-              return null;
-            } catch (error) {
-              const failure = handleFailure(error);
-              void load();
-              return failure.kind === "message" ? failure.message : "This pet can no longer be archived.";
-            }
-          }}
-        />
-      )}
+          {pet.status === "available" && (
+            <ArchiveControl
+              name={pet.name}
+              onArchive={async () => {
+                try {
+                  setPet(await api.archivePet(pet.id));
+                  return null;
+                } catch (error) {
+                  const failure = handleFailure(error);
+                  void load();
+                  return failure.kind === "message" ? failure.message : "This pet can no longer be archived.";
+                }
+              }}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

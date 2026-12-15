@@ -1,19 +1,21 @@
 import Link from "next/link";
 
 import { PetPhoto } from "@/components/pets/pet-photo";
+import { buttonClasses } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/status-pill";
 import type { PetRead } from "@/lib/api/types";
 import { breedOrSpecies, formatDate, shortAge, sizeLabel } from "@/lib/pets/format";
 
-const HEAD = "text-[11px] font-extrabold tracking-[0.09em] text-ink-3 uppercase";
-const LABEL = "text-[11px] font-extrabold tracking-[0.08em] text-ink-3 uppercase @min-[44rem]:hidden";
+const HEAD = "text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase";
+const LABEL = "text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase @min-[48rem]:hidden";
+const COLUMNS = "@min-[48rem]:grid-cols-[minmax(0,2.4fr)_8rem_minmax(0,1fr)_9rem_7rem]";
 
 export function PetTable({ pets }: { pets: PetRead[] }) {
   return (
-    <div className="@container rounded-card bg-paper px-4">
+    <div className="@container rounded-card bg-paper px-[clamp(1rem,0.75rem+1vw,1.5rem)]">
       <div
         aria-hidden="true"
-        className={`hidden grid-cols-[minmax(0,2.2fr)_7rem_minmax(0,1fr)_8rem_6.5rem] gap-4 py-3.5 @min-[44rem]:grid ${HEAD}`}
+        className={`hidden gap-5 py-4 @min-[48rem]:grid ${COLUMNS} ${HEAD}`}
       >
         <span>Pet</span>
         <span>Status</span>
@@ -21,46 +23,46 @@ export function PetTable({ pets }: { pets: PetRead[] }) {
         <span>Listed</span>
         <span className="sr-only">Actions</span>
       </div>
-      <ul role="list" className="m-0 list-none divide-y divide-rule p-0 @min-[44rem]:border-t @min-[44rem]:border-rule">
+      <ul role="list" className="m-0 list-none divide-y divide-rule p-0 @min-[48rem]:border-t @min-[48rem]:border-rule">
         {pets.map((pet) => (
           <li
             key={pet.id}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-4 @min-[44rem]:grid-cols-[minmax(0,2.2fr)_7rem_minmax(0,1fr)_8rem_6.5rem] @min-[44rem]:py-2.5"
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 py-4 @min-[48rem]:py-3.5 ${COLUMNS}`}
           >
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="col-span-2 flex min-w-0 items-center gap-4 @min-[48rem]:col-span-1">
               <PetPhoto
                 src={pet.primary_photo_url}
                 alt=""
                 name={pet.name}
                 species={pet.species}
-                sizes="46px"
-                className="size-[46px] shrink-0 rounded-control [&_span]:hidden"
+                sizes="72px"
+                className="size-[clamp(3.5rem,3rem+1.2vw,4.5rem)] shrink-0 rounded-control [&_span]:hidden"
               />
               <div className="min-w-0">
-                <p className="m-0 font-display text-[17px] leading-tight font-extrabold [overflow-wrap:anywhere]">
+                <p className="m-0 font-display text-item font-extrabold break-words">
                   {pet.name}
                 </p>
-                <p className="m-0 truncate text-[13px] text-ink-2">{breedOrSpecies(pet)}</p>
+                <p className="m-0 mt-0.5 truncate text-meta text-ink-2">{breedOrSpecies(pet)}</p>
               </div>
             </div>
-            <div className="justify-self-end @min-[44rem]:justify-self-start">
+            <div className="col-span-2 justify-self-start @min-[48rem]:col-span-1">
               <StatusPill status={pet.status} />
             </div>
-            <div className="min-w-0 text-sm">
+            <div className="min-w-0 text-meta">
               <span className={LABEL}>Details</span>
               <p className="m-0 font-semibold">
                 {shortAge(pet.age_months)} · {sizeLabel(pet.size)}
               </p>
             </div>
-            <div className="text-right text-sm text-ink-2 tabular-nums @min-[44rem]:text-left">
+            <div className="text-right text-meta text-ink-2 tabular-nums @min-[48rem]:text-left">
               <span className={LABEL}>Listed</span>
               <p className="m-0">{formatDate(pet.created_at)}</p>
             </div>
-            <div className="col-span-2 @min-[44rem]:col-span-1 @min-[44rem]:justify-self-end">
+            <div className="col-span-2 @min-[48rem]:col-span-1 @min-[48rem]:justify-self-end">
               <Link
                 href={`/shelter/pets/${pet.id}`}
                 aria-label={`Manage ${pet.name}`}
-                className="inline-flex h-11 items-center justify-center rounded-control bg-sand px-4 text-sm font-extrabold no-underline shadow-lip hover:bg-sand-2 nav:h-[34px] nav:px-3.5 nav:text-[13px]"
+                className={buttonClasses({ size: "sm" })}
               >
                 Manage
               </Link>

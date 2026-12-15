@@ -44,8 +44,8 @@ export function StatusPill({ status, onPlate = false }: { status: PillStatus; on
     <span
       data-status={status}
       className={cx(
-        "inline-flex h-6 items-center gap-1.5 rounded-full pr-2.5 pl-2 text-xs leading-none font-extrabold tracking-[0.01em] whitespace-nowrap",
-        "before:size-[7px] before:rounded-full before:content-['']",
+        "inline-flex h-7 items-center gap-1.5 rounded-full pr-3 pl-2.5 text-label leading-none font-extrabold tracking-[0.01em] whitespace-nowrap",
+        "before:size-2 before:rounded-full before:content-['']",
         onPlate ? "bg-paper" : filled.bg,
         (onPlate && ON_PLATE_DOTS[status]) || filled.dot,
         filled.text ?? "text-ink",

@@ -87,7 +87,7 @@ function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; to
   if (petTotal(dashboard) === 0) {
     return (
       <>
-        {city && <p className="mt-[-0.75rem] mb-6 text-ink-2">{city}</p>}
+        {city && <p className="m-0 -mt-3 mb-6 text-lead font-semibold text-ink-2">{city}</p>}
         <EmptyState
           title="Add your first pet"
           action={
@@ -103,37 +103,39 @@ function Dashboard({ dashboard, today, city }: { dashboard: ShelterDashboard; to
   }
   const { pets, applications } = dashboard;
   return (
-    <div className="grid gap-[clamp(1.5rem,1rem+1.5vw,2.25rem)]">
-      <p className="m-0 mt-[-0.75rem] font-semibold text-ink-2">{summary}</p>
-      <div className="grid gap-[clamp(1.25rem,1rem+1vw,1.75rem)]">
+    <div className="grid gap-[clamp(1.75rem,1.25rem+1.5vw,2.75rem)]">
+      <p className="m-0 -mt-3 text-lead font-semibold text-ink-2">{summary}</p>
+      <div className="grid gap-[clamp(1.25rem,1rem+1vw,1.75rem)] min-[100rem]:grid-cols-[4fr_5fr] min-[100rem]:gap-8">
         <StatGroup
           title="Pets"
           stats={[
-            { label: "Available", value: pets.available },
-            { label: "Reserved", value: pets.reserved },
-            { label: "Adopted", value: pets.adopted },
-            { label: "Archived", value: pets.archived },
+            { label: "Available", value: pets.available, tone: "sage" },
+            { label: "Reserved", value: pets.reserved, tone: "yellow" },
+            { label: "Adopted", value: pets.adopted, tone: "sky" },
+            { label: "Archived", value: pets.archived, tone: "sand" },
           ]}
         />
         <StatGroup
           title="Applications"
           stats={[
-            { label: "Pending", value: applications.pending, highlight: applications.pending > 0 },
-            { label: "Approved", value: applications.approved },
-            { label: "Adopted", value: applications.adopted },
-            { label: "Rejected", value: applications.rejected },
-            { label: "Withdrawn", value: applications.withdrawn },
+            { label: "Pending", value: applications.pending, tone: "yellow", highlight: applications.pending > 0 },
+            { label: "Approved", value: applications.approved, tone: "sage" },
+            { label: "Adopted", value: applications.adopted, tone: "sky" },
+            { label: "Rejected", value: applications.rejected, tone: "rose" },
+            { label: "Withdrawn", value: applications.withdrawn, tone: "sand" },
           ]}
         />
       </div>
-      <AttentionList
-        items={items}
-        today={today}
-        truncated={
-          dashboard.upcoming_checkups.length >= ALERT_LIMIT || dashboard.overdue_vaccinations.length >= ALERT_LIMIT
-        }
-      />
-      <RecentApplications applications={dashboard.recent_applications} />
+      <div className="grid items-start gap-[clamp(1.75rem,1.25rem+1.5vw,2.75rem)] min-[100rem]:grid-cols-2 min-[100rem]:gap-8">
+        <AttentionList
+          items={items}
+          today={today}
+          truncated={
+            dashboard.upcoming_checkups.length >= ALERT_LIMIT || dashboard.overdue_vaccinations.length >= ALERT_LIMIT
+          }
+        />
+        <RecentApplications applications={dashboard.recent_applications} />
+      </div>
     </div>
   );
 }

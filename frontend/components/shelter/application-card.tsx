@@ -133,13 +133,13 @@ export function ApplicationCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="grid gap-3 rounded-card bg-paper p-[clamp(1rem,0.75rem+1vw,1.25rem)] [overflow-wrap:anywhere]"
+      className="grid gap-3.5 rounded-card bg-paper p-[clamp(1.125rem,0.75rem+1vw,1.75rem)] break-words"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="grid min-w-0 gap-0.5">
-          <h2 id={titleId} className="m-0 font-display text-xl leading-tight font-extrabold">
+          <h2 id={titleId} className="m-0 font-display text-subsection font-extrabold">
             {applicant.display_name}
-            <span className="font-body text-base font-bold text-ink-2"> for </span>
+            <span className="font-body text-lead font-bold text-ink-2"> for </span>
             <Link
               href={`/shelter/pets/${pet.id}`}
               className={`${LINK} max-nav:inline-block max-nav:py-2.5`}
@@ -148,7 +148,7 @@ export function ApplicationCard({
               {pet.name}
             </Link>
           </h2>
-          <p className="m-0 text-sm text-ink-2">
+          <p className="m-0 mt-1 text-meta text-ink-2">
             Applied {formatDate(application.created_at)}
             {decided && application.decided_at && ` · ${decided} ${formatDate(application.decided_at)}`}
             {" · "}Pet {statusLabel(pet.status).toLowerCase()}
@@ -158,34 +158,34 @@ export function ApplicationCard({
       </div>
 
       <details className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-extrabold underline decoration-2 underline-offset-4">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-meta font-extrabold underline decoration-2 underline-offset-4">
           Answers and contact
         </summary>
-        <div className="mt-2 grid gap-3">
+        <div className="mt-2 grid gap-4">
           <p className="m-0">
-            <span className="text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase">Contact </span>
-            <a href={`mailto:${applicant.email}`} className={`${LINK} font-bold max-nav:inline-block max-nav:py-2`}>
+            <span className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">Contact </span>
+            <a href={`mailto:${applicant.email}`} className={`${LINK} font-bold [overflow-wrap:anywhere] max-nav:inline-block max-nav:py-2`}>
               {applicant.email}
             </a>
           </p>
-          <dl className="m-0 grid gap-3 sm:grid-cols-2">
+          <dl className="m-0 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {answers.map(([term, value]) => (
               <div key={term} className="grid min-w-0 gap-0.5">
-                <dt className="text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
+                <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
                 <dd className="m-0 whitespace-pre-line">{value || "Not provided"}</dd>
               </div>
             ))}
           </dl>
           {application.shelter_notes && (
             <div className="grid gap-0.5 rounded-control bg-cream px-4 py-3">
-              <p className="m-0 text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase">Your notes (private)</p>
+              <p className="m-0 text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">Your notes (private)</p>
               <p className="m-0 whitespace-pre-line">{application.shelter_notes}</p>
             </div>
           )}
         </div>
       </details>
 
-      {blocked && <p className="m-0 text-sm font-semibold text-ink-2">{blocked}</p>}
+      {blocked && <p className="m-0 text-meta font-semibold text-ink-2">{blocked}</p>}
 
       {decision ? (
         <div

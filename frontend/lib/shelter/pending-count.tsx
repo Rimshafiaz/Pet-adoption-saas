@@ -9,12 +9,13 @@ type PendingCount = { count: number | null; refresh: () => void };
 
 const PendingCountContext = createContext<PendingCount>({ count: null, refresh: () => {} });
 
-export function PendingCountProvider({ children }: { children: ReactNode }) {
+export function PendingCountProvider({ enabled = true, children }: { enabled?: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const [count, setCount] = useState<number | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     api.shelterApplications({ status: "pending", limit: 1, offset: 0 }).then(
       (data) => {
@@ -27,7 +28,7 @@ export function PendingCountProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [pathname, version]);
+  }, [enabled, pathname, version]);
 
   const refresh = useCallback(() => setVersion((value) => value + 1), []);
   return <PendingCountContext value={{ count, refresh }}>{children}</PendingCountContext>;

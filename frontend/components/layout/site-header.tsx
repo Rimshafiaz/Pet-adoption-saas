@@ -2,8 +2,8 @@ import { Suspense } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 
-import { HEADER_ALERTS_ID, HeaderNav } from "./header-nav";
-import { Wordmark } from "./wordmark";
+import { HeaderBar } from "./header-bar";
+import { HeaderNav } from "./header-nav";
 
 async function SignedInNav() {
   const supabase = await createClient();
@@ -13,20 +13,16 @@ async function SignedInNav() {
 
 export function SiteHeader() {
   return (
-    <header className="bg-yellow">
-      <div className="page-container relative flex min-h-[68px] items-center gap-6">
-        <Wordmark />
-        <Suspense
-          fallback={
-            <Suspense>
-              <HeaderNav signedIn={null} />
-            </Suspense>
-          }
-        >
-          <SignedInNav />
-        </Suspense>
-      </div>
-      <div id={HEADER_ALERTS_ID} />
-    </header>
+    <HeaderBar>
+      <Suspense
+        fallback={
+          <Suspense>
+            <HeaderNav signedIn={null} />
+          </Suspense>
+        }
+      >
+        <SignedInNav />
+      </Suspense>
+    </HeaderBar>
   );
 }

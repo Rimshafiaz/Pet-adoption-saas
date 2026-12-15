@@ -154,7 +154,7 @@ function ApplicationCard({
             ref={headingRef}
             tabIndex={-1}
             id={titleId}
-            className="m-0 font-display text-2xl leading-tight font-extrabold [overflow-wrap:anywhere]"
+            className="m-0 font-display text-2xl leading-tight font-extrabold break-words"
           >
             {pet.status === "archived" ? (
               pet.name

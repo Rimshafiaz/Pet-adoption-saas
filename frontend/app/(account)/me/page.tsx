@@ -13,23 +13,23 @@ export default function MePage() {
   const pending = phase === "pending" || phase === "signed-out";
 
   return (
-    <div className="max-w-xl">
+    <div className="max-w-2xl">
       <PageHeading title="My account" />
-      <dl className="m-0 grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 rounded-card bg-paper p-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <dl className="m-0 grid rounded-card bg-paper px-[clamp(1.25rem,1rem+1vw,1.75rem)] py-1.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-6">
         {rows(user).map(([term, value]) => (
           <div
             key={term}
-            className="col-span-2 grid grid-cols-subgrid border-t border-rule py-3 first:border-t-0 first:pt-0 last:pb-0"
+            className="grid gap-1 border-t border-rule py-4 first:border-t-0 sm:col-span-2 sm:grid-cols-subgrid sm:items-baseline"
           >
-            <dt className="font-bold">{term}</dt>
-            <dd className="m-0 min-w-0 [overflow-wrap:anywhere]">{value}</dd>
+            <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
+            <dd className="m-0 min-w-0 text-lead font-semibold [overflow-wrap:anywhere]">{value}</dd>
           </div>
         ))}
       </dl>
       <div className="mt-8 flex flex-wrap gap-3">
         {user.role === "shelter" && (
           <ButtonLink href={roleHome("shelter")} variant="dark">
-            Go to your shelter
+            Go to dashboard
           </ButtonLink>
         )}
         <Button variant="secondary" onClick={() => logOut("/login")} disabled={pending}>

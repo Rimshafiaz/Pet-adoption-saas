@@ -7,16 +7,24 @@ import { createPortal } from "react-dom";
 
 import { LogOutFailure } from "@/components/account/log-out-failure";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Count } from "@/components/ui/count";
 import { loginHref } from "@/lib/auth/redirect";
 import { useAuthSession, useLogOut } from "@/lib/auth/session";
 import { cx } from "@/lib/cx";
 
-export const HEADER_ALERTS_ID = "header-alerts";
+import { HEADER_ALERTS_ID } from "./header-bar";
 
-const LINKS = [{ href: "/pets", label: "Browse pets" }];
+export type NavLink = { href: string; label: string; exact?: boolean; count?: number; countLabel?: string };
 
-function isCurrent(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+const BROWSE_LINKS: NavLink[] = [{ href: "/pets", label: "Browse pets" }];
+
+function isCurrent(pathname: string, href: string, exact = false) {
+  return pathname === href || (!exact && pathname.startsWith(`${href}/`));
+}
+
+function LinkCount({ link }: { link: NavLink }) {
+  if (!link.count) return null;
+  return <Count value={link.count} label={link.countLabel ?? `${link.count}`} />;
 }
 
 function HeaderLogOutFailure(props: { message: string; pending: boolean; onRetry: () => void; onDismiss: () => void }) {
@@ -29,14 +37,22 @@ function HeaderLogOutFailure(props: { message: string; pending: boolean; onRetry
   return slot ? createPortal(alert, slot) : alert;
 }
 
-export function HeaderNav({ signedIn: serverSignedIn }: { signedIn: boolean | null }) {
+export function HeaderNav({
+  signedIn: serverSignedIn,
+  links = BROWSE_LINKS,
+  logOutTo = "/",
+}: {
+  signedIn: boolean | null;
+  links?: NavLink[];
+  logOutTo?: string;
+}) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const session = useAuthSession();
-  const { logOut: logOutTo, phase, error, dismiss } = useLogOut();
+  const { logOut: logOutAndGo, phase, error, dismiss } = useLogOut();
   const signedIn = session.status === "unknown" ? serverSignedIn : session.status === "signed-in";
   const pending = phase === "pending" || phase === "signed-out";
-  const logOut = () => logOutTo("/");
+  const logOut = () => logOutAndGo(logOutTo);
 
   useEffect(() => {
     if (menu.current) menu.current.open = false;
@@ -59,14 +75,15 @@ export function HeaderNav({ signedIn: serverSignedIn }: { signedIn: boolean | nu
     <>
       <nav aria-label="Main" className="hidden nav:block">
         <ul className="m-0 flex list-none gap-1 p-0">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
-                aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                className="block rounded-full px-3.5 py-2 font-bold no-underline hover:bg-ink/8 aria-[current=page]:bg-ink aria-[current=page]:text-yellow"
+                aria-current={isCurrent(pathname, link.href, link.exact) ? "page" : undefined}
+                className="flex items-center gap-2 rounded-full px-3.5 py-2 font-bold no-underline hover:bg-ink/8 aria-[current=page]:bg-ink aria-[current=page]:text-yellow"
               >
                 {link.label}
+                <LinkCount link={link} />
               </Link>
             </li>
           ))}
@@ -130,10 +147,11 @@ export function HeaderNav({ signedIn: serverSignedIn }: { signedIn: boolean | nu
           className="absolute inset-x-0 top-full z-10 border-t border-ink/15 bg-yellow px-gutter pt-2 pb-6"
         >
           <ul className="m-0 list-none p-0">
-            {LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
-                <MenuLink href={link.href} current={isCurrent(pathname, link.href)}>
+                <MenuLink href={link.href} current={isCurrent(pathname, link.href, link.exact)}>
                   {link.label}
+                  <LinkCount link={link} />
                 </MenuLink>
               </li>
             ))}
@@ -186,7 +204,7 @@ function MenuLink({ href, current, children }: { href: string; current: boolean;
       href={href}
       aria-current={current ? "page" : undefined}
       className={cx(
-        "block border-b border-ink/15 py-3 font-display text-xl leading-tight font-bold no-underline",
+        "flex items-center gap-3 border-b border-ink/15 py-3 font-display text-xl leading-tight font-bold no-underline",
         current && "underline decoration-coral decoration-[3px] underline-offset-4",
       )}
     >

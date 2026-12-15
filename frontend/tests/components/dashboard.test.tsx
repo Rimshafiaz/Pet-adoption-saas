@@ -13,8 +13,8 @@ test("stat group is a labelled description list; only highlighted stats are yell
     <StatGroup
       title="Applications"
       stats={[
-        { label: "Pending", value: 7, highlight: true },
-        { label: "Approved", value: 0 },
+        { label: "Pending", value: 7, tone: "yellow", highlight: true },
+        { label: "Approved", value: 0, tone: "sage" },
       ]}
     />,
   );
@@ -23,6 +23,7 @@ test("stat group is a labelled description list; only highlighted stats are yell
   assert.match(html, /<dt[^>]*>Pending<\/dt><dd[^>]*>7<\/dd>/);
   assert.match(html, /<dt[^>]*>Approved<\/dt><dd[^>]*>0<\/dd>/);
   assert.equal(html.match(/bg-yellow/g)?.length, 1);
+  assert.equal(html.match(/border-sage/g)?.length, 1);
 });
 
 test("attention list rows link to the pet's page with what is due and when", () => {

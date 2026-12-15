@@ -4,7 +4,7 @@ import { overdueVaccinationIds } from "@/lib/pets/health";
 
 function SectionTitle({ id, children }: { id: string; children: string }) {
   return (
-    <h3 id={id} className="m-0 mb-3 font-display text-xl leading-tight font-extrabold tracking-[-0.02em]">
+    <h3 id={id} className="m-0 mb-3 font-display text-subsection font-extrabold tracking-[-0.02em]">
       {children}
     </h3>
   );
@@ -25,8 +25,8 @@ function Summary({ pet, today }: { pet: PetDetail; today: string }) {
     <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
       {items.map(([term, value, overdue]) => (
         <div key={term} className="rounded-control bg-sand px-4 py-3">
-          <dt className="text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
-          <dd className="m-0 mt-1 flex flex-wrap items-center gap-2 font-bold">
+          <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
+          <dd className="m-0 mt-1 flex flex-wrap items-center gap-2 text-lead font-bold">
             {value}
             {overdue && <OverdueBadge />}
           </dd>
@@ -44,14 +44,14 @@ function Vaccinations({ records, today }: { records: VaccinationRead[]; today: s
       {records.map((record) => (
         <li key={record.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
           <div className="min-w-0">
-            <p className="m-0 font-bold [overflow-wrap:anywhere]">{record.vaccine_name}</p>
-            <p className="m-0 text-sm text-ink-2">
+            <p className="m-0 text-lead font-bold [overflow-wrap:anywhere]">{record.vaccine_name}</p>
+            <p className="m-0 text-meta text-ink-2">
               Given {formatDate(record.administered_on)}
               {record.administered_by && <> · by {record.administered_by}</>}
             </p>
           </div>
           {record.next_due_on && (
-            <p className="m-0 flex items-center gap-2 text-sm font-semibold">
+            <p className="m-0 flex items-center gap-2 text-meta font-semibold">
               Next due {formatDate(record.next_due_on)}
               {overdue.has(record.id) && <OverdueBadge />}
             </p>
@@ -72,13 +72,13 @@ function Checkups({ records }: { records: CheckupRead[] }) {
         return (
           <li key={record.id} className="py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <p className="m-0 font-bold">{formatDate(record.checkup_date)}</p>
+              <p className="m-0 text-lead font-bold">{formatDate(record.checkup_date)}</p>
               {record.next_checkup_date && (
-                <p className="m-0 text-sm font-semibold">Next {formatDate(record.next_checkup_date)}</p>
+                <p className="m-0 text-meta font-semibold">Next {formatDate(record.next_checkup_date)}</p>
               )}
             </div>
-            {details.length > 0 && <p className="m-0 text-sm text-ink-2">{details.join(" · ")}</p>}
-            {record.vet_notes && <p className="m-0 mt-1 text-sm [overflow-wrap:anywhere]">{record.vet_notes}</p>}
+            {details.length > 0 && <p className="m-0 text-meta text-ink-2">{details.join(" · ")}</p>}
+            {record.vet_notes && <p className="m-0 mt-1 text-meta [overflow-wrap:anywhere]">{record.vet_notes}</p>}
           </li>
         );
       })}
@@ -94,14 +94,14 @@ export function HealthSection({ pet, today }: { pet: PetDetail; today: string })
     >
       <h2
         id="health-title"
-        className="m-0 font-display text-[clamp(1.5rem,1.2rem+1vw,1.75rem)] leading-tight font-extrabold tracking-[-0.03em]"
+        className="m-0 font-display text-section font-extrabold tracking-[-0.03em]"
       >
         Health
       </h2>
       <Summary pet={pet} today={today} />
       <div>
         <SectionTitle id="conditions-title">Medical conditions</SectionTitle>
-        <p className="m-0 whitespace-pre-line [overflow-wrap:anywhere]">
+        <p className="m-0 text-lead whitespace-pre-line [overflow-wrap:anywhere]">
           {pet.medical_conditions?.trim() || <span className="text-ink-2">None recorded.</span>}
         </p>
       </div>

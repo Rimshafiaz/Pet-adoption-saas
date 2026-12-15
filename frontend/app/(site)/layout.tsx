@@ -1,14 +1,10 @@
 import { SiteHeader } from "@/components/layout/site-header";
+import { SkipLink } from "@/components/layout/skip-link";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:font-bold focus:text-yellow"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <SiteHeader />
       <main id="main" className="page-container flex-1 py-[clamp(2rem,1rem+5vw,3rem)]">
         {children}

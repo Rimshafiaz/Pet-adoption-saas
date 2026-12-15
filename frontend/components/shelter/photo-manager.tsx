@@ -67,26 +67,28 @@ export function PhotoManager({
   }
 
   return (
-    <section aria-labelledby="photos-title" className="grid gap-4">
+    <section aria-labelledby="photos-title" className="grid gap-4 rounded-card bg-paper p-[clamp(1rem,0.75rem+1vw,1.5rem)]">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="photos-title" className="m-0 font-display text-2xl leading-tight font-extrabold tracking-[-0.02em]">
+        <h2 id="photos-title" className="m-0 font-display text-section font-extrabold tracking-[-0.02em]">
           Photos
         </h2>
-        <p className="m-0 text-sm font-semibold text-ink-2">
+        <p className="m-0 text-meta font-semibold text-ink-2">
           {pet.photos.length} of {MAX_PHOTOS}
         </p>
       </div>
       {pet.photos.length === 0 ? (
-        <p className="m-0 text-ink-2">No photos yet. The first photo you add becomes the main photo.</p>
+        <p className="m-0 rounded-control bg-cream px-4 py-6 text-center text-ink-2">
+          No photos yet. The first photo you add becomes the main photo.
+        </p>
       ) : (
         <ul
           role="list"
-          className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,8.5rem),1fr))] gap-3 p-0"
+          className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3 p-0"
         >
           {pet.photos.map((photo, index) => {
             const working = action !== null && action.kind !== "upload" && action.photoId === photo.id;
             return (
-              <li key={photo.id} className="grid content-start gap-2 rounded-card bg-paper p-2">
+              <li key={photo.id} className="grid content-start gap-2 rounded-card bg-cream p-2">
                 <div
                   className={cx("relative aspect-square overflow-hidden rounded-control", SPECIES_PHOTO[pet.species])}
                 >
@@ -94,7 +96,7 @@ export function PhotoManager({
                     src={photo.url}
                     alt={`Photo ${index + 1} of ${pet.name}`}
                     fill
-                    sizes="(min-width: 768px) 200px, 50vw"
+                    sizes="(min-width: 768px) 240px, 50vw"
                     className="object-cover"
                   />
                   {photo.is_primary && (
@@ -172,7 +174,7 @@ export function PhotoManager({
           <Button variant="dark" disabled={busy || full} onClick={() => input.current?.click()}>
             {action?.kind === "upload" ? "Uploading…" : "Add photo"}
           </Button>
-          <p className="m-0 text-[13px] text-ink-2">
+          <p className="m-0 text-small text-ink-2">
             {full ? "This pet has the maximum of 10 photos." : "JPEG, PNG or WebP, up to 5 MB."}
           </p>
         </div>

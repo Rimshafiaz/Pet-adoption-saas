@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { PetForm } from "@/components/shelter/pet-form";
+import { BackLink } from "@/components/ui/back-link";
 import { PageHeading } from "@/components/ui/states";
 import { api } from "@/lib/api/client";
 import { loginHref } from "@/lib/auth/redirect";
@@ -14,16 +14,11 @@ export default function NewPetPage() {
   const router = useRouter();
   return (
     <div className="max-w-3xl">
-      <p className="m-0 mb-2">
-        <Link
-          href="/shelter/pets"
-          className="inline-flex min-h-11 items-center text-sm font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral"
-        >
-          ← Your pets
-        </Link>
+      <p className="m-0 mb-5">
+        <BackLink href="/shelter/pets">Your pets</BackLink>
       </p>
       <PageHeading title="Add a pet" />
-      <p className="mt-0 mb-6 text-ink-2">You can add photos and health records after saving.</p>
+      <p className="m-0 -mt-2 mb-8 text-lead text-ink-2">You can add photos and health records after saving.</p>
       <PetForm
         initial={EMPTY_PET_FORM}
         submitLabel="Save pet"

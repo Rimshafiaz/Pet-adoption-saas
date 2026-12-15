@@ -2,9 +2,10 @@ import type { ButtonHTMLAttributes } from "react";
 
 import { cx } from "@/lib/cx";
 
-export function chipClasses(pressed: boolean): string {
+export function chipClasses(pressed: boolean, size: "default" | "large" = "default"): string {
   return cx(
-    "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-[15px] text-sm font-bold",
+    "inline-flex cursor-pointer items-center gap-1.5 rounded-full font-bold",
+    size === "large" ? "h-10 px-5 text-control" : "h-9 px-[15px] text-sm",
     pressed ? "bg-ink text-yellow" : "bg-sand text-ink hover:bg-sand-2",
   );
 }

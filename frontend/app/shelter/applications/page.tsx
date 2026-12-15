@@ -96,14 +96,14 @@ function ReviewFor({ status, pet, page }: { status: ApplicationStatusFilter; pet
 
   return (
     <>
-      <nav aria-label="Filter by status" className="mb-4">
+      <nav aria-label="Filter by status" className="mb-6">
         <ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
           {tabs.map((tab) => (
             <li key={tab.label}>
               <Link
                 href={applicationsHref({ status: tab.value, pet })}
                 aria-current={tab.value === status ? "page" : undefined}
-                className={cx(chipClasses(tab.value === status), "max-nav:h-11 max-nav:px-4")}
+                className={cx(chipClasses(tab.value === status, "large"), "max-nav:h-11")}
               >
                 {tab.label}
               </Link>
@@ -187,16 +187,16 @@ function Results({
   const disabled = `${buttonClasses()} pointer-events-none opacity-40`;
   return (
     <>
-      <p className="m-0 mb-1 text-sm font-bold text-ink-2">
+      <p className="m-0 mb-3 text-meta font-bold text-ink-2">
         {data.total} {data.total === 1 ? "application" : "applications"}
       </p>
-      <div className="grid max-w-4xl gap-3">
+      <div className="grid max-w-5xl items-start gap-4 min-[110rem]:max-w-none min-[110rem]:grid-cols-2">
         {data.items.map((application) => (
           <ApplicationCard key={application.id} application={application} returnTo={returnTo} onChanged={onChanged} />
         ))}
       </div>
       {pages > 1 && (
-        <nav aria-label="Pagination" className="mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Pagination" className="mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-3">
           {page > 1 ? (
             <Link href={applicationsHref({ status, pet, page: page - 1 })} className={buttonClasses()}>
               ← Previous

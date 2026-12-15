@@ -74,14 +74,14 @@ function PetListFor({ status, requestedPage }: { status: ShelterStatusFilter; re
 
   return (
     <>
-      <nav aria-label="Filter by status" className="mb-5">
+      <nav aria-label="Filter by status" className="mb-6">
         <ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
           {tabs.map((tab) => (
             <li key={tab.label}>
               <Link
                 href={shelterPetsHref(tab.value)}
                 aria-current={tab.value === status ? "page" : undefined}
-                className={cx(chipClasses(tab.value === status), "max-nav:h-11 max-nav:px-4")}
+                className={cx(chipClasses(tab.value === status, "large"), "max-nav:h-11")}
               >
                 {tab.label}
               </Link>
@@ -127,7 +127,7 @@ function Results({ data, status }: { data: PetListResponse; status: ShelterStatu
   const disabled = `${buttonClasses()} pointer-events-none opacity-40`;
   return (
     <>
-      <p role="status" className="m-0 mb-3 text-sm font-bold text-ink-2">
+      <p role="status" className="m-0 mb-3 text-meta font-bold text-ink-2">
         {data.total} {data.total === 1 ? "pet" : "pets"}
       </p>
       <PetTable pets={data.items} />

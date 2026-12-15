@@ -59,12 +59,16 @@ export function PetCard({
           featured && "@min-[76.5rem]:flex-none @min-[76.5rem]:px-6 @min-[76.5rem]:pb-6",
         )}
       >
-        {featured && <p className="m-0 text-xs font-extrabold tracking-[0.09em] uppercase">Featured pet</p>}
+        {featured && (
+          <p className="m-0 self-start rounded-full bg-ink px-3 py-1 text-label font-extrabold tracking-[0.09em] text-yellow uppercase">
+            Featured pet
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             className={cx(
-              "m-0 min-w-0 font-display leading-none font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]",
-              featured ? "text-[clamp(2rem,1.6rem+1vw,2.5rem)]" : "text-[1.75rem]",
+              "m-0 min-w-0 font-display leading-none font-extrabold tracking-[-0.03em] break-words",
+              featured ? "text-card-feature" : "text-card",
             )}
           >
             <Link
@@ -76,9 +80,9 @@ export function PetCard({
           </h2>
           <StatusPill status={pet.status} onPlate />
         </div>
-        <p className="m-0 text-sm font-semibold">{cardFacts(pet)}</p>
-        {featured && pet.description && <p className="m-0 line-clamp-3 max-w-[46ch] text-base">{pet.description}</p>}
-        <p className={cx("m-0 text-[13px] font-bold text-ink/75", !featured && "mt-auto pt-2")}>
+        <p className="m-0 text-meta font-semibold">{cardFacts(pet)}</p>
+        {featured && pet.description && <p className="m-0 line-clamp-3 max-w-[52ch] text-lead">{pet.description}</p>}
+        <p className={cx("m-0 text-small font-bold text-ink/75", !featured && "mt-auto pt-2")}>
           {listedLabel(pet.created_at, now)}
         </p>
       </div>

@@ -101,7 +101,7 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
           <div key={group.id} role="group" aria-labelledby={`filter-${group.id}`} className="min-w-0 max-w-full">
             <p
               id={`filter-${group.id}`}
-              className="m-0 mb-3 text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase"
+              className="m-0 mb-3 text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase"
             >
               {group.label}
             </p>
@@ -112,7 +112,7 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
                     href={browseHref(filters, option.changes)}
                     aria-current={option.current ? "true" : undefined}
                     scroll={false}
-                    className={cx(chipClasses(option.current), "h-10 px-4 max-nav:h-11")}
+                    className={cx(chipClasses(option.current, "large"), "max-nav:h-11")}
                   >
                     {option.label}
                   </Link>
