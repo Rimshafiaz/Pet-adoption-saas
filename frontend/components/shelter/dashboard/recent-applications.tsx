@@ -12,13 +12,13 @@ export function RecentApplications({ applications }: { applications: ShelterAdop
         Recent applications
       </h2>
       {applications.length === 0 ? (
-        <p className="m-0 rounded-control bg-cream px-4 py-3 text-ink-2">No applications yet.</p>
+        <p className="m-0 rounded-control bg-paper px-4 py-3 text-ink-2">No applications yet.</p>
       ) : (
-        <ul role="list" className="m-0 list-none border-b border-rule p-0">
+        <ul role="list" className="m-0 list-none divide-y divide-rule rounded-card bg-paper px-4 py-0">
           {applications.map((application) => (
             <li
               key={application.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-t border-rule py-3 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto]"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto]"
             >
               <span className="col-span-2 sm:col-span-1">
                 <StatusPill status={application.status} />

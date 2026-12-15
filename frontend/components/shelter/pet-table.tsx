@@ -10,7 +10,7 @@ const LABEL = "text-[11px] font-extrabold tracking-[0.08em] text-ink-3 uppercase
 
 export function PetTable({ pets }: { pets: PetRead[] }) {
   return (
-    <div className="@container rounded-card bg-cream px-4">
+    <div className="@container rounded-card bg-paper px-4">
       <div
         aria-hidden="true"
         className={`hidden grid-cols-[minmax(0,2.2fr)_7rem_minmax(0,1fr)_8rem_6.5rem] gap-4 py-3.5 @min-[44rem]:grid ${HEAD}`}

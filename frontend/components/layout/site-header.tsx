@@ -14,7 +14,7 @@ async function SignedInNav() {
 export function SiteHeader() {
   return (
     <header className="bg-yellow">
-      <div className="relative mx-auto flex min-h-[68px] max-w-page items-center gap-6 px-gutter">
+      <div className="page-container relative flex min-h-[68px] items-center gap-6">
         <Wordmark />
         <Suspense
           fallback={

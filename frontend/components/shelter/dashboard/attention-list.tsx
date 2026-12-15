@@ -24,9 +24,9 @@ export function AttentionList({
           All caught up: no checkups due in the next 30 days and no overdue vaccinations.
         </p>
       ) : (
-        <ul role="list" className="m-0 list-none border-b border-rule p-0">
+        <ul role="list" className="m-0 list-none divide-y divide-rule rounded-card bg-paper px-4 py-0">
           {items.map((item) => (
-            <li key={item.key} className="border-t border-rule">
+            <li key={item.key}>
               <Link
                 href={`/shelter/pets/${item.petId}#health`}
                 className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3 no-underline sm:grid-cols-[5.5rem_minmax(7rem,12rem)_minmax(0,1fr)_auto]"

@@ -190,7 +190,7 @@ function Results({
       <p className="m-0 mb-1 text-sm font-bold text-ink-2">
         {data.total} {data.total === 1 ? "application" : "applications"}
       </p>
-      <div className="max-w-4xl">
+      <div className="grid max-w-4xl gap-3">
         {data.items.map((application) => (
           <ApplicationCard key={application.id} application={application} returnTo={returnTo} onChanged={onChanged} />
         ))}

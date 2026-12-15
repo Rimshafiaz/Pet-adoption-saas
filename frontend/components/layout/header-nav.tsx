@@ -22,7 +22,7 @@ function isCurrent(pathname: string, href: string) {
 function HeaderLogOutFailure(props: { message: string; pending: boolean; onRetry: () => void; onDismiss: () => void }) {
   const alert = (
     <div className="bg-rose">
-      <LogOutFailure {...props} className="mx-auto max-w-page px-gutter py-3" />
+      <LogOutFailure {...props} className="page-container py-3" />
     </div>
   );
   const slot = document.getElementById(HEADER_ALERTS_ID);

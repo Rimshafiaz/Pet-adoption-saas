@@ -15,7 +15,7 @@ export function StatGroup({ title, stats }: { title: string; stats: Stat[] }) {
             key={stat.label}
             className={cx(
               "flex min-w-0 flex-col-reverse justify-end gap-1 rounded-control px-4 py-3",
-              stat.highlight ? "bg-yellow" : "bg-cream",
+              stat.highlight ? "bg-yellow" : "bg-paper",
             )}
           >
             <dt className={cx("text-[13px] leading-tight font-semibold", stat.highlight ? "text-ink" : "text-ink-2")}>

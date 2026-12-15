@@ -23,7 +23,7 @@ export function ArchiveControl({ name, onArchive }: { name: string; onArchive: (
   return (
     <section
       aria-labelledby="archive-title"
-      className="grid gap-3 rounded-card bg-cream p-[clamp(1rem,0.6rem+1.5vw,1.5rem)]"
+      className="grid gap-3 rounded-card bg-paper p-[clamp(1rem,0.6rem+1.5vw,1.5rem)]"
     >
       <h2 id="archive-title" className="m-0 font-display text-xl leading-tight font-extrabold">
         Archive {name}

@@ -10,7 +10,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" className="mx-auto w-full max-w-page flex-1 px-gutter py-[clamp(2rem,1rem+5vw,3rem)]">
+      <main id="main" className="page-container flex-1 py-[clamp(2rem,1rem+5vw,3rem)]">
         {children}
       </main>
     </>

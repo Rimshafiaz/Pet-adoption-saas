@@ -43,7 +43,6 @@
   --shadow-outline-danger: inset 0 0 0 1.5px var(--color-red);
   --shadow-focus-ring: 0 0 0 3px var(--color-sky);
 
-  --container-page: 1440px;
 
   --breakpoint-nav: 861px;
 }
@@ -55,7 +54,7 @@
 }
 
 @utility px-gutter {
-  padding-inline: clamp(1rem, 0.5rem + 3vw, 3rem);
+  padding-inline: var(--page-gutter);
 }
 
 select option {
@@ -106,6 +105,12 @@ select option {
   }
 }
 
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  padding-inline: var(--page-gutter);
+}
+
 @utility select-chevron {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2322211f' stroke-width='2.2' fill='none'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -113,6 +118,10 @@ select option {
 }
 
 @layer base {
+  :root {
+    --page-gutter: max(1rem, 8vw);
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }

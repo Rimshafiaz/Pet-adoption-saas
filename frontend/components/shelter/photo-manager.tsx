@@ -86,7 +86,7 @@ export function PhotoManager({
           {pet.photos.map((photo, index) => {
             const working = action !== null && action.kind !== "upload" && action.photoId === photo.id;
             return (
-              <li key={photo.id} className="grid content-start gap-2 rounded-card bg-cream p-2">
+              <li key={photo.id} className="grid content-start gap-2 rounded-card bg-paper p-2">
                 <div
                   className={cx("relative aspect-square overflow-hidden rounded-control", SPECIES_PHOTO[pet.species])}
                 >

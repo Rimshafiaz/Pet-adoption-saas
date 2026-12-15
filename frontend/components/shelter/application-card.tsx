@@ -133,7 +133,7 @@ export function ApplicationCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="grid gap-3 border-t border-rule py-4 [overflow-wrap:anywhere] first:border-t-0"
+      className="grid gap-3 rounded-card bg-paper p-[clamp(1rem,0.75rem+1vw,1.25rem)] [overflow-wrap:anywhere]"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="grid min-w-0 gap-0.5">

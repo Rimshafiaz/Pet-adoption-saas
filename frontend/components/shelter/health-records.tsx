@@ -100,7 +100,7 @@ function RecordEditor({
       onSubmit={handleSubmit}
       noValidate
       aria-label={title}
-      className="grid gap-4 rounded-control bg-cream p-[clamp(0.875rem,0.6rem+1vw,1.25rem)]"
+      className="grid gap-4 rounded-control bg-paper p-[clamp(0.875rem,0.6rem+1vw,1.25rem)]"
     >
       <p className="m-0 font-bold">{title}</p>
       {children(errors, pending)}
