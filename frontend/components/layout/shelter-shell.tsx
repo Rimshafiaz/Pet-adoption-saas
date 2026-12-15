@@ -55,7 +55,7 @@ export function ShelterShell({
         </nav>
         {footer && <div className="ml-auto nav:mt-auto nav:ml-0 nav:pl-1">{footer}</div>}
       </aside>
-      <main id="main" className="min-w-0 bg-paper px-[clamp(1rem,3vw,2rem)] py-[clamp(1rem,2vw,1.5rem)]">
+      <main id="main" className="min-w-0 bg-paper px-gutter py-[clamp(1rem,2vw,1.5rem)]">
         <div className="max-w-page">{children}</div>
       </main>
     </div>

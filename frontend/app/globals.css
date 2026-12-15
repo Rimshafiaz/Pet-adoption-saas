@@ -43,7 +43,7 @@
   --shadow-outline-danger: inset 0 0 0 1.5px var(--color-red);
   --shadow-focus-ring: 0 0 0 3px var(--color-sky);
 
-  --container-page: 1200px;
+  --container-page: 1440px;
 
   --breakpoint-nav: 861px;
 }
@@ -55,7 +55,7 @@
 }
 
 @utility px-gutter {
-  padding-inline: clamp(1rem, 0.5rem + 2.5vw, 1.5rem);
+  padding-inline: clamp(1rem, 0.5rem + 3vw, 3rem);
 }
 
 @utility select-chevron {
