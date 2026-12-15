@@ -6,7 +6,6 @@ import { FormErrorList, ProfileFields } from "@/components/account/profile-field
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/states";
-import { destinationAfterSignIn } from "@/lib/account/guard";
 import {
   buildOnboardingRequest,
   classifyOnboardingError,
@@ -16,7 +15,7 @@ import {
 import { api } from "@/lib/api/client";
 import { emptyFormErrors, hasFormErrors, type FormErrors } from "@/lib/api/validation";
 import { loginHref } from "@/lib/auth/redirect";
-import { ONBOARDING_PATH } from "@/lib/auth/routes";
+import { homeAfterRegistration, ONBOARDING_PATH } from "@/lib/auth/routes";
 import { reloadAt } from "@/lib/auth/sign-out";
 import { PASSWORD_MIN_LENGTH, classifySignUp, classifySignUpError, validateAccount, type SignUpOutcome } from "@/lib/auth/sign-up";
 import { createClient } from "@/lib/supabase/client";
@@ -70,7 +69,7 @@ export function SignUpForm() {
 
     try {
       const user = await api.onboard(buildOnboardingRequest(profile));
-      reloadAt(destinationAfterSignIn({ status: "ready", user }, null) ?? "/me");
+      reloadAt(homeAfterRegistration(user.role));
       return;
     } catch (error) {
       const failure = classifyOnboardingError(error);

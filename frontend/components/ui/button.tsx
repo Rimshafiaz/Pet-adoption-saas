@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cx } from "@/lib/cx";
 
 export type ButtonVariant = "primary" | "dark" | "secondary" | "quiet" | "danger";
-export type ButtonSize = "md" | "sm" | "icon";
+export type ButtonSize = "lg" | "md" | "sm" | "icon";
 
 type StyleProps = { variant?: ButtonVariant; size?: ButtonSize };
 
@@ -23,6 +23,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
+  lg: "h-12 px-7 text-base",
   md: "h-11 px-5 text-[15px]",
   sm: "h-[34px] px-3.5 text-[13px] max-nav:h-11",
   icon: "size-11 rounded-full p-0",

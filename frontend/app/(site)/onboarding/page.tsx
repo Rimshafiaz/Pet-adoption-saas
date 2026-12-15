@@ -5,7 +5,6 @@ import { useState, type FormEvent } from "react";
 import { FormErrorList, ProfileFields } from "@/components/account/profile-fields";
 import { Button } from "@/components/ui/button";
 import { PageHeading } from "@/components/ui/states";
-import { destinationAfterSignIn } from "@/lib/account/guard";
 import {
   buildOnboardingRequest,
   classifyOnboardingError,
@@ -15,7 +14,7 @@ import {
 import { api } from "@/lib/api/client";
 import { emptyFormErrors, hasFormErrors, type FormErrors } from "@/lib/api/validation";
 import { loginHref } from "@/lib/auth/redirect";
-import { ONBOARDING_PATH } from "@/lib/auth/routes";
+import { homeAfterRegistration, ONBOARDING_PATH } from "@/lib/auth/routes";
 import { reloadAt } from "@/lib/auth/sign-out";
 import { useLogOut } from "@/lib/auth/session";
 
@@ -36,7 +35,7 @@ export default function OnboardingPage() {
     setPending(true);
     try {
       const user = await api.onboard(buildOnboardingRequest(profile));
-      reloadAt(destinationAfterSignIn({ status: "ready", user }, null) ?? "/me");
+      reloadAt(homeAfterRegistration(user.role));
       return;
     } catch (error) {
       const failure = classifyOnboardingError(error);

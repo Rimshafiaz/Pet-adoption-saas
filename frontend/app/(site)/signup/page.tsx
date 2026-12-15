@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sign up" };
 
 export default function SignUpPage() {
   return (
-    <div className="mx-auto w-full max-w-xl">
+    <div className="mx-auto w-full max-w-[40rem]">
       <PageHeading title="Create an account" />
       <SignUpForm />
       <p className="mt-6 mb-0 text-ink-2">

@@ -2,13 +2,13 @@ import { Suspense } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 
+import { SiteNav } from "./account-chrome";
 import { HeaderBar } from "./header-bar";
-import { HeaderNav } from "./header-nav";
 
 async function SignedInNav() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return <HeaderNav signedIn={Boolean(data?.claims)} />;
+  return <SiteNav signedIn={Boolean(data?.claims)} />;
 }
 
 export function SiteHeader() {
@@ -17,7 +17,7 @@ export function SiteHeader() {
       <Suspense
         fallback={
           <Suspense>
-            <HeaderNav signedIn={null} />
+            <SiteNav signedIn={null} />
           </Suspense>
         }
       >

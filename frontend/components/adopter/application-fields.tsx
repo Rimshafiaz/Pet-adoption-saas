@@ -3,8 +3,8 @@ import { ANSWER_LIMIT, GARDEN_OPTIONS, HOUSING_OPTIONS } from "@/lib/adopter/app
 import type { FormErrors } from "@/lib/api/validation";
 
 const OPTION =
-  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border-[1.5px] border-rule-input bg-paper px-3.5 font-bold hover:border-rule-input-hover has-checked:border-ink has-checked:bg-yellow-tint has-focus-visible:shadow-focus-ring has-disabled:cursor-not-allowed has-disabled:opacity-50";
-const RADIO = "size-4 shrink-0 accent-ink focus-visible:outline-none";
+  "flex min-h-12 cursor-pointer items-center gap-3 rounded-control border-[1.5px] border-rule-input bg-paper px-4 text-base font-bold hover:border-rule-input-hover has-checked:border-ink has-checked:bg-yellow-tint has-checked:shadow-lip has-focus-visible:shadow-focus-ring has-disabled:cursor-not-allowed has-disabled:opacity-50";
+const RADIO = "size-[18px] shrink-0 accent-ink focus-visible:outline-none";
 
 function Choice({
   name,
@@ -26,12 +26,12 @@ function Choice({
   const errorId = `${name}-error`;
   return (
     <fieldset
-      className="m-0 grid gap-2 border-0 p-0"
+      className="m-0 grid gap-2.5 border-0 p-0"
       aria-describedby={error ? errorId : undefined}
       aria-invalid={error ? true : undefined}
     >
-      <legend className="mb-1.5 p-0 text-sm font-bold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <legend className="mb-2.5 p-0 text-question font-bold">{legend}</legend>
+      <div className="flex flex-wrap gap-2.5">
         {options.map((option) => (
           <label key={option.value} className={OPTION}>
             <input
@@ -48,7 +48,7 @@ function Choice({
         ))}
       </div>
       {error && (
-        <p id={errorId} className="m-0 text-[13px] font-bold text-red">
+        <p id={errorId} className="m-0 text-meta font-bold text-red">
           {error}
         </p>
       )}
@@ -59,12 +59,14 @@ function Choice({
 export function ApplicationFields({ errors, disabled }: { errors: FormErrors; disabled: boolean }) {
   const e = errors.fields;
   const text = (name: string, label: string, hint: string) => (
-    <Field label={label} hint={hint} error={e[name]}>
-      {(control) => <Textarea {...control} name={name} rows={4} maxLength={ANSWER_LIMIT} disabled={disabled} />}
+    <Field label={label} hint={hint} error={e[name]} size="large">
+      {(control) => (
+        <Textarea {...control} name={name} rows={4} maxLength={ANSWER_LIMIT} disabled={disabled} className="min-h-32" />
+      )}
     </Field>
   );
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-[clamp(1.5rem,1.25rem+0.75vw,2rem)]">
       <Choice
         name="housing_type"
         legend="What kind of home do you live in?"

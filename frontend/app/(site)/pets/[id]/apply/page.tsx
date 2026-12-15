@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { ApplicationFields } from "@/components/adopter/application-fields";
 import { FormErrorList } from "@/components/account/profile-fields";
+import { BackLink } from "@/components/ui/back-link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ErrorState, LoadingState, PageHeading } from "@/components/ui/states";
 import {
@@ -28,8 +29,6 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "not-found" }
   | { kind: "ready"; pet: PetDetail; existing: AdoptionApplicationRead | null };
-
-const LINK = "font-bold underline decoration-2 underline-offset-4 hover:decoration-coral";
 
 export default function ApplyPage() {
   const { id } = useParams<{ id: string }>();
@@ -164,15 +163,13 @@ function ApplicationForm({ pet }: { pet: PetDetail }) {
   }
 
   return (
-    <div className="grid max-w-2xl gap-6 [overflow-wrap:anywhere]">
+    <div className="grid max-w-3xl gap-8 break-words">
       <div>
-        <p className="m-0">
-          <Link href={`/pets/${pet.id}`} className={`${LINK} inline-flex min-h-11 items-center text-sm`}>
-            ← Back to {pet.name}
-          </Link>
+        <p className="m-0 mb-5">
+          <BackLink href={`/pets/${pet.id}`}>Back to {pet.name}</BackLink>
         </p>
         <PageHeading title={`Apply to adopt ${pet.name}`} />
-        <p className="m-0 -mt-3 text-ink-2">
+        <p className="m-0 -mt-2 max-w-[60ch] text-lead text-ink-2">
           {breedOrSpecies(pet)}. Your answers go to the shelter, who will review your application and get in touch.
         </p>
       </div>
@@ -186,11 +183,16 @@ function ApplicationForm({ pet }: { pet: PetDetail }) {
           </p>
         </div>
       )}
-      <form id="application-form" onSubmit={submit} noValidate className="grid gap-5">
+      <form
+        id="application-form"
+        onSubmit={submit}
+        noValidate
+        className="grid gap-[clamp(1.5rem,1.25rem+0.75vw,2rem)] rounded-card bg-paper p-[clamp(1.25rem,0.75rem+2vw,2.25rem)]"
+      >
         <ApplicationFields errors={errors} disabled={pending} />
         <FormErrorList errors={errors.form} />
-        <div>
-          <Button type="submit" variant="primary" disabled={pending}>
+        <div className="border-t border-rule pt-6">
+          <Button type="submit" variant="primary" size="lg" disabled={pending}>
             {pending ? "Sending…" : "Send application"}
           </Button>
         </div>

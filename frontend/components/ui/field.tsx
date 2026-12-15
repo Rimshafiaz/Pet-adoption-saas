@@ -12,32 +12,35 @@ export function Field({
   label,
   hint,
   error,
+  size = "default",
   className,
   children,
 }: {
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  size?: "default" | "large";
   className?: string;
   children: (control: ControlProps) => ReactNode;
 }) {
+  const large = size === "large";
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={cx("grid content-start gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-bold">
+    <div className={cx("grid content-start", large ? "gap-2" : "gap-1.5", className)}>
+      <label htmlFor={id} className={large ? "text-question font-bold" : "text-sm font-bold"}>
         {label}
       </label>
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
       {hint && (
-        <p id={hintId} className="text-[13px] text-ink-2">
+        <p id={hintId} className={large ? "text-base text-ink-2" : "text-[13px] text-ink-2"}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-[13px] font-bold text-red">
+        <p id={errorId} className={large ? "text-meta font-bold text-red" : "text-[13px] font-bold text-red"}>
           {error}
         </p>
       )}

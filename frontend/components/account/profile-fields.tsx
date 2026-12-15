@@ -77,30 +77,32 @@ export function ProfileFields({
 
       {isShelter && (
         <>
-          <Field label="City" error={errors.fields["shelter.city"]}>
-            {(control) => (
-              <Input
-                {...control}
-                name="city"
-                required
-                maxLength={LIMITS.city}
-                autoComplete="address-level2"
-                disabled={disabled}
-              />
-            )}
-          </Field>
-          <Field label="Phone (optional)" error={errors.fields["shelter.phone"]}>
-            {(control) => (
-              <Input
-                {...control}
-                name="phone"
-                type="tel"
-                maxLength={LIMITS.phone}
-                autoComplete="tel"
-                disabled={disabled}
-              />
-            )}
-          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="City" error={errors.fields["shelter.city"]}>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="city"
+                  required
+                  maxLength={LIMITS.city}
+                  autoComplete="address-level2"
+                  disabled={disabled}
+                />
+              )}
+            </Field>
+            <Field label="Phone (optional)" error={errors.fields["shelter.phone"]}>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="phone"
+                  type="tel"
+                  maxLength={LIMITS.phone}
+                  autoComplete="tel"
+                  disabled={disabled}
+                />
+              )}
+            </Field>
+          </div>
           <Field label="About your shelter (optional)" error={errors.fields["shelter.description"]}>
             {(control) => (
               <Textarea {...control} name="description" maxLength={LIMITS.description} disabled={disabled} />

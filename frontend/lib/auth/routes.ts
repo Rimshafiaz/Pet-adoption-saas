@@ -41,6 +41,10 @@ export function roleHome(role: UserRole): string {
   return ROLE_HOMES[role];
 }
 
+export function homeAfterRegistration(role: UserRole): string {
+  return role === "adopter" ? "/pets" : roleHome(role);
+}
+
 export type ProxyDecision = { action: "next" } | { action: "redirect"; to: string };
 
 export function proxyDecision(input: {

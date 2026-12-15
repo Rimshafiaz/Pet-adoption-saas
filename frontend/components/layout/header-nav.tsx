@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { LogOutFailure } from "@/components/account/log-out-failure";
-import { Button, ButtonLink } from "@/components/ui/button";
 import { Count } from "@/components/ui/count";
 import { loginHref } from "@/lib/auth/redirect";
 import { useAuthSession, useLogOut } from "@/lib/auth/session";
@@ -17,6 +16,13 @@ import { HEADER_ALERTS_ID } from "./header-bar";
 export type NavLink = { href: string; label: string; exact?: boolean; count?: number; countLabel?: string };
 
 const BROWSE_LINKS: NavLink[] = [{ href: "/pets", label: "Browse pets" }];
+
+const PILL =
+  "flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-3.5 font-bold whitespace-nowrap no-underline hover:bg-ink/8 focus-visible:shadow-focus-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-[current=page]:bg-ink aria-[current=page]:text-yellow";
+const DARK_PILL = `${PILL} bg-ink text-yellow hover:bg-black`;
+
+const WIDE = { nav: "hidden wide-nav:block", actions: "hidden wide-nav:flex", menu: "wide-nav:hidden" };
+const COMPACT = { nav: "hidden nav:block", actions: "hidden nav:flex", menu: "nav:hidden" };
 
 function isCurrent(pathname: string, href: string, exact = false) {
   return pathname === href || (!exact && pathname.startsWith(`${href}/`));
@@ -41,11 +47,14 @@ export function HeaderNav({
   signedIn: serverSignedIn,
   links = BROWSE_LINKS,
   logOutTo = "/",
+  wide = false,
 }: {
   signedIn: boolean | null;
   links?: NavLink[];
   logOutTo?: string;
+  wide?: boolean;
 }) {
+  const layout = wide ? WIDE : COMPACT;
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const session = useAuthSession();
@@ -73,14 +82,14 @@ export function HeaderNav({
 
   return (
     <>
-      <nav aria-label="Main" className="hidden nav:block">
+      <nav aria-label="Main" className={layout.nav}>
         <ul className="m-0 flex list-none gap-1 p-0">
           {links.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 aria-current={isCurrent(pathname, link.href, link.exact) ? "page" : undefined}
-                className="flex items-center gap-2 rounded-full px-3.5 py-2 font-bold no-underline hover:bg-ink/8 aria-[current=page]:bg-ink aria-[current=page]:text-yellow"
+                className={PILL}
               >
                 {link.label}
                 <LinkCount link={link} />
@@ -90,47 +99,32 @@ export function HeaderNav({
         </ul>
       </nav>
 
-      <div className="ml-auto hidden items-center gap-2 nav:flex" aria-busy={signedIn === null || undefined}>
+      <div className={cx("ml-auto items-center gap-1", layout.actions)} aria-busy={signedIn === null || undefined}>
         {signedIn === true && (
           <>
-            <ButtonLink
-              href="/me"
-              variant="dark"
-              size="sm"
-              aria-current={isCurrent(pathname, "/me") ? "page" : undefined}
-            >
+            <Link href="/me" aria-current={pathname === "/me" ? "page" : undefined} className={PILL}>
               My account
-            </ButtonLink>
-            <Button variant="quiet" size="sm" onClick={logOut} disabled={pending}>
+            </Link>
+            <button type="button" onClick={logOut} disabled={pending} className={PILL}>
               {pending ? "Logging out…" : "Log out"}
-            </Button>
+            </button>
           </>
         )}
         {signedIn === false && (
           <>
-            <ButtonLink
-              href={logInHref}
-              variant="quiet"
-              size="sm"
-              aria-current={pathname === "/login" ? "page" : undefined}
-            >
+            <Link href={logInHref} aria-current={pathname === "/login" ? "page" : undefined} className={PILL}>
               Log in
-            </ButtonLink>
-            <ButtonLink
-              href="/signup"
-              variant="dark"
-              size="sm"
-              aria-current={pathname === "/signup" ? "page" : undefined}
-            >
+            </Link>
+            <Link href="/signup" aria-current={pathname === "/signup" ? "page" : undefined} className={DARK_PILL}>
               Sign up
-            </ButtonLink>
+            </Link>
           </>
         )}
       </div>
 
       {error && <HeaderLogOutFailure message={error} onRetry={logOut} onDismiss={dismiss} pending={pending} />}
 
-      <details ref={menu} className="group ml-auto nav:hidden">
+      <details ref={menu} className={cx("group ml-auto", layout.menu)}>
         <summary
           aria-label="Menu"
           className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-paper shadow-lip [&::-webkit-details-marker]:hidden"
@@ -158,7 +152,7 @@ export function HeaderNav({
             {signedIn === true && (
               <>
                 <li>
-                  <MenuLink href="/me" current={isCurrent(pathname, "/me")}>
+                  <MenuLink href="/me" current={pathname === "/me"}>
                     My account
                   </MenuLink>
                 </li>
