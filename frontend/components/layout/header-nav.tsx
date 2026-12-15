@@ -17,9 +17,10 @@ export type NavLink = { href: string; label: string; exact?: boolean; count?: nu
 
 const BROWSE_LINKS: NavLink[] = [{ href: "/pets", label: "Browse pets" }];
 
-const PILL =
-  "flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[17px] font-bold whitespace-nowrap no-underline hover:bg-ink/8 focus-visible:shadow-focus-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-[current=page]:bg-ink aria-[current=page]:text-yellow";
-const DARK_PILL = `${PILL} bg-ink text-yellow hover:bg-black`;
+const PILL_BASE =
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[17px] font-bold whitespace-nowrap no-underline focus-visible:shadow-focus-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-[current=page]:bg-ink aria-[current=page]:text-yellow";
+export const PILL = `${PILL_BASE} hover:bg-ink/8`;
+export const DARK_PILL = `${PILL_BASE} bg-ink text-yellow hover:bg-black`;
 
 const WIDE = { nav: "hidden wide-nav:block", actions: "hidden wide-nav:flex", menu: "wide-nav:hidden" };
 const COMPACT = { nav: "hidden nav:block", actions: "hidden nav:flex", menu: "nav:hidden" };

@@ -18,7 +18,7 @@ export function applyHref(petId: string): string {
   return `/pets/${encodeURIComponent(petId)}/apply`;
 }
 
-const ROLE_HOMES: Record<UserRole, string> = { adopter: "/me", shelter: "/shelter" };
+const ROLE_HOMES: Record<UserRole, string> = { adopter: "/pets", shelter: "/shelter" };
 
 export function underPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -42,7 +42,7 @@ export function roleHome(role: UserRole): string {
 }
 
 export function homeAfterRegistration(role: UserRole): string {
-  return role === "adopter" ? "/pets" : roleHome(role);
+  return roleHome(role);
 }
 
 export type ProxyDecision = { action: "next" } | { action: "redirect"; to: string };

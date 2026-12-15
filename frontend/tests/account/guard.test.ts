@@ -67,7 +67,7 @@ test("users without a profile are sent to onboarding, which they can see", () =>
 test("onboarded users leave the onboarding page for their own home", () => {
   assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/onboarding", kind: "onboarding" }), {
     action: "redirect",
-    to: "/me",
+    to: "/pets",
   });
   assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/onboarding", kind: "onboarding" }), {
     action: "redirect",
@@ -78,11 +78,11 @@ test("onboarded users leave the onboarding page for their own home", () => {
 test("the wrong role is sent to its own home; the right role and shared pages render", () => {
   assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/shelter", kind: "account" }), {
     action: "redirect",
-    to: "/me",
+    to: "/pets",
   });
   assert.deepEqual(guardDecision(ready("adopter"), { pathname: "/shelter/pets", kind: "account" }), {
     action: "redirect",
-    to: "/me",
+    to: "/pets",
   });
   assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/shelter", kind: "account" }), { action: "render" });
   assert.deepEqual(guardDecision(ready("shelter"), { pathname: "/me", kind: "account" }), { action: "render" });
@@ -97,7 +97,7 @@ test("an explicit page role overrides the path rule", () => {
 });
 
 test("after signing in, users go to a safe next page or their role's home", () => {
-  assert.equal(destinationAfterSignIn(ready("adopter"), null), "/me");
+  assert.equal(destinationAfterSignIn(ready("adopter"), null), "/pets");
   assert.equal(destinationAfterSignIn(ready("shelter"), null), "/shelter");
   assert.equal(destinationAfterSignIn(ready("adopter"), "/pets?species=dog"), "/pets?species=dog");
   assert.equal(destinationAfterSignIn(ready("shelter"), "/shelter/pets"), "/shelter/pets");
@@ -118,8 +118,8 @@ test("after signing in, unsafe, wrong-role and onboarding destinations fall back
   for (const next of ["//evil.example", "https://evil.example", "/\\evil"]) {
     assert.equal(destinationAfterSignIn(ready("shelter"), next), "/shelter", next);
   }
-  assert.equal(destinationAfterSignIn(ready("adopter"), "/shelter"), "/me");
-  assert.equal(destinationAfterSignIn(ready("adopter"), "/onboarding"), "/me");
+  assert.equal(destinationAfterSignIn(ready("adopter"), "/shelter"), "/pets");
+  assert.equal(destinationAfterSignIn(ready("adopter"), "/onboarding"), "/pets");
 });
 
 test("after signing in without a profile, users go to onboarding whatever next says", () => {

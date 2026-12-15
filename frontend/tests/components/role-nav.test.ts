@@ -31,7 +31,7 @@ test("shelters keep their own navigation with the pending count and never see ad
   const nav = navFor(user("shelter"), true, 3);
   assert.deepEqual(
     nav.links.map((link) => link.label),
-    ["Dashboard", "Pets", "Applications"],
+    ["Dashboard", "Pets", "Applications", "Browse pets"],
   );
   assert.equal(nav.links[2].count, 3);
   assert.ok(!nav.links.some((link) => link.href.startsWith("/me")));

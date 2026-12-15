@@ -41,7 +41,7 @@ test("the shelter area requires the shelter role; everything else has no role re
 });
 
 test("each role has its own home", () => {
-  assert.equal(roleHome("adopter"), "/me");
+  assert.equal(roleHome("adopter"), "/pets");
   assert.equal(roleHome("shelter"), "/shelter");
 });
 

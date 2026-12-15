@@ -26,12 +26,13 @@ export function shelterLinks(pending: number | null): NavLink[] {
     { href: "/shelter", label: "Dashboard", exact: true },
     { href: "/shelter/pets", label: "Pets" },
     { href: "/shelter/applications", label: "Applications", ...count },
+    { href: "/pets", label: "Browse pets" },
   ];
 }
 
 export function navFor(state: AccountState, signedIn: boolean | null, pending: number | null) {
   if (state.status === "ready" && state.user.role === "shelter") {
-    return { links: shelterLinks(pending), wide: false, logOutTo: "/login" };
+    return { links: shelterLinks(pending), wide: true, logOutTo: "/login" };
   }
   if (state.status === "ready") return { links: ADOPTER_LINKS, wide: true, logOutTo: "/" };
   if (signedIn && state.status === "loading") return { links: [], wide: true, logOutTo: "/" };

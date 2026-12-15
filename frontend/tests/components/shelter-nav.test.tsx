@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { shelterLinks } from "@/components/layout/account-chrome";
 import { BackLink } from "@/components/ui/back-link";
 
-test("shelter navigation lists only shelter pages, with the dashboard matched exactly", () => {
+test("shelter navigation lists the shelter pages plus Browse pets, with the dashboard matched exactly", () => {
   const links = shelterLinks(null);
   assert.deepEqual(
     links.map((link) => [link.href, link.label, Boolean(link.exact)]),
@@ -14,10 +14,11 @@ test("shelter navigation lists only shelter pages, with the dashboard matched ex
       ["/shelter", "Dashboard", true],
       ["/shelter/pets", "Pets", false],
       ["/shelter/applications", "Applications", false],
+      ["/pets", "Browse pets", false],
     ],
   );
   assert.ok(links.every((link) => link.count === undefined));
-  assert.ok(!links.some((link) => link.href === "/pets" || link.href.startsWith("/me")));
+  assert.ok(!links.some((link) => link.href.startsWith("/me")));
 });
 
 test("the pending count appears only on Applications, and only when there are pending applications", () => {
