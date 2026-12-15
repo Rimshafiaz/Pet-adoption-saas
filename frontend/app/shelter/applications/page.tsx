@@ -116,7 +116,7 @@ function ReviewFor({ status, pet, page }: { status: ApplicationStatusFilter; pet
           <span>Showing applications for {petName ?? "one pet"}</span>
           <Link
             href={applicationsHref({ status })}
-            className="inline-flex min-h-11 items-center text-sm font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral"
+            className="inline-flex min-h-11 items-center text-small font-extrabold underline decoration-2 underline-offset-4 hover:decoration-coral"
           >
             Show all pets
           </Link>
@@ -129,7 +129,7 @@ function ReviewFor({ status, pet, page }: { status: ApplicationStatusFilter; pet
           role={outcome.tone}
           className={cx(
             "m-0 mb-4 rounded-control px-4 py-3 font-bold focus-visible:shadow-focus-ring focus-visible:outline-none",
-            outcome.tone === "alert" ? "bg-red-tint text-sm text-red" : "bg-sage/40",
+            outcome.tone === "alert" ? "bg-red-tint text-small text-red" : "bg-sage/40",
           )}
         >
           {outcome.text}

@@ -32,7 +32,7 @@ export function Field({
     <div className={cx("grid content-start", large ? "gap-2.5" : "gap-1.5", className)}>
       <label
         htmlFor={id}
-        className={large ? "font-display text-question font-extrabold tracking-[-0.01em]" : "text-sm font-bold"}
+        className={large ? "font-display text-question font-extrabold tracking-[-0.01em]" : "text-small font-bold"}
       >
         {label}
       </label>
@@ -43,12 +43,12 @@ export function Field({
       )}
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
       {!large && hint && (
-        <p id={hintId} className="text-[13px] text-ink-2">
+        <p id={hintId} className="text-small text-ink-2">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className={large ? "text-meta font-bold text-red" : "text-[13px] font-bold text-red"}>
+        <p id={errorId} className={large ? "text-meta font-bold text-red" : "text-small font-bold text-red"}>
           {error}
         </p>
       )}

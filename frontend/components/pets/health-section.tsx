@@ -11,7 +11,7 @@ function SectionTitle({ id, children }: { id: string; children: string }) {
 }
 
 function OverdueBadge() {
-  return <span className="rounded-full bg-rose px-2 py-0.5 text-xs font-extrabold text-ink">Overdue</span>;
+  return <span className="rounded-full bg-rose px-2 py-0.5 text-label font-extrabold text-ink">Overdue</span>;
 }
 
 function Summary({ pet, today }: { pet: PetDetail; today: string }) {

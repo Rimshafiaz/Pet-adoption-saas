@@ -4,7 +4,7 @@ export function Count({ value, label, tone = "coral" }: { value: number; label: 
   return (
     <span
       className={cx(
-        "inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-[7px] text-xs leading-none font-extrabold text-ink",
+        "inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-[7px] text-label leading-none font-extrabold text-ink",
         tone === "coral" ? "bg-coral" : "bg-yellow",
       )}
     >

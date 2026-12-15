@@ -34,7 +34,7 @@ export default function MyApplicationsPage() {
   const [notice, setNotice] = useState<Notice>(null);
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid gap-5">
       <PageHeading title="My applications" />
       {notice ? (
         <Message notice={notice} />
@@ -62,7 +62,7 @@ export default function MyApplicationsPage() {
         </EmptyState>
       )}
       {state.kind === "ready" && state.items.length > 0 && (
-        <ul role="list" className="m-0 grid list-none gap-4 p-0">
+        <ul role="list" className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] items-start gap-5 p-0">
           {state.items.map((application) => (
             <li key={application.id}>
               <ApplicationCard
@@ -86,7 +86,7 @@ function Message({ notice }: { notice: NonNullable<Notice> }) {
       role={notice.tone}
       className={
         notice.tone === "alert"
-          ? "m-0 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red"
+          ? "m-0 rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red"
           : "m-0 rounded-control bg-sage/40 px-4 py-3 font-bold"
       }
     >
@@ -147,14 +147,14 @@ function ApplicationCard({
   }
 
   return (
-    <article aria-labelledby={titleId} className="grid gap-4 rounded-card bg-paper p-[clamp(1rem,0.75rem+1vw,1.25rem)] [overflow-wrap:anywhere]">
+    <article aria-labelledby={titleId} className="grid gap-4 rounded-card bg-paper p-[clamp(1.125rem,0.75rem+1.2vw,1.5rem)] [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="grid min-w-0 gap-1">
           <h2
             ref={headingRef}
             tabIndex={-1}
             id={titleId}
-            className="m-0 font-display text-2xl leading-tight font-extrabold break-words"
+            className="m-0 font-display text-subsection font-extrabold break-words"
           >
             {pet.status === "archived" ? (
               pet.name
@@ -167,7 +167,7 @@ function ApplicationCard({
               </Link>
             )}
           </h2>
-          <p className="m-0 text-sm text-ink-2">
+          <p className="m-0 text-small text-ink-2">
             {speciesLabel(pet.species)} · Applied {formatDate(application.created_at)}
             {decided && application.decided_at && ` · ${decided} ${formatDate(application.decided_at)}`}
           </p>
@@ -176,7 +176,7 @@ function ApplicationCard({
       </div>
       <p className="m-0 font-bold">{statusNote(application)}</p>
       <details className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-extrabold underline decoration-2 underline-offset-4">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-extrabold underline decoration-2 underline-offset-4">
           Your answers
         </summary>
         <dl className="m-0 mt-2 grid gap-3">
@@ -190,7 +190,7 @@ function ApplicationCard({
             ] as const
           ).map(([term, value]) => (
             <div key={term} className="grid gap-0.5">
-              <dt className="text-xs font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
+              <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
               <dd className="m-0 whitespace-pre-line [overflow-wrap:anywhere]">{value || "Not provided"}</dd>
             </div>
           ))}

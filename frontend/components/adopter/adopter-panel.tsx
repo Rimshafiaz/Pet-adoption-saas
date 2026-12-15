@@ -71,7 +71,7 @@ export function AdopterPanel({ petId, petName, petStatus }: { petId: string; pet
   }
   if (!adopterId) {
     return (
-      <p className="m-0 rounded-card bg-sand p-4 text-sm text-ink-2">
+      <p className="m-0 rounded-card bg-sand p-4 text-small text-ink-2">
         You’re signed in as a shelter. Only adopter accounts can apply or save pets.
       </p>
     );
@@ -182,14 +182,14 @@ function AdopterActions({ petId, petName, petStatus }: { petId: string; petName:
         </Button>
       </div>
       {application && (
-        <p className="m-0 text-sm">
+        <p className="m-0 text-small">
           <Link href="/me/applications" className={LINK}>
             View your applications
           </Link>
         </p>
       )}
       {problem && (
-        <p role="alert" className="m-0 text-sm font-bold text-red">
+        <p role="alert" className="m-0 text-small font-bold text-red">
           {problem}
         </p>
       )}

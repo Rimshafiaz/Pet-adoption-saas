@@ -37,7 +37,7 @@ export function FavouriteHeart({ petId, petName }: { petId: string; petName: str
         </svg>
       </button>
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-red-tint px-3 py-2 text-xs font-bold text-red">
+        <p role="alert" className="m-0 rounded-control bg-red-tint px-3 py-2 text-label font-bold text-red">
           {error}
         </p>
       )}

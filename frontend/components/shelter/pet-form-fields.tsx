@@ -86,9 +86,9 @@ export function PetFormFields({
         className="m-0 grid gap-1.5 border-0 p-0"
         aria-describedby={e.age_months ? "age-hint age-error" : "age-hint"}
       >
-        <legend className="mb-1.5 p-0 text-sm font-bold">Age</legend>
+        <legend className="mb-1.5 p-0 text-small font-bold">Age</legend>
         <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
-          <label className="grid gap-1 text-[13px] font-semibold text-ink-2">
+          <label className="grid gap-1 text-small font-semibold text-ink-2">
             Years
             <Input
               name="age_years"
@@ -99,7 +99,7 @@ export function PetFormFields({
               disabled={disabled}
             />
           </label>
-          <label className="grid gap-1 text-[13px] font-semibold text-ink-2">
+          <label className="grid gap-1 text-small font-semibold text-ink-2">
             Months
             <Input
               name="age_months"
@@ -111,11 +111,11 @@ export function PetFormFields({
             />
           </label>
         </div>
-        <p id="age-hint" className="m-0 text-[13px] text-ink-2">
+        <p id="age-hint" className="m-0 text-small text-ink-2">
           {ageHint}
         </p>
         {e.age_months && (
-          <p id="age-error" className="m-0 text-[13px] font-bold text-red">
+          <p id="age-error" className="m-0 text-small font-bold text-red">
             {e.age_months}
           </p>
         )}

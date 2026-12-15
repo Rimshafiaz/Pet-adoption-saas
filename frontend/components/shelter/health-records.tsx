@@ -47,7 +47,7 @@ const NOUN: Record<Kind, string> = { vaccination: "Vaccination", checkup: "Check
 const SUBHEADING = "m-0 font-display text-subsection font-extrabold tracking-[-0.02em] focus:outline-none";
 
 function OverdueBadge() {
-  return <span className="rounded-full bg-rose px-2 py-0.5 text-xs font-extrabold text-ink">Overdue</span>;
+  return <span className="rounded-full bg-rose px-2 py-0.5 text-label font-extrabold text-ink">Overdue</span>;
 }
 
 function RecordEditor({
@@ -163,7 +163,7 @@ function RecordRow({
               aria-label={`Confirm deleting this ${noun}`}
               className="flex flex-wrap items-center gap-2"
             >
-              <span className="text-sm font-bold">Delete this {noun}?</span>
+              <span className="text-small font-bold">Delete this {noun}?</span>
               <Button size="sm" variant="danger" disabled={pending} onClick={() => void remove()}>
                 {pending ? "Deleting…" : "Yes, delete"}
               </Button>
@@ -183,7 +183,7 @@ function RecordRow({
           ))}
       </div>
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red">
+        <p role="alert" className="m-0 rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red">
           {error}
         </p>
       )}
@@ -195,12 +195,12 @@ function VaccinationSummary({ record, overdue }: { record: VaccinationRead; over
   return (
     <>
       <p className="m-0 font-bold [overflow-wrap:anywhere]">{record.vaccine_name}</p>
-      <p className="m-0 text-sm text-ink-2 [overflow-wrap:anywhere]">
+      <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">
         Given {formatDate(record.administered_on)}
         {record.administered_by && <> · by {record.administered_by}</>}
       </p>
       {record.next_due_on && (
-        <p className="m-0 mt-0.5 flex flex-wrap items-center gap-2 text-sm font-semibold">
+        <p className="m-0 mt-0.5 flex flex-wrap items-center gap-2 text-small font-semibold">
           Next due {formatDate(record.next_due_on)}
           {overdue && <OverdueBadge />}
         </p>
@@ -215,12 +215,12 @@ function CheckupSummary({ record }: { record: CheckupRead }) {
   return (
     <>
       <p className="m-0 font-bold">{formatDate(record.checkup_date)}</p>
-      {details.length > 0 && <p className="m-0 text-sm text-ink-2 [overflow-wrap:anywhere]">{details.join(" · ")}</p>}
+      {details.length > 0 && <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">{details.join(" · ")}</p>}
       {record.next_checkup_date && (
-        <p className="m-0 mt-0.5 text-sm font-semibold">Next checkup {formatDate(record.next_checkup_date)}</p>
+        <p className="m-0 mt-0.5 text-small font-semibold">Next checkup {formatDate(record.next_checkup_date)}</p>
       )}
       {record.vet_notes && (
-        <p className="m-0 mt-1 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{record.vet_notes}</p>
+        <p className="m-0 mt-1 text-small whitespace-pre-line [overflow-wrap:anywhere]">{record.vet_notes}</p>
       )}
     </>
   );
@@ -387,7 +387,7 @@ export function HealthRecords({
           </span>
         </p>
         {locked && (
-          <p className="m-0 mt-1 text-sm font-semibold text-ink-2">
+          <p className="m-0 mt-1 text-small font-semibold text-ink-2">
             Health records are read-only for adopted and archived pets.
           </p>
         )}
@@ -397,7 +397,7 @@ export function HealthRecords({
           role={notice.tone}
           className={
             notice.tone === "alert"
-              ? "m-0 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red"
+              ? "m-0 rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red"
               : "m-0 rounded-control bg-sage/40 px-4 py-3 font-bold"
           }
         >

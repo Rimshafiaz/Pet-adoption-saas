@@ -56,7 +56,7 @@ export function LoginForm({ next }: { next: string | null }) {
         )}
       </Field>
       {error && (
-        <p role="alert" className="m-0 text-sm font-bold text-red">
+        <p role="alert" className="m-0 text-small font-bold text-red">
           {error}
         </p>
       )}

@@ -174,7 +174,7 @@ function ApplicationForm({ pet }: { pet: PetDetail }) {
         </p>
       </div>
       {conflict && (
-        <div role="alert" className="grid gap-2 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red">
+        <div role="alert" className="grid gap-2 rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red">
           <p className="m-0">{conflict}</p>
           <p className="m-0">
             <Link href="/me/applications" className="underline decoration-2 underline-offset-4">

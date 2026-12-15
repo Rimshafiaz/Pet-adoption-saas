@@ -100,7 +100,7 @@ export function PhotoManager({
                     className="object-cover"
                   />
                   {photo.is_primary && (
-                    <span className="absolute top-2 left-2 rounded-full bg-ink px-2.5 py-1 text-xs font-extrabold text-yellow">
+                    <span className="absolute top-2 left-2 rounded-full bg-ink px-2.5 py-1 text-label font-extrabold text-yellow">
                       Main photo
                     </span>
                   )}
@@ -180,7 +180,7 @@ export function PhotoManager({
         </div>
       )}
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red">
+        <p role="alert" className="m-0 rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red">
           {error}
         </p>
       )}

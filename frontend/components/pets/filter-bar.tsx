@@ -81,7 +81,7 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
     <details className="filter-panel mb-6 rounded-card bg-paper">
       <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-card px-4 font-extrabold">
         <span>
-          Filters{active > 0 && <span className="ml-2 rounded-full bg-yellow px-2 py-0.5 text-sm">{active}</span>}
+          Filters{active > 0 && <span className="ml-2 rounded-full bg-yellow px-2 py-0.5 text-small">{active}</span>}
         </span>
         <span aria-hidden="true" className="filter-chevron select-chevron size-5 bg-center" />
       </summary>
@@ -111,7 +111,7 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
           </div>
         ))}
         {filters.age && (
-          <p className="m-0 self-end text-sm text-ink-2">
+          <p className="m-0 self-end text-small text-ink-2">
             Pets whose age isn’t known are hidden while an age is chosen.
           </p>
         )}

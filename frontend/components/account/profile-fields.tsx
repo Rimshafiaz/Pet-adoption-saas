@@ -27,7 +27,7 @@ export function ProfileFields({
   return (
     <>
       <fieldset className="m-0 grid gap-2 border-0 p-0" aria-describedby={roleError ? "role-error" : undefined}>
-        <legend className="mb-1.5 p-0 text-sm font-bold">Account type</legend>
+        <legend className="mb-1.5 p-0 text-small font-bold">Account type</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {ROLES.map((option) => (
             <label
@@ -46,13 +46,13 @@ export function ProfileFields({
               />
               <span className="grid gap-0.5">
                 <span className="font-bold">{option.title}</span>
-                <span className="text-[13px] text-ink-2">{option.text}</span>
+                <span className="text-small text-ink-2">{option.text}</span>
               </span>
             </label>
           ))}
         </div>
         {roleError && (
-          <p id="role-error" className="m-0 text-[13px] font-bold text-red">
+          <p id="role-error" className="m-0 text-small font-bold text-red">
             {roleError}
           </p>
         )}
@@ -117,7 +117,7 @@ export function ProfileFields({
 export function FormErrorList({ errors }: { errors: string[] }) {
   if (errors.length === 0) return null;
   return (
-    <div role="alert" className="rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red">
+    <div role="alert" className="rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red">
       {errors.map((message) => (
         <p key={message} className="m-0">
           {message}

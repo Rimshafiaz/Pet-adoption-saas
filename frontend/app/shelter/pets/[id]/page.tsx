@@ -198,7 +198,7 @@ function ManagePet({ id }: { id: string }) {
             role={adoptionNotice.tone}
             className={
               adoptionNotice.tone === "alert"
-                ? "m-0 mt-4 rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red"
+                ? "m-0 mt-4 rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red"
                 : "m-0 mt-4 rounded-control bg-sage/40 px-4 py-3 font-bold"
             }
           >

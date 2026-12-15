@@ -60,7 +60,7 @@ export default function FavouritesPage() {
           role={notice.tone}
           className={
             notice.tone === "alert"
-              ? "m-0 max-w-3xl rounded-control bg-red-tint px-4 py-3 text-sm font-bold text-red"
+              ? "m-0 max-w-3xl rounded-control bg-red-tint px-4 py-3 text-small font-bold text-red"
               : "m-0 max-w-3xl rounded-control bg-sage/40 px-4 py-3 font-bold"
           }
         >
