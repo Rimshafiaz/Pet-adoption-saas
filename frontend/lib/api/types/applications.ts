@@ -6,6 +6,8 @@ export type AdoptionApplicationCreate = {
   other_pets?: string | null;
   experience?: string | null;
   message?: string | null;
+  city?: string | null;
+  contact_phone?: string | null;
 };
 
 export type ShelterDecision = {
@@ -34,6 +36,8 @@ export type AdoptionApplicationRead = {
   other_pets: string | null;
   experience: string | null;
   message: string | null;
+  city: string | null;
+  contact_phone: string | null;
   decided_at: string | null;
   created_at: string;
 };

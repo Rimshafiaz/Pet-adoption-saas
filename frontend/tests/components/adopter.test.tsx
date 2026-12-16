@@ -9,7 +9,7 @@ import { emptyFormErrors } from "@/lib/api/validation";
 const inputs = (html: string, name: string) =>
   (html.match(/<input[^>]*>/g) ?? []).filter((tag) => tag.includes(`name="${name}"`));
 
-test("application fields: required housing choice, optional garden defaulting to not specified, 2,000-character answers", () => {
+test("application fields: required housing, a required Yes/No garden, city, phone and 2,000-character answers", () => {
   const html = renderToStaticMarkup(<ApplicationFields errors={emptyFormErrors()} disabled={false} />);
   const housing = inputs(html, "housing_type");
   assert.deepEqual(
@@ -23,13 +23,20 @@ test("application fields: required housing choice, optional garden defaulting to
     [
       ["yes", false],
       ["no", false],
-      ["", true],
     ],
   );
-  assert.ok(garden.every((tag) => !tag.includes("required")));
-  for (const name of ["other_pets", "experience", "message"]) {
+  assert.ok(garden.every((tag) => tag.includes('required=""')));
+  const city = inputs(html, "city")[0] ?? "";
+  assert.match(city, /required=""/);
+  assert.match(city, /maxLength="80"/);
+  const phone = inputs(html, "contact_phone")[0] ?? "";
+  assert.match(phone, /type="tel"/);
+  assert.match(phone, /required=""/);
+  assert.match(html, /shared only with this pet.s shelter/);
+  for (const [name, required] of [["other_pets", true], ["experience", true], ["message", false]] as const) {
     const area = html.match(new RegExp(`<textarea[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
     assert.match(area, /maxLength="2000"/, name);
+    assert.equal(area.includes('required=""'), required, name);
   }
 });
 
@@ -47,5 +54,5 @@ test("application field errors are linked and marked invalid, and fields can be 
     html,
     /<textarea[^>]*aria-invalid="true"[^>]*name="message"|<textarea[^>]*name="message"[^>]*aria-invalid="true"/,
   );
-  assert.equal((html.match(/disabled=""/g) ?? []).length, 9);
+  assert.equal((html.match(/disabled=""/g) ?? []).length, 10);
 });

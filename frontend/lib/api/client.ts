@@ -3,6 +3,7 @@ import type {
   OnboardingRequest,
   PetCreate,
   PetDetail,
+  PublicPetDetail,
   PetListResponse,
   PetRead,
   PetStatus,
@@ -21,6 +22,7 @@ import type {
   VaccinationCreate,
   VaccinationRead,
   VaccinationUpdate,
+  ShelterProfileUpdate,
   UserRead,
 } from "@/lib/api/types";
 import { createClient } from "@/lib/supabase/client";
@@ -47,7 +49,7 @@ type AuthedRequest = ReturnType<typeof createAuthedRequest>;
 export function createApi(request: AuthedRequest) {
   return {
     me: () => request<UserRead>("/me"),
-    pet: (id: string) => request<PetDetail>(`/pets/${encodeURIComponent(id)}`, { cache: "no-store" }),
+    pet: (id: string) => request<PublicPetDetail>(`/pets/${encodeURIComponent(id)}`, { cache: "no-store" }),
     myApplications: () => request<AdoptionApplicationRead[]>("/me/applications", { cache: "no-store" }),
     myFavourites: () => request<PetRead[]>("/me/favourites", { cache: "no-store" }),
     myAdoptedPets: () => request<PetRead[]>("/me/adopted-pets", { cache: "no-store" }),
@@ -59,6 +61,7 @@ export function createApi(request: AuthedRequest) {
     removeFavourite: (petId: string) =>
       request<void>(`/pets/${encodeURIComponent(petId)}/favourite`, { method: "DELETE" }),
     onboard: (body: OnboardingRequest) => request<UserRead>("/onboarding", { method: "POST", body }),
+    updateShelterProfile: (body: ShelterProfileUpdate) => request<UserRead>("/me/shelter", { method: "PUT", body }),
     addVaccination: (petId: string, body: VaccinationCreate) =>
       request<VaccinationRead>(`/pets/${encodeURIComponent(petId)}/vaccinations`, { method: "POST", body }),
     updateVaccination: (petId: string, id: string, body: VaccinationUpdate) =>

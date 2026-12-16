@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 
-import { Field, Textarea } from "@/components/ui/field";
-import { ANSWER_LIMIT, GARDEN_OPTIONS, HOUSING_OPTIONS } from "@/lib/adopter/applications";
+import { Field, Input, Textarea } from "@/components/ui/field";
+import { PHONE_HINT } from "@/lib/account/shelter-profile";
+import {
+  ANSWER_LIMIT,
+  CITY_LIMIT,
+  GARDEN_OPTIONS,
+  HOUSING_OPTIONS,
+  PHONE_LIMIT,
+} from "@/lib/adopter/applications";
 import type { FormErrors } from "@/lib/api/validation";
 
 const OPTION =
@@ -68,10 +75,18 @@ function optional(text: string) {
 
 export function ApplicationFields({ errors, disabled }: { errors: FormErrors; disabled: boolean }) {
   const e = errors.fields;
-  const text = (name: string, label: string, hint: string, className?: string) => (
-    <Field label={optional(label)} hint={hint} error={e[name]} size="large" className={className}>
+  const text = (name: string, label: ReactNode, hint: string, required: boolean, className?: string) => (
+    <Field label={label} hint={hint} error={e[name]} size="large" className={className}>
       {(control) => (
-        <Textarea {...control} name={name} rows={4} maxLength={ANSWER_LIMIT} disabled={disabled} className="min-h-32" />
+        <Textarea
+          {...control}
+          name={name}
+          rows={4}
+          maxLength={ANSWER_LIMIT}
+          required={required}
+          disabled={disabled}
+          className="min-h-32"
+        />
       )}
     </Field>
   );
@@ -87,15 +102,43 @@ export function ApplicationFields({ errors, disabled }: { errors: FormErrors; di
       />
       <Choice
         name="has_garden"
-        legend={optional("Do you have a garden?")}
+        legend="Do you have a garden?"
         options={GARDEN_OPTIONS}
         error={e.has_garden}
         disabled={disabled}
-        defaultValue=""
+        required
       />
-      {text("other_pets", "Other pets", "Tell the shelter about any pets you already have.")}
-      {text("experience", "Experience", "Have you cared for a pet like this before?")}
-      {text("message", "Message to the shelter", "Anything else the shelter should know.", "lg:col-span-2")}
+      <Field label="Your city" error={e.city} size="large">
+        {(control) => (
+          <Input
+            {...control}
+            name="city"
+            required
+            maxLength={CITY_LIMIT}
+            autoComplete="address-level2"
+            disabled={disabled}
+          />
+        )}
+      </Field>
+      <Field label="Contact phone" hint={PHONE_HINT} error={e.contact_phone} size="large">
+        {(control) => (
+          <Input
+            {...control}
+            name="contact_phone"
+            type="tel"
+            required
+            maxLength={PHONE_LIMIT}
+            autoComplete="tel"
+            disabled={disabled}
+          />
+        )}
+      </Field>
+      <p className="m-0 -mt-3 text-meta text-ink-2 lg:col-span-2">
+        Your city and phone number are shared only with this pet&rsquo;s shelter, so they can arrange a visit.
+      </p>
+      {text("other_pets", "Other pets", "Tell the shelter about any pets you already have, or write “None”.", true)}
+      {text("experience", "Experience", "Have you cared for a pet like this before?", true)}
+      {text("message", optional("Message to the shelter"), "Anything else the shelter should know.", false, "lg:col-span-2")}
     </div>
   );
 }

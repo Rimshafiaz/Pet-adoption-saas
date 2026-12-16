@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { AttentionList } from "@/components/shelter/dashboard/attention-list";
@@ -8,6 +9,7 @@ import { StatGroup } from "@/components/shelter/dashboard/stat-group";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState, PageHeading } from "@/components/ui/states";
 import { useReadyUser } from "@/lib/account/account-context";
+import { shelterProfileIncomplete } from "@/lib/account/shelter-profile";
 import { api } from "@/lib/api/client";
 import type { ShelterDashboard } from "@/lib/api/types";
 import { loginHref } from "@/lib/auth/redirect";
@@ -57,6 +59,16 @@ export default function ShelterDashboardPage() {
           Add pet
         </ButtonLink>
       </PageHeading>
+      {shelterProfileIncomplete(user.shelter) && (
+        <p className="m-0 mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-yellow-tint px-4 py-3 text-small text-ink">
+          <span>
+            <strong>Complete your shelter details.</strong> Adopters need your address, phone and email to reach you.
+          </span>
+          <Link href="/me" className="font-bold text-ink underline underline-offset-2">
+            Add details
+          </Link>
+        </p>
+      )}
       {state.kind === "loading" && <LoadingState label="Loading your dashboard…" />}
       {state.kind === "error" && (
         <ErrorState

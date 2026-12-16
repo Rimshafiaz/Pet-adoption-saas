@@ -10,6 +10,7 @@ import { StatusPill, statusLabel } from "@/components/ui/status-pill";
 import { DECISION_LABEL, gardenLabel, housingLabel } from "@/lib/adopter/applications";
 import { api } from "@/lib/api/client";
 import type { ShelterAdoptionApplicationRead } from "@/lib/api/types";
+import { telHref } from "@/lib/account/shelter-profile";
 import { loginHref } from "@/lib/auth/redirect";
 import { reloadAt } from "@/lib/auth/sign-out";
 import { formatDate } from "@/lib/pets/format";
@@ -123,6 +124,7 @@ export function ApplicationCard({
 
   const answers: [string, string | null][] = [
     ["Home", housingLabel(application.housing_type)],
+    ["City", application.city],
     ["Garden", gardenLabel(application.has_garden)],
     ["Other pets", application.other_pets],
     ["Experience", application.experience],
@@ -162,17 +164,24 @@ export function ApplicationCard({
           Answers and contact
         </summary>
         <div className="mt-2 grid gap-4">
-          <p className="m-0">
-            <span className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">Contact </span>
+          <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">Contact</span>
             <a href={`mailto:${applicant.email}`} className={`${LINK} font-bold [overflow-wrap:anywhere] max-nav:inline-block max-nav:py-2`}>
               {applicant.email}
             </a>
+            {application.contact_phone ? (
+              <a href={telHref(application.contact_phone)} className={`${LINK} font-bold max-nav:inline-block max-nav:py-2`}>
+                {application.contact_phone}
+              </a>
+            ) : (
+              <span className="text-ink-2">Phone not given</span>
+            )}
           </p>
           <dl className="m-0 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {answers.map(([term, value]) => (
               <div key={term} className="grid min-w-0 gap-0.5">
                 <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
-                <dd className="m-0 whitespace-pre-line">{value || "Not provided"}</dd>
+                <dd className="m-0 whitespace-pre-line">{value || "Not given"}</dd>
               </div>
             ))}
           </dl>

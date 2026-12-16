@@ -136,6 +136,34 @@ test("retry reloads /me for the signed-in user, and ignores the superseded reque
   assert.deepEqual(t.loader.getState(), { status: "ready", user: person("u1") });
 });
 
+test("a saved profile replaces the account without reloading, and beats an older /me", async () => {
+  const t = setup();
+  t.loader.session(signedIn("u1"));
+  t.requests[0].resolve(person("u1"));
+  await flush();
+  t.loader.retry();
+  const saved = { ...person("u1"), display_name: "Renamed" };
+  t.loader.replace(saved);
+  assert.deepEqual(t.loader.getState(), { status: "ready", user: saved });
+  t.requests[1].resolve(person("u1"));
+  await flush();
+  assert.deepEqual(t.loader.getState(), { status: "ready", user: saved });
+});
+
+test("replace is ignored for another user or when the account isn't ready", async () => {
+  const t = setup();
+  t.loader.replace(person("u1"));
+  assert.deepEqual(t.loader.getState(), { status: "loading" });
+  t.loader.session(signedIn("u1"));
+  t.requests[0].resolve(person("u1"));
+  await flush();
+  t.loader.replace(person("u2"));
+  assert.deepEqual(t.loader.getState(), { status: "ready", user: person("u1") });
+  t.loader.session(SIGNED_OUT);
+  t.loader.replace(person("u1"));
+  assert.deepEqual(t.loader.getState(), { status: "signed-out" });
+});
+
 test("retry does nothing when nobody is signed in", () => {
   const t = setup();
   t.loader.retry();

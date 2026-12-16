@@ -1,6 +1,7 @@
 import type { PetSex, PetSize, PetStatus, SpayNeuterStatus, Species } from "./enums";
 import type { CheckupRead, VaccinationRead } from "./health";
 import type { PhotoRead } from "./photos";
+import type { PublicShelterRead } from "./users";
 
 export type PetCreate = {
   name: string;
@@ -53,6 +54,10 @@ export type PetDetail = PetRead & {
   health_checkups: CheckupRead[];
   last_checkup_date: string | null;
   next_checkup_date: string | null;
+};
+
+export type PublicPetDetail = PetDetail & {
+  shelter: PublicShelterRead;
 };
 
 export type PetListResponse = {

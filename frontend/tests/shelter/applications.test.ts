@@ -31,6 +31,8 @@ const application = (status: ApplicationStatus, petStatus: PetStatus, notes: str
     other_pets: null,
     experience: null,
     message: null,
+    city: null,
+    contact_phone: null,
     decided_at: status === "pending" ? null : "2026-12-10T10:00:00Z",
     created_at: "2026-12-09T10:00:00Z",
     applicant: { id: "u1", display_name: "Amna", email: "amna@example.com" },

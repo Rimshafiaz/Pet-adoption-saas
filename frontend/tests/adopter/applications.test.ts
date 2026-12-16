@@ -12,6 +12,7 @@ import {
   statusNote,
   validateApplication,
   withdrawWarning,
+  type ApplicationValues,
 } from "@/lib/adopter/applications";
 import { ApiError } from "@/lib/api/request";
 import type { AdoptionApplicationRead, ApplicationStatus, PetStatus } from "@/lib/api/types";
@@ -29,6 +30,8 @@ const application = (
   other_pets: null,
   experience: null,
   message: null,
+  city: null,
+  contact_phone: null,
   decided_at: status === "pending" ? null : "2026-12-10T10:00:00Z",
   created_at: "2026-12-09T10:00:00Z",
 });
@@ -39,6 +42,16 @@ const form = (entries: Record<string, string>) => {
   return data;
 };
 
+const VALID: ApplicationValues = {
+  housingType: "house",
+  hasGarden: "no",
+  city: "Lahore",
+  contactPhone: "0300 1234567",
+  otherPets: "None",
+  experience: "Grew up with dogs",
+  message: "",
+};
+
 test("form values are read by API field name, with missing fields empty", () => {
   assert.deepEqual(applicationValuesFrom(form({ housing_type: "flat" })), {
     ...EMPTY_APPLICATION,
@@ -46,48 +59,99 @@ test("form values are read by API field name, with missing fields empty", () => 
   });
   assert.deepEqual(
     applicationValuesFrom(
-      form({ housing_type: "house", has_garden: "yes", other_pets: "a", experience: "b", message: "c" }),
+      form({
+        housing_type: "house",
+        has_garden: "yes",
+        city: "Lahore",
+        contact_phone: "0300 1234567",
+        other_pets: "a",
+        experience: "b",
+        message: "c",
+      }),
     ),
-    { housingType: "house", hasGarden: "yes", otherPets: "a", experience: "b", message: "c" },
+    {
+      housingType: "house",
+      hasGarden: "yes",
+      city: "Lahore",
+      contactPhone: "0300 1234567",
+      otherPets: "a",
+      experience: "b",
+      message: "c",
+    },
   );
 });
 
-test("housing is required and must be a known type; garden must be yes, no or not specified", () => {
-  assert.equal(validateApplication(EMPTY_APPLICATION).fields.housing_type, "Choose your type of home");
-  assert.equal(
-    validateApplication({ ...EMPTY_APPLICATION, housingType: "castle" }).fields.housing_type,
-    "Choose your type of home",
-  );
+test("a complete application passes; only the message is optional", () => {
+  assert.deepEqual(validateApplication(VALID).fields, {});
+  assert.deepEqual(Object.keys(validateApplication(EMPTY_APPLICATION).fields).sort(), [
+    "city",
+    "contact_phone",
+    "experience",
+    "has_garden",
+    "housing_type",
+    "other_pets",
+  ]);
+  assert.deepEqual(validateApplication({ ...VALID, otherPets: "  ", experience: " " }).fields, {
+    other_pets: "This field is required",
+    experience: "This field is required",
+  });
+});
+
+test("housing must be a known type and the garden question is a required Yes or No", () => {
+  assert.equal(validateApplication({ ...VALID, housingType: "castle" }).fields.housing_type, "Choose your type of home");
   for (const housingType of ["house", "apartment", "other"]) {
-    assert.deepEqual(validateApplication({ ...EMPTY_APPLICATION, housingType }).fields, {}, housingType);
+    assert.deepEqual(validateApplication({ ...VALID, housingType }).fields, {}, housingType);
   }
-  assert.equal(
-    validateApplication({ ...EMPTY_APPLICATION, housingType: "house", hasGarden: "maybe" }).fields.has_garden,
-    "Choose an option",
-  );
+  for (const hasGarden of ["", "maybe"]) {
+    assert.equal(validateApplication({ ...VALID, hasGarden }).fields.has_garden, "Choose Yes or No", hasGarden);
+  }
+});
+
+test("city and contact phone follow the API's limits and phone format", () => {
+  assert.match(validateApplication({ ...VALID, city: "x".repeat(81) }).fields.city, /80 characters/);
+  assert.deepEqual(validateApplication({ ...VALID, city: "x".repeat(80) }).fields, {});
+  for (const contactPhone of ["call me", "123", "0300 123456-"]) {
+    assert.match(validateApplication({ ...VALID, contactPhone }).fields.contact_phone, /valid phone number/, contactPhone);
+  }
+  assert.match(validateApplication({ ...VALID, contactPhone: " " }).fields.contact_phone, /Enter a phone number/);
 });
 
 test("answers are limited to 2,000 characters after trimming, like the API", () => {
-  const base = { ...EMPTY_APPLICATION, housingType: "house" };
   const at = "x".repeat(2000);
-  assert.deepEqual(validateApplication({ ...base, otherPets: `  ${at}  `, experience: at, message: at }).fields, {});
-  const over = validateApplication({ ...base, otherPets: `${at}x`, experience: `${at}x`, message: `${at}x` }).fields;
+  assert.deepEqual(validateApplication({ ...VALID, otherPets: `  ${at}  `, experience: at, message: at }).fields, {});
+  const over = validateApplication({ ...VALID, otherPets: `${at}x`, experience: `${at}x`, message: `${at}x` }).fields;
   assert.deepEqual(Object.keys(over).sort(), ["experience", "message", "other_pets"]);
 });
 
-test("the request body trims answers, sends empty answers as null and maps the garden choice", () => {
+test("the request body trims answers, sends an empty message as null and maps the garden choice", () => {
   assert.deepEqual(
     buildApplication({
       housingType: "apartment",
-      hasGarden: "",
-      otherPets: "  ",
+      hasGarden: "no",
+      city: " Lahore ",
+      contactPhone: " 0300 1234567 ",
+      otherPets: " None ",
       experience: " Two cats ",
-      message: "",
+      message: "  ",
     }),
-    { housing_type: "apartment", has_garden: null, other_pets: null, experience: "Two cats", message: null },
+    {
+      housing_type: "apartment",
+      has_garden: false,
+      city: "Lahore",
+      contact_phone: "0300 1234567",
+      other_pets: "None",
+      experience: "Two cats",
+      message: null,
+    },
   );
-  assert.equal(buildApplication({ ...EMPTY_APPLICATION, housingType: "house", hasGarden: "yes" }).has_garden, true);
-  assert.equal(buildApplication({ ...EMPTY_APPLICATION, housingType: "house", hasGarden: "no" }).has_garden, false);
+  assert.equal(buildApplication({ ...VALID, hasGarden: "yes" }).has_garden, true);
+});
+
+test("server errors on the new contact fields are shown on those fields", () => {
+  const invalid = adopterFailure(
+    new ApiError(422, [{ type: "string_pattern_mismatch", loc: ["body", "contact_phone"], msg: "bad" }]),
+  );
+  assert.ok(invalid.kind === "invalid" && invalid.errors.fields.contact_phone);
 });
 
 test("failures are classified: field 422s, 409 conflicts, 404, auth and plain messages", () => {
@@ -145,5 +209,5 @@ test("status notes describe each stage, including a completed adoption", () => {
   assert.match(statusNote(application("approved", "adopted")), /Adoption complete/);
   assert.match(statusNote(application("rejected")), /didn’t go ahead/);
   assert.match(statusNote(application("withdrawn")), /withdrew/);
-  assert.deepEqual([gardenLabel(null), gardenLabel(true), gardenLabel(false)], ["Not specified", "Yes", "No"]);
+  assert.deepEqual([gardenLabel(null), gardenLabel(true), gardenLabel(false)], ["Not given", "Yes", "No"]);
 });

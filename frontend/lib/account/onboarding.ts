@@ -2,8 +2,9 @@ import { isUnauthenticated } from "@/lib/api/auth-errors";
 import { ApiError } from "@/lib/api/request";
 import type { OnboardingRequest, ShelterProfileIn, UserRole } from "@/lib/api/types";
 import { emptyFormErrors, validationErrors, type FormErrors } from "@/lib/api/validation";
+import { SHELTER_LIMITS, validateShelterContact } from "@/lib/account/shelter-profile";
 
-export const LIMITS = { displayName: 120, city: 80, phone: 30, description: 2000 } as const;
+export const LIMITS = SHELTER_LIMITS;
 
 export const ALREADY_ONBOARDED = "User is already onboarded";
 export const EMAIL_ALREADY_REGISTERED = "Email address is already registered";
@@ -12,7 +13,9 @@ export type OnboardingForm = {
   role: string;
   displayName: string;
   city: string;
+  address: string;
   phone: string;
+  contactEmail: string;
   description: string;
 };
 
@@ -25,7 +28,9 @@ export function onboardingFormFrom(data: FormData): OnboardingForm {
     role: text("role"),
     displayName: text("display_name"),
     city: text("city"),
+    address: text("address"),
     phone: text("phone"),
+    contactEmail: text("contact_email"),
     description: text("description"),
   };
 }
@@ -46,12 +51,7 @@ export function validateOnboardingForm(form: OnboardingForm): FormErrors {
   if (!isRole(form.role)) errors.fields.role = "Choose an account type";
   required("display_name", form.displayName);
   max("display_name", form.displayName, LIMITS.displayName);
-  if (form.role === "shelter") {
-    required("shelter.city", form.city);
-    max("shelter.city", form.city, LIMITS.city);
-    max("shelter.phone", form.phone, LIMITS.phone);
-    max("shelter.description", form.description, LIMITS.description);
-  }
+  if (form.role === "shelter") validateShelterContact(errors, form, "shelter.");
   return errors;
 }
 
@@ -60,10 +60,13 @@ export function buildOnboardingRequest(form: OnboardingForm): OnboardingRequest 
   const displayName = form.displayName.trim();
   if (form.role === "adopter") return { display_name: displayName, role: "adopter" };
 
-  const shelter: ShelterProfileIn = { city: form.city.trim() };
-  const phone = form.phone.trim();
+  const shelter: ShelterProfileIn = {
+    city: form.city.trim(),
+    address: form.address.trim(),
+    phone: form.phone.trim(),
+    contact_email: form.contactEmail.trim(),
+  };
   const description = form.description.trim();
-  if (phone) shelter.phone = phone;
   if (description) shelter.description = description;
   return { display_name: displayName, role: "shelter", shelter };
 }

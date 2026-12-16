@@ -79,6 +79,8 @@ test("recent applications show status, pet, applicant and date, linking to that 
     other_pets: null,
     experience: null,
     message: null,
+    city: null,
+    contact_phone: null,
     decided_at: null,
     created_at: "2026-12-09T10:00:00Z",
     applicant: { id: "u1", display_name: "Amna Rafiq", email: "amna@example.com" },

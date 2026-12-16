@@ -33,14 +33,15 @@ test("without the shelter role, only the person's name is asked for", () => {
   }
 });
 
-test("the shelter role asks for the shelter's name, a required city and optional phone and description", () => {
+test("the shelter role asks for the shelter's name and required public contact details", () => {
   const html = render({ defaultRole: "shelter" });
   assert.match(html, />Shelter name</);
   assert.match(tag(html, "role", "shelter"), /\schecked=""/);
-  assert.match(tag(html, "city"), /required=""/);
-  assert.doesNotMatch(tag(html, "phone"), /required=""/);
+  for (const name of ["city", "address", "phone", "contact_email"]) assert.match(tag(html, name), /required=""/);
   assert.doesNotMatch(tag(html, "description"), /required=""/);
-  assert.match(html, /Phone \(optional\)/);
+  assert.match(html, /Shown publicly:/);
+  assert.match(html, /not your sign-in email/);
+  assert.match(tag(html, "contact_email"), /type="email"/);
   assert.match(tag(html, "display_name"), new RegExp(`maxLength="${LIMITS.displayName}"`));
   assert.match(tag(html, "city"), new RegExp(`maxLength="${LIMITS.city}"`));
   assert.match(tag(html, "phone"), /type="tel"/);
@@ -59,7 +60,7 @@ test("field errors from the backend's keys are shown on their fields and linked 
 
 test("all fields can be disabled while a request is in flight", () => {
   const html = render({ defaultRole: "shelter", disabled: true });
-  assert.equal((html.match(/disabled=""/g) ?? []).length, 6);
+  assert.equal((html.match(/disabled=""/g) ?? []).length, 8);
 });
 
 test("form-level errors are announced as one alert, and nothing renders without errors", () => {

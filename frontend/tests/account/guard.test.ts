@@ -11,7 +11,7 @@ const user = (role: UserRole): UserRead => ({
   display_name: "Person",
   role,
   created_at: "2026-12-13T00:00:00Z",
-  shelter: role === "shelter" ? { city: "Lahore", phone: null, description: null } : null,
+  shelter: role === "shelter" ? { city: "Lahore", address: null, phone: null, contact_email: null, description: null } : null,
 });
 const ready = (role: UserRole): AccountState => ({ status: "ready", user: user(role) });
 

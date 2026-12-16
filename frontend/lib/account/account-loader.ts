@@ -43,6 +43,11 @@ export function createAccountLoader(deps: {
       loadedFor = snapshot.userId;
       load();
     },
+    replace(user: UserRead) {
+      if (disposed || loadedFor !== user.id) return;
+      generation++;
+      set({ status: "ready", user });
+    },
     retry() {
       if (!disposed && typeof loadedFor === "string") load();
     },

@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { LIMITS } from "@/lib/account/onboarding";
+import { PHONE_HINT, SHELTER_LIMITS } from "@/lib/account/shelter-profile";
+import type { ShelterRead } from "@/lib/api/types";
 import type { FormErrors } from "@/lib/api/validation";
 
 const ROLES = [
@@ -75,41 +77,7 @@ export function ProfileFields({
         )}
       </Field>
 
-      {isShelter && (
-        <>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="City" error={errors.fields["shelter.city"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="city"
-                  required
-                  maxLength={LIMITS.city}
-                  autoComplete="address-level2"
-                  disabled={disabled}
-                />
-              )}
-            </Field>
-            <Field label="Phone (optional)" error={errors.fields["shelter.phone"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="phone"
-                  type="tel"
-                  maxLength={LIMITS.phone}
-                  autoComplete="tel"
-                  disabled={disabled}
-                />
-              )}
-            </Field>
-          </div>
-          <Field label="About your shelter (optional)" error={errors.fields["shelter.description"]}>
-            {(control) => (
-              <Textarea {...control} name="description" maxLength={LIMITS.description} disabled={disabled} />
-            )}
-          </Field>
-        </>
-      )}
+      {isShelter && <ShelterContactFields errors={errors} disabled={disabled} prefix="shelter." />}
     </>
   );
 }
@@ -124,5 +92,94 @@ export function FormErrorList({ errors }: { errors: string[] }) {
         </p>
       ))}
     </div>
+  );
+}
+
+export function ShelterContactFields({
+  errors,
+  disabled = false,
+  prefix = "",
+  defaults,
+}: {
+  errors: FormErrors;
+  disabled?: boolean;
+  prefix?: string;
+  defaults?: ShelterRead | null;
+}) {
+  const error = (key: string) => errors.fields[prefix + key];
+  return (
+    <>
+      <p className="m-0 rounded-control bg-sand px-4 py-3 text-small text-ink">
+        <strong>Shown publicly:</strong> your shelter name, city, address, contact phone and contact email appear on
+        every pet you list, so adopters can reach you. Use a shelter phone and email, not your sign-in email.
+      </p>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="City" error={error("city")}>
+          {(control) => (
+            <Input
+              {...control}
+              name="city"
+              required
+              maxLength={SHELTER_LIMITS.city}
+              autoComplete="address-level2"
+              defaultValue={defaults?.city ?? ""}
+              disabled={disabled}
+            />
+          )}
+        </Field>
+        <Field label="Contact phone" hint={PHONE_HINT} error={error("phone")}>
+          {(control) => (
+            <Input
+              {...control}
+              name="phone"
+              type="tel"
+              required
+              maxLength={SHELTER_LIMITS.phone}
+              autoComplete="tel"
+              defaultValue={defaults?.phone ?? ""}
+              disabled={disabled}
+            />
+          )}
+        </Field>
+      </div>
+      <Field label="Street address" error={error("address")}>
+        {(control) => (
+          <Input
+            {...control}
+            name="address"
+            required
+            maxLength={SHELTER_LIMITS.address}
+            autoComplete="street-address"
+            defaultValue={defaults?.address ?? ""}
+            disabled={disabled}
+          />
+        )}
+      </Field>
+      <Field label="Contact email" error={error("contact_email")}>
+        {(control) => (
+          <Input
+            {...control}
+            name="contact_email"
+            type="email"
+            required
+            maxLength={SHELTER_LIMITS.contactEmail}
+            autoComplete="off"
+            defaultValue={defaults?.contact_email ?? ""}
+            disabled={disabled}
+          />
+        )}
+      </Field>
+      <Field label="About your shelter (optional)" error={error("description")}>
+        {(control) => (
+          <Textarea
+            {...control}
+            name="description"
+            maxLength={SHELTER_LIMITS.description}
+            defaultValue={defaults?.description ?? ""}
+            disabled={disabled}
+          />
+        )}
+      </Field>
+    </>
   );
 }

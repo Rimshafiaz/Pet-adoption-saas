@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AdopterPanel } from "@/components/adopter/adopter-panel";
 import { HealthSection } from "@/components/pets/health-section";
+import { ShelterContact } from "@/components/pets/shelter-contact";
 import { petPhotoAlt } from "@/components/pets/pet-card";
 import { PetGallery } from "@/components/pets/pet-gallery";
 import { PetDetailSkeleton } from "@/components/pets/skeletons";
@@ -72,6 +73,7 @@ async function PetDetailView({ params, searchParams }: PageProps<"/pets/[id]">) 
         </div>
       </div>
       <HealthSection pet={pet} today={todayUtc(now)} />
+      <ShelterContact shelter={pet.shelter} petName={pet.name} />
     </div>
   );
 }

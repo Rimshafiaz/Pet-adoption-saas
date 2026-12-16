@@ -16,6 +16,8 @@ const application = (status: ApplicationStatus, petStatus: PetStatus, notes: str
     other_pets: "One cat",
     experience: null,
     message: "Hello",
+    city: "Lahore",
+    contact_phone: "0300 1234567",
     decided_at: status === "pending" ? null : "2026-12-10T10:00:00Z",
     created_at: "2026-12-09T10:00:00Z",
     applicant: { id: "u1", display_name: "Amna Rafiq", email: "amna@example.com" },
@@ -32,7 +34,9 @@ test("a pending application for an available pet offers approve and reject, with
   assert.match(html, /href="mailto:amna@example.com"/);
   assert.match(html, /Apartment/);
   assert.match(html, /One cat/);
-  assert.match(html, /Not provided/);
+  assert.match(html, /Not given/);
+  assert.match(html, /href="tel:03001234567"/);
+  assert.match(html, /Lahore/);
   assert.match(html, /Your notes \(private\)/);
   assert.match(html, /Called on Tuesday/);
   assert.match(html, /href="\/shelter\/pets\/p1"/);

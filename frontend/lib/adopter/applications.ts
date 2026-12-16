@@ -6,9 +6,12 @@ import type {
   HousingType,
 } from "@/lib/api/types";
 import { emptyFormErrors, validationErrors, type FormErrors } from "@/lib/api/validation";
+import { PHONE_HINT, SHELTER_LIMITS, validPhone } from "@/lib/account/shelter-profile";
 import { classifyRequestError } from "@/lib/shelter/requests";
 
 export const ANSWER_LIMIT = 2000;
+export const CITY_LIMIT = SHELTER_LIMITS.city;
+export const PHONE_LIMIT = SHELTER_LIMITS.phone;
 
 export const HOUSING_OPTIONS: { value: HousingType; label: string }[] = [
   { value: "house", label: "House" },
@@ -19,12 +22,13 @@ export const HOUSING_OPTIONS: { value: HousingType; label: string }[] = [
 export const GARDEN_OPTIONS = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "No" },
-  { value: "", label: "Not specified" },
 ] as const;
 
 export type ApplicationValues = {
   housingType: string;
   hasGarden: string;
+  city: string;
+  contactPhone: string;
   otherPets: string;
   experience: string;
   message: string;
@@ -33,6 +37,8 @@ export type ApplicationValues = {
 export const EMPTY_APPLICATION: ApplicationValues = {
   housingType: "",
   hasGarden: "",
+  city: "",
+  contactPhone: "",
   otherPets: "",
   experience: "",
   message: "",
@@ -49,6 +55,8 @@ export function applicationValuesFrom(form: FormData): ApplicationValues {
   return {
     housingType: text(form, "housing_type"),
     hasGarden: text(form, "has_garden"),
+    city: text(form, "city"),
+    contactPhone: text(form, "contact_phone"),
     otherPets: text(form, "other_pets"),
     experience: text(form, "experience"),
     message: text(form, "message"),
@@ -60,7 +68,18 @@ export function validateApplication(values: ApplicationValues): FormErrors {
   if (!HOUSING_OPTIONS.some((option) => option.value === values.housingType)) {
     errors.fields.housing_type = "Choose your type of home";
   }
-  if (!["", "yes", "no"].includes(values.hasGarden)) errors.fields.has_garden = "Choose an option";
+  if (!["yes", "no"].includes(values.hasGarden)) errors.fields.has_garden = "Choose Yes or No";
+  const city = values.city.trim();
+  if (city === "") errors.fields.city = "Enter the city you live in";
+  else if (city.length > CITY_LIMIT) errors.fields.city = `Use ${CITY_LIMIT} characters or fewer`;
+  if (values.contactPhone.trim() === "") errors.fields.contact_phone = "Enter a phone number the shelter can call";
+  else if (!validPhone(values.contactPhone)) errors.fields.contact_phone = `Enter a valid phone number. ${PHONE_HINT}`;
+  for (const [key, value] of [
+    ["other_pets", values.otherPets],
+    ["experience", values.experience],
+  ] as const) {
+    if (value.trim() === "") errors.fields[key] = "This field is required";
+  }
   for (const [key, value] of [
     ["other_pets", values.otherPets],
     ["experience", values.experience],
@@ -74,14 +93,16 @@ export function validateApplication(values: ApplicationValues): FormErrors {
 export function buildApplication(values: ApplicationValues): AdoptionApplicationCreate {
   return {
     housing_type: values.housingType as HousingType,
-    has_garden: values.hasGarden === "" ? null : values.hasGarden === "yes",
-    other_pets: optional(values.otherPets),
-    experience: optional(values.experience),
+    has_garden: values.hasGarden === "yes",
+    city: values.city.trim(),
+    contact_phone: values.contactPhone.trim(),
+    other_pets: values.otherPets.trim(),
+    experience: values.experience.trim(),
     message: optional(values.message),
   };
 }
 
-const FORM_FIELDS = ["housing_type", "has_garden", "other_pets", "experience", "message"] as const;
+const FORM_FIELDS = ["housing_type", "has_garden", "city", "contact_phone", "other_pets", "experience", "message"] as const;
 
 export type AdopterFailure =
   | { kind: "invalid"; errors: FormErrors }
@@ -145,5 +166,5 @@ export function housingLabel(value: HousingType): string {
 }
 
 export function gardenLabel(value: boolean | null): string {
-  return value === null ? "Not specified" : value ? "Yes" : "No";
+  return value === null ? "Not given" : value ? "Yes" : "No";
 }

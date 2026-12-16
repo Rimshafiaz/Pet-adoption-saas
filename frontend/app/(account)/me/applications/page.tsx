@@ -184,6 +184,8 @@ function ApplicationCard({
             [
               ["Home", housingLabel(application.housing_type)],
               ["Garden", gardenLabel(application.has_garden)],
+              ["City", application.city],
+              ["Contact phone", application.contact_phone],
               ["Other pets", application.other_pets],
               ["Experience", application.experience],
               ["Message", application.message],
@@ -191,7 +193,7 @@ function ApplicationCard({
           ).map(([term, value]) => (
             <div key={term} className="grid gap-0.5">
               <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
-              <dd className="m-0 whitespace-pre-line [overflow-wrap:anywhere]">{value || "Not provided"}</dd>
+              <dd className="m-0 whitespace-pre-line [overflow-wrap:anywhere]">{value || "Not given"}</dd>
             </div>
           ))}
         </dl>

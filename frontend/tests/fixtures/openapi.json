@@ -4,6 +4,33 @@
       "AdoptionApplicationCreate": {
         "additionalProperties": false,
         "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 7,
+                "pattern": "^\\+?[0-9][0-9 -]{5,18}[0-9]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
           "experience": {
             "anyOf": [
               {
@@ -63,6 +90,28 @@
       },
       "AdoptionApplicationRead": {
         "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -148,6 +197,8 @@
           "other_pets",
           "experience",
           "message",
+          "city",
+          "contact_phone",
           "decided_at",
           "created_at"
         ],
@@ -1164,6 +1215,263 @@
         "title": "PhotoRead",
         "type": "object"
       },
+      "PublicPetDetail": {
+        "properties": {
+          "age_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Months"
+          },
+          "breed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breed"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "health_checkups": {
+            "items": {
+              "$ref": "#/components/schemas/CheckupRead"
+            },
+            "title": "Health Checkups",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_checkup_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Last Checkup Date"
+          },
+          "medical_conditions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medical Conditions"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_checkup_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Next Checkup Date"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoRead"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "primary_photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Photo Url"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/PetSex"
+          },
+          "shelter": {
+            "$ref": "#/components/schemas/PublicShelterRead"
+          },
+          "shelter_id": {
+            "format": "uuid",
+            "title": "Shelter Id",
+            "type": "string"
+          },
+          "size": {
+            "$ref": "#/components/schemas/PetSize"
+          },
+          "spay_neuter_status": {
+            "$ref": "#/components/schemas/SpayNeuterStatus"
+          },
+          "species": {
+            "$ref": "#/components/schemas/Species"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PetStatus"
+          },
+          "temperament": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperament"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "vaccinations": {
+            "items": {
+              "$ref": "#/components/schemas/VaccinationRead"
+            },
+            "title": "Vaccinations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "shelter_id",
+          "name",
+          "species",
+          "breed",
+          "sex",
+          "age_months",
+          "size",
+          "description",
+          "temperament",
+          "spay_neuter_status",
+          "medical_conditions",
+          "status",
+          "primary_photo_url",
+          "created_at",
+          "updated_at",
+          "photos",
+          "vaccinations",
+          "health_checkups",
+          "shelter",
+          "last_checkup_date",
+          "next_checkup_date"
+        ],
+        "title": "PublicPetDetail",
+        "type": "object"
+      },
+      "PublicShelterRead": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "address",
+          "phone",
+          "contact_email",
+          "description"
+        ],
+        "title": "PublicShelterRead",
+        "type": "object"
+      },
       "ShelterAdoptionApplicationList": {
         "properties": {
           "items": {
@@ -1199,6 +1507,28 @@
         "properties": {
           "applicant": {
             "$ref": "#/components/schemas/ApplicantSummary"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
           },
           "created_at": {
             "format": "date-time",
@@ -1296,6 +1626,8 @@
           "other_pets",
           "experience",
           "message",
+          "city",
+          "contact_phone",
           "decided_at",
           "created_at",
           "applicant",
@@ -1366,11 +1698,37 @@
       "ShelterProfileIn": {
         "additionalProperties": false,
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
           "city": {
             "maxLength": 80,
             "minLength": 1,
             "title": "City",
             "type": "string"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
           },
           "description": {
             "anyOf": [
@@ -1387,7 +1745,9 @@
           "phone": {
             "anyOf": [
               {
-                "maxLength": 30,
+                "maxLength": 20,
+                "minLength": 7,
+                "pattern": "^\\+?[0-9][0-9 -]{5,18}[0-9]$",
                 "type": "string"
               },
               {
@@ -1403,11 +1763,90 @@
         "title": "ShelterProfileIn",
         "type": "object"
       },
+      "ShelterProfileUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Address",
+            "type": "string"
+          },
+          "city": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
+          "contact_email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 20,
+            "minLength": 7,
+            "pattern": "^\\+?[0-9][0-9 -]{5,18}[0-9]$",
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "city",
+          "address",
+          "phone",
+          "contact_email"
+        ],
+        "title": "ShelterProfileUpdate",
+        "type": "object"
+      },
       "ShelterRead": {
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
           "city": {
             "title": "City",
             "type": "string"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
           },
           "description": {
             "anyOf": [
@@ -1434,7 +1873,9 @@
         },
         "required": [
           "city",
+          "address",
           "phone",
+          "contact_email",
           "description"
         ],
         "title": "ShelterRead",
@@ -2067,6 +2508,52 @@
         ]
       }
     },
+    "/me/shelter": {
+      "put": {
+        "operationId": "update_shelter_profile_me_shelter_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShelterProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Shelter Profile",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/onboarding": {
       "post": {
         "operationId": "complete_onboarding_onboarding_post",
@@ -2332,7 +2819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PetDetail"
+                  "$ref": "#/components/schemas/PublicPetDetail"
                 }
               }
             },

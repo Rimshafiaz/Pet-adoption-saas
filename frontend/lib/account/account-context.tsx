@@ -10,7 +10,7 @@ import { useAuthSession } from "@/lib/auth/session";
 
 type AccountLoader = ReturnType<typeof createAccountLoader>;
 
-type AccountValue = { state: AccountState; retry: () => void };
+type AccountValue = { state: AccountState; retry: () => void; replaceUser: (user: UserRead) => void };
 
 const AccountContext = createContext<AccountValue | null>(null);
 
@@ -33,8 +33,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [session]);
 
   const retry = useCallback(() => loader.current?.retry(), []);
+  const replaceUser = useCallback((user: UserRead) => loader.current?.replace(user), []);
 
-  return <AccountContext value={{ state, retry }}>{children}</AccountContext>;
+  return <AccountContext value={{ state, retry, replaceUser }}>{children}</AccountContext>;
 }
 
 export function useAccount(): AccountValue {
