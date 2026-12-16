@@ -22,7 +22,7 @@ export default function MePage() {
             className="grid gap-1 border-t border-rule py-5 first:border-t-0 sm:col-span-2 sm:grid-cols-subgrid sm:items-baseline"
           >
             <dt className="text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase">{term}</dt>
-            <dd className="m-0 min-w-0 text-item font-semibold [overflow-wrap:anywhere]">{value}</dd>
+            <dd className="m-0 min-w-0 text-lead font-semibold [overflow-wrap:anywhere]">{value}</dd>
           </div>
         ))}
       </dl>

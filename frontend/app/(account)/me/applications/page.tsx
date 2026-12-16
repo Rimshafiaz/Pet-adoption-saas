@@ -147,7 +147,7 @@ function ApplicationCard({
   }
 
   return (
-    <article aria-labelledby={titleId} className="grid gap-4 rounded-card bg-paper p-[clamp(1.25rem,0.75rem+1.5vw,2rem)] [overflow-wrap:anywhere]">
+    <article aria-labelledby={titleId} className="grid gap-4 rounded-card bg-paper p-[clamp(1rem,0.75rem+1vw,1.5rem)] [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="grid min-w-0 gap-1">
           <h2

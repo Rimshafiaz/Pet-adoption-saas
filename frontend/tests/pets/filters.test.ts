@@ -72,7 +72,7 @@ test("apiQuery maps age bands to month ranges and pages to offsets", () => {
     offset: PAGE_SIZE,
   });
   const senior = apiQuery({ ...DEFAULT_FILTERS, age: "senior" });
-  assert.equal(senior.min_age_months, 96);
+  assert.equal(senior.min_age_months, 60);
   assert.equal(senior.max_age_months, null);
   const none = apiQuery(DEFAULT_FILTERS);
   assert.equal(none.min_age_months, undefined);
@@ -80,7 +80,7 @@ test("apiQuery maps age bands to month ranges and pages to offsets", () => {
 });
 
 test("age bands are contiguous and within the API's 0–600 range", () => {
-  const bands = ["baby", "young", "adult", "senior"] as const;
+  const bands = ["baby", "young", "senior"] as const;
   let expectedMin = 0;
   for (const age of bands) {
     const query = apiQuery({ ...DEFAULT_FILTERS, age });

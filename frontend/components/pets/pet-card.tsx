@@ -38,7 +38,7 @@ export function PetCard({
         FOCUS_WITHIN,
       )}
     >
-      <FavouriteHeart petId={pet.id} petName={pet.name} />
+      {pet.status !== "adopted" && <FavouriteHeart petId={pet.id} petName={pet.name} />}
       <PetPhoto
         src={pet.primary_photo_url}
         alt={petPhotoAlt(pet)}
@@ -51,7 +51,7 @@ export function PetCard({
             : "(min-width: 1200px) 25vw, (min-width: 760px) 33vw, (min-width: 500px) 50vw, 100vw"
         }
         className={cx(
-          "aspect-[5/4]",
+          "aspect-[16/10]",
           featured && "@min-[76.5rem]:aspect-auto @min-[76.5rem]:min-h-0 @min-[76.5rem]:flex-1",
         )}
       />

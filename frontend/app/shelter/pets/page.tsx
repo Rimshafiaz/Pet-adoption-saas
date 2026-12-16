@@ -127,7 +127,7 @@ function Results({ data, status }: { data: PetListResponse; status: ShelterStatu
   const disabled = `${buttonClasses()} pointer-events-none opacity-40`;
   return (
     <>
-      <p role="status" className="m-0 mb-3 text-meta text-ink-2">
+      <p role="status" className="m-0 mb-4 text-small text-ink-2">
         {data.total} {data.total === 1 ? "pet" : "pets"}
       </p>
       <PetTable pets={data.items} />

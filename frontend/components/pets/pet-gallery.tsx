@@ -35,6 +35,7 @@ export function PetGallery({
         name={name}
         species={species}
         priority
+        natural
         sizes="432px"
         className="aspect-[4/3] rounded-card"
       />

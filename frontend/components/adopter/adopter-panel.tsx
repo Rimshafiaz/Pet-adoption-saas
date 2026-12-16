@@ -171,15 +171,17 @@ function AdopterActions({ petId, petName, petStatus }: { petId: string; petName:
         ) : (
           <p className="m-0 font-bold">{petName} isn’t accepting applications right now.</p>
         )}
-        <Button
-          variant={favourite ? "dark" : "secondary"}
-          aria-pressed={favourite}
-          aria-label={`Save ${petName}`}
-          aria-disabled={saving || undefined}
-          onClick={() => void toggleFavourite()}
-        >
-          <span aria-hidden="true">{favourite ? "♥" : "♡"}</span> Save
-        </Button>
+        {(petStatus !== "adopted" || favourite) && (
+          <Button
+            variant={favourite ? "dark" : "secondary"}
+            aria-pressed={favourite}
+            aria-label={`Save ${petName}`}
+            aria-disabled={saving || undefined}
+            onClick={() => void toggleFavourite()}
+          >
+            <span aria-hidden="true">{favourite ? "♥" : "♡"}</span> Save
+          </Button>
+        )}
       </div>
       {application && (
         <p className="m-0 text-small">

@@ -9,7 +9,7 @@ export function PetGrid({ pets, now, hrefFor }: { pets: PetRead[]; now: Date; hr
     <div className="@container">
       <ul
         role="list"
-        className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,max(18rem,calc((100%-4.5rem)/4))),1fr))] gap-6 p-0"
+        className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,max(14rem,calc((100%-4.5rem)/4))),1fr))] gap-6 p-0"
       >
         {featured && (
           <li className="min-w-0 @min-[76.5rem]:col-span-2 @min-[76.5rem]:row-span-2">

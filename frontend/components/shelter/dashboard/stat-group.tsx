@@ -18,17 +18,22 @@ export function StatGroup({ title, stats }: { title: string; stats: Stat[] }) {
   return (
     <section aria-labelledby={id} className="grid content-start gap-4">
       <SectionLabel id={id}>{title}</SectionLabel>
-      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(11rem,calc((100%-3*1rem)/4))),1fr))] gap-4">
+      <dl
+        className="m-0 grid gap-3 max-sm:gap-2"
+        style={{
+          gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, max(8.5rem, calc((100% - ${stats.length - 1} * 0.75rem) / ${stats.length}))), 1fr))`,
+        }}
+      >
         {stats.map((stat) => (
           <div
             key={stat.label}
             className={cx(
-              "flex min-h-[clamp(7rem,6rem+2vw,8.5rem)] min-w-0 flex-col-reverse justify-end gap-2 rounded-card border-t-4 px-[clamp(1.25rem,1rem+0.75vw,1.75rem)] pt-5 pb-6",
+              "flex min-w-0 flex-col-reverse justify-end gap-1 rounded-card border-t-4 px-4 pt-3 pb-3.5 max-sm:flex-row-reverse max-sm:items-baseline max-sm:gap-2.5 max-sm:border-t-0 max-sm:border-l-4 max-sm:py-2.5 max-sm:pl-3.5",
               stat.highlight ? "border-ink bg-yellow" : cx("bg-paper", ACCENT[stat.tone]),
             )}
           >
-            <dt className={cx("text-lead font-bold", stat.highlight ? "text-ink" : "text-ink-2")}>{stat.label}</dt>
-            <dd className="m-0 font-display text-[clamp(2.25rem,1.8rem+1.4vw,3.25rem)] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
+            <dt className={cx("text-meta font-bold", stat.highlight ? "text-ink" : "text-ink-2")}>{stat.label}</dt>
+            <dd className="m-0 font-display text-[clamp(1.5rem,1.35rem+0.5vw,1.875rem)] leading-none max-sm:text-[1.375rem] font-extrabold tracking-[-0.03em] tabular-nums">
               {stat.value}
             </dd>
           </div>

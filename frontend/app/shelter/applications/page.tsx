@@ -187,16 +187,16 @@ function Results({
   const disabled = `${buttonClasses()} pointer-events-none opacity-40`;
   return (
     <>
-      <p className="m-0 mb-3 text-meta text-ink-2">
+      <p className="m-0 mb-4 text-small text-ink-2">
         {data.total} {data.total === 1 ? "application" : "applications"}
       </p>
-      <div className="grid max-w-5xl items-start gap-4 min-[110rem]:max-w-none min-[110rem]:grid-cols-2">
+      <div className="grid items-start gap-4">
         {data.items.map((application) => (
           <ApplicationCard key={application.id} application={application} returnTo={returnTo} onChanged={onChanged} />
         ))}
       </div>
       {pages > 1 && (
-        <nav aria-label="Pagination" className="mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Pagination" className="mt-6 flex flex-wrap items-center justify-between gap-3">
           {page > 1 ? (
             <Link href={applicationsHref({ status, pet, page: page - 1 })} className={buttonClasses()}>
               ← Previous

@@ -53,8 +53,8 @@ function groups(filters: PetFilters): { id: string; label: string; options: Opti
       label: "Size",
       options: [
         any("size"),
-        ...SIZES.map((size) => ({
-          label: size === "unknown" ? "Unknown" : size[0].toUpperCase() + size.slice(1),
+        ...SIZES.filter((size) => size !== "unknown").map((size) => ({
+          label: size[0].toUpperCase() + size.slice(1),
           changes: { size },
           current: filters.size === size,
         })),
@@ -65,8 +65,8 @@ function groups(filters: PetFilters): { id: string; label: string; options: Opti
       label: "Sex",
       options: [
         any("sex"),
-        ...SEXES.map((sex) => ({
-          label: sex === "unknown" ? "Unknown" : sex[0].toUpperCase() + sex.slice(1),
+        ...SEXES.filter((sex) => sex !== "unknown").map((sex) => ({
+          label: sex[0].toUpperCase() + sex.slice(1),
           changes: { sex },
           current: filters.sex === sex,
         })),
@@ -85,16 +85,16 @@ export function FilterBar({ filters }: { filters: PetFilters }) {
         </span>
         <span aria-hidden="true" className="filter-chevron select-chevron size-5 bg-center" />
       </summary>
-      <div className="flex flex-wrap gap-x-14 gap-y-6 px-4 pt-1 pb-5 lg:px-6 lg:pt-6 lg:pb-6">
+      <div className="flex flex-wrap gap-x-3 gap-y-4 min-[80rem]:justify-between px-4 pt-1 pb-4 lg:px-3.5 lg:pt-4 lg:pb-4">
         {groups(filters).map((group) => (
           <div key={group.id} role="group" aria-labelledby={`filter-${group.id}`} className="min-w-0 max-w-full">
             <p
               id={`filter-${group.id}`}
-              className="m-0 mb-3 text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase"
+              className="m-0 mb-2 text-label font-extrabold tracking-[0.09em] text-ink-2 uppercase"
             >
               {group.label}
             </p>
-            <ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
+            <ul role="list" className="m-0 flex list-none flex-wrap gap-1 p-0">
               {group.options.map((option) => (
                 <li key={option.label}>
                   <Link

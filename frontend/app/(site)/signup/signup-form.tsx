@@ -103,11 +103,7 @@ export function SignUpForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="grid gap-6 [&_input:not([type=radio])]:h-[54px] [&_input:not([type=radio])]:px-4 [&_input:not([type=radio])]:text-[17px] [&_label]:text-base [&_legend]:text-base [&_textarea]:px-4 [&_textarea]:text-[17px]"
-    >
+    <form onSubmit={handleSubmit} noValidate className="grid gap-5">
       {accountCreated ? (
         <p role="status" className="m-0 rounded-control bg-sage/40 px-4 py-3 font-semibold">
           Your account has been created and you’re signed in. We couldn’t save your profile yet: check the details below
@@ -138,7 +134,7 @@ export function SignUpForm() {
       )}
       <ProfileFields errors={errors} disabled={pending} />
       <FormErrorList errors={errors.form} />
-      <Button type="submit" variant="primary" size="lg" disabled={pending} className="mt-2 h-14! justify-self-center px-11! text-lg!">
+      <Button type="submit" variant="primary" size="lg" disabled={pending} className="mt-2 justify-self-center px-10">
         {pending ? "Creating your account…" : accountCreated ? "Finish setting up" : "Create account"}
       </Button>
     </form>

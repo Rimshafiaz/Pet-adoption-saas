@@ -53,7 +53,7 @@ export default function ShelterDashboardPage() {
   return (
     <>
       <PageHeading title={user.display_name}>
-        <ButtonLink href="/shelter/pets/new" variant="primary" size="lg" className="ml-auto">
+        <ButtonLink href="/shelter/pets/new" variant="primary" size="lg" className="ml-auto max-sm:ml-0 max-sm:h-10 max-sm:px-5 max-sm:text-meta">
           Add pet
         </ButtonLink>
       </PageHeading>

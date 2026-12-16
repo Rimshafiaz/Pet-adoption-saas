@@ -43,10 +43,7 @@ export function LoginForm({ next }: { next: string | null }) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="grid gap-6 [&_input]:h-[54px] [&_input]:px-4 [&_input]:text-[17px] [&_label]:text-base"
-    >
+    <form onSubmit={handleSubmit} className="grid gap-5">
       <Field label="Email">
         {(control) => <Input {...control} name="email" type="email" required autoComplete="email" />}
       </Field>
@@ -60,7 +57,7 @@ export function LoginForm({ next }: { next: string | null }) {
           {error}
         </p>
       )}
-      <Button type="submit" variant="primary" size="lg" disabled={pending} className="mt-2 h-14! justify-self-center px-11! text-lg!">
+      <Button type="submit" variant="primary" size="lg" disabled={pending} className="mt-2 justify-self-center px-10">
         {pending ? "Logging in…" : "Log in"}
       </Button>
     </form>

@@ -5,7 +5,7 @@ import { ANSWER_LIMIT, GARDEN_OPTIONS, HOUSING_OPTIONS } from "@/lib/adopter/app
 import type { FormErrors } from "@/lib/api/validation";
 
 const OPTION =
-  "flex min-h-[52px] cursor-pointer items-center gap-3 rounded-control border-[1.5px] border-rule-input bg-paper px-5 text-[17px] font-bold hover:border-rule-input-hover has-checked:border-ink has-checked:bg-yellow-tint has-checked:shadow-lip has-focus-visible:shadow-focus-ring has-disabled:cursor-not-allowed has-disabled:opacity-50";
+  "flex min-h-12 cursor-pointer items-center gap-3 rounded-control border-[1.5px] border-rule-input bg-paper px-4 text-base font-bold hover:border-rule-input-hover has-checked:border-ink has-checked:bg-yellow-tint has-checked:shadow-lip has-focus-visible:shadow-focus-ring has-disabled:cursor-not-allowed has-disabled:opacity-50";
 const RADIO = "size-5 shrink-0 accent-ink focus-visible:outline-none";
 
 function Choice({
@@ -71,7 +71,7 @@ export function ApplicationFields({ errors, disabled }: { errors: FormErrors; di
   const text = (name: string, label: string, hint: string, className?: string) => (
     <Field label={optional(label)} hint={hint} error={e[name]} size="large" className={className}>
       {(control) => (
-        <Textarea {...control} name={name} rows={4} maxLength={ANSWER_LIMIT} disabled={disabled} className="min-h-36 text-[17px]" />
+        <Textarea {...control} name={name} rows={4} maxLength={ANSWER_LIMIT} disabled={disabled} className="min-h-32" />
       )}
     </Field>
   );

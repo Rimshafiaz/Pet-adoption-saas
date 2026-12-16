@@ -5,7 +5,7 @@ export function PetGridSkeleton() {
     <div role="status" aria-label="Loading pets">
       <div className={`mb-6 h-12 ${BLOCK}`} />
       <div className="mb-4 h-5 w-48 animate-pulse rounded-full bg-sand" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(18rem,calc((100%-4.5rem)/4))),1fr))] gap-6">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(14rem,calc((100%-4.5rem)/4))),1fr))] gap-6">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className={`aspect-[4/5] ${BLOCK}`} />
         ))}

@@ -9,10 +9,9 @@ export const SIZES: readonly PetSize[] = ["small", "medium", "large", "unknown"]
 export const SEXES: readonly PetSex[] = ["female", "male", "unknown"];
 
 export const AGE_BANDS = {
-  baby: { label: "Under 1 year", min: 0, max: 11 },
-  young: { label: "1–3 years", min: 12, max: 35 },
-  adult: { label: "3–8 years", min: 36, max: 95 },
-  senior: { label: "8+ years", min: 96, max: null },
+  baby: { label: "Under 1 yr", min: 0, max: 11 },
+  young: { label: "1–5 yrs", min: 12, max: 59 },
+  senior: { label: "5+ yrs", min: 60, max: null },
 } as const;
 export type AgeBand = keyof typeof AGE_BANDS;
 export const AGE_BAND_KEYS = Object.keys(AGE_BANDS) as AgeBand[];

@@ -14,6 +14,7 @@ export function PetPhoto({
   species,
   sizes,
   priority = false,
+  natural = false,
   className,
 }: {
   src: string | null;
@@ -22,10 +23,25 @@ export function PetPhoto({
   species: Species;
   sizes: string;
   priority?: boolean;
+  natural?: boolean;
   className?: string;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src !== null && failedSrc !== src;
+  if (natural && showImage) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        width={864}
+        height={648}
+        sizes={sizes}
+        priority={priority}
+        className="block h-auto max-h-[min(28rem,65vh)] w-auto max-w-full rounded-card"
+        onError={() => setFailedSrc(src)}
+      />
+    );
+  }
   return (
     <div className={cx("relative overflow-hidden", SPECIES_PHOTO[species], className)}>
       {showImage ? (
@@ -35,7 +51,7 @@ export function PetPhoto({
           fill
           sizes={sizes}
           priority={priority}
-          className="object-cover"
+          className="object-cover object-[50%_25%]"
           onError={() => setFailedSrc(src)}
         />
       ) : (
