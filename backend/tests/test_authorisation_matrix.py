@@ -39,6 +39,7 @@ MATRIX: dict[tuple[str, str], tuple[Access, int]] = {
     ("POST", "/applications/{application_id}/reject"): (Access.SHELTER, 404),
     ("POST", "/pets/{pet_id}/mark-adopted"): (Access.SHELTER, 404),
     ("GET", "/shelter/dashboard"): (Access.SHELTER, 200),
+    ("PUT", "/me/shelter"): (Access.SHELTER, 422),
     ("POST", "/pets/{pet_id}/vaccinations"): (Access.SHELTER, 422),
     ("PATCH", "/pets/{pet_id}/vaccinations/{vaccination_id}"): (Access.SHELTER, 422),
     ("DELETE", "/pets/{pet_id}/vaccinations/{vaccination_id}"): (Access.SHELTER, 404),

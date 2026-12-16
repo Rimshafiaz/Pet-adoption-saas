@@ -4,6 +4,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.application.schemas.pet import Pagination
+from app.application.schemas.user import City, Phone
 from app.domain.enums.applications import ApplicationStatus, HousingType
 from app.domain.enums.pets import PetStatus, Species
 
@@ -16,6 +17,8 @@ class AdoptionApplicationCreate(BaseModel):
     other_pets: str | None = Field(default=None, max_length=2000)
     experience: str | None = Field(default=None, max_length=2000)
     message: str | None = Field(default=None, max_length=2000)
+    city: City | None = None
+    contact_phone: Phone | None = None
 
 
 class ShelterDecision(BaseModel):
@@ -52,6 +55,8 @@ class AdoptionApplicationRead(BaseModel):
     other_pets: str | None
     experience: str | None
     message: str | None
+    city: str | None
+    contact_phone: str | None
     decided_at: datetime | None
     created_at: datetime
 

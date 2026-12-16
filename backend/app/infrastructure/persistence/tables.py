@@ -85,6 +85,8 @@ shelters = Table(
     Column("city", String(80), nullable=False),
     Column("phone", String(30)),
     Column("description", Text),
+    Column("address", String(200)),
+    Column("contact_email", String(254)),
     Column(
         "created_at",
         DateTime(timezone=True),
@@ -273,6 +275,8 @@ adoption_applications = Table(
     Column("other_pets", Text),
     Column("experience", Text),
     Column("message", Text),
+    Column("city", String(80)),
+    Column("contact_phone", String(30)),
     Column("shelter_notes", Text),
     Column("decided_at", DateTime(timezone=True)),
     Column(

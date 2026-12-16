@@ -3,7 +3,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import CurrentAdopter, CurrentShelter, PetServiceDep
+from app.api.dependencies import (
+    CurrentAdopter,
+    CurrentShelter,
+    PetServiceDep,
+    UserServiceDep,
+)
 from app.application.schemas.pet import (
     PetCreate,
     PetDetail,
@@ -11,6 +16,7 @@ from app.application.schemas.pet import (
     PetListResponse,
     PetRead,
     PetUpdate,
+    PublicPetDetail,
     ShelterPetListParams,
 )
 from app.domain.entities.pet import Pet
@@ -28,9 +34,14 @@ def list_pets(
     )
 
 
-@router.get("/pets/{pet_id}", response_model=PetDetail)
-def read_pet(pet_id: uuid.UUID, service: PetServiceDep) -> Pet:
-    return service.get_public(pet_id)
+@router.get("/pets/{pet_id}", response_model=PublicPetDetail)
+def read_pet(
+    pet_id: uuid.UUID, service: PetServiceDep, users: UserServiceDep
+) -> PublicPetDetail:
+    pet = service.get_public(pet_id)
+    detail = PetDetail.model_validate(pet).model_dump()
+    detail["shelter"] = users.get_public_shelter(pet.shelter_id)
+    return PublicPetDetail.model_validate(detail)
 
 
 @router.post("/pets", response_model=PetRead, status_code=status.HTTP_201_CREATED)

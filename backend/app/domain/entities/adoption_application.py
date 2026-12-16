@@ -19,6 +19,8 @@ class AdoptionApplication:
     other_pets: str | None = None
     experience: str | None = None
     message: str | None = None
+    city: str | None = None
+    contact_phone: str | None = None
     shelter_notes: str | None = None
     status: ApplicationStatus = ApplicationStatus.PENDING
     decided_at: datetime | None = None

@@ -149,8 +149,14 @@ REQUEST_MODELS = request_models()
 
 def test_request_model_inventory_includes_nested_models():
     names = {model.__name__ for model in REQUEST_MODELS}
-    assert {"OnboardingRequest", "ShelterProfileIn", "PetCreate", "PetUpdate"} <= names
-    assert len(REQUEST_MODELS) == 10
+    assert {
+        "OnboardingRequest",
+        "ShelterProfileIn",
+        "ShelterProfileUpdate",
+        "PetCreate",
+        "PetUpdate",
+    } <= names
+    assert len(REQUEST_MODELS) == 11
 
 
 @pytest.mark.parametrize("model", REQUEST_MODELS, ids=lambda m: m.__name__)

@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validat
 
 from app.application.schemas.health import CheckupRead, VaccinationRead
 from app.application.schemas.photo import PhotoRead
+from app.application.schemas.user import PublicShelterRead
 from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
 
 MAX_AGE_MONTHS = 600
@@ -85,6 +86,10 @@ class PetDetail(PetRead):
             key=lambda checkup: (checkup.checkup_date, checkup.created_at),
             default=None,
         )
+
+
+class PublicPetDetail(PetDetail):
+    shelter: PublicShelterRead
 
 
 class Pagination(BaseModel):

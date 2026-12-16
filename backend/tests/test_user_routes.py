@@ -37,7 +37,9 @@ def test_shelter_onboarding_creates_shelter_details(api):
     assert response.json()["role"] == "shelter"
     assert response.json()["shelter"] == {
         "city": "Lahore",
+        "address": None,
         "phone": "0300 1234567",
+        "contact_email": None,
         "description": None,
     }
 

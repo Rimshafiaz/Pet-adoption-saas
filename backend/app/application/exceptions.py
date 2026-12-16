@@ -22,6 +22,10 @@ class PetNotFoundError(NotFoundError):
     message = "Pet not found"
 
 
+class ShelterNotFoundError(NotFoundError):
+    message = "Shelter not found"
+
+
 class HealthRecordNotFoundError(NotFoundError):
     message = "Health record not found"
 

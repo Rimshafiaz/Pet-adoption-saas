@@ -4,9 +4,14 @@ from app.application.exceptions import (
     AlreadyOnboardedError,
     EmailAlreadyRegisteredError,
     EmailRequiredError,
+    ShelterNotFoundError,
 )
 from app.application.ports import UnitOfWork, UserRepository
-from app.application.schemas.user import OnboardingRequest
+from app.application.schemas.user import (
+    OnboardingRequest,
+    PublicShelterRead,
+    ShelterProfileUpdate,
+)
 from app.domain.entities.user import Shelter, User
 
 
@@ -47,3 +52,30 @@ class UserService:
             self.uow.rollback()
             raise
         return user
+
+    def update_shelter_profile(self, user_id: UUID, data: ShelterProfileUpdate) -> User:
+        try:
+            user = self.users.get(user_id)
+            if user is None or user.shelter is None:
+                raise ShelterNotFoundError
+            user.update_shelter_profile(**data.model_dump())
+            self.uow.commit()
+        except Exception:
+            self.uow.rollback()
+            raise
+        return user
+
+    def get_public_shelter(self, shelter_id: UUID) -> PublicShelterRead:
+        user = self.users.get(shelter_id)
+        if user is None or user.shelter is None:
+            raise ShelterNotFoundError
+        shelter = user.shelter
+        return PublicShelterRead(
+            id=user.id,
+            name=user.display_name,
+            city=shelter.city,
+            address=shelter.address,
+            phone=shelter.phone,
+            contact_email=shelter.contact_email,
+            description=shelter.description,
+        )

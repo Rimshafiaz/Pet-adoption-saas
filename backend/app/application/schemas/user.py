@@ -1,24 +1,46 @@
 import uuid
 from datetime import datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.domain.enums.users import UserRole
 
+PHONE_PATTERN = r"^\+?[0-9][0-9 -]{5,18}[0-9]$"
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+Phone = Annotated[str, Field(min_length=7, max_length=20, pattern=PHONE_PATTERN)]
+ContactEmail = Annotated[str, Field(max_length=254, pattern=EMAIL_PATTERN)]
+City = Annotated[str, Field(min_length=1, max_length=80)]
+StreetAddress = Annotated[str, Field(min_length=1, max_length=200)]
+DisplayName = Annotated[str, Field(min_length=1, max_length=120)]
+
 
 class ShelterProfileIn(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    city: str = Field(min_length=1, max_length=80)
-    phone: str | None = Field(default=None, max_length=30)
+    city: City
+    address: StreetAddress | None = None
+    phone: Phone | None = None
+    contact_email: ContactEmail | None = None
+    description: str | None = Field(default=None, max_length=2000)
+
+
+class ShelterProfileUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    display_name: DisplayName
+    city: City
+    address: StreetAddress
+    phone: Phone
+    contact_email: ContactEmail
     description: str | None = Field(default=None, max_length=2000)
 
 
 class OnboardingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    display_name: str = Field(min_length=1, max_length=120)
+    display_name: DisplayName
     role: Literal[UserRole.ADOPTER, UserRole.SHELTER]
     shelter: ShelterProfileIn | None = None
 
@@ -35,7 +57,19 @@ class ShelterRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     city: str
+    address: str | None
     phone: str | None
+    contact_email: str | None
+    description: str | None
+
+
+class PublicShelterRead(BaseModel):
+    id: uuid.UUID
+    name: str
+    city: str
+    address: str | None
+    phone: str | None
+    contact_email: str | None
     description: str | None
 
 
