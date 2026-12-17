@@ -17,7 +17,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, class_mapper, selectinload
+from sqlalchemy.orm import Session, class_mapper, joinedload, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
 
 from app.application.exceptions import (
@@ -47,6 +47,10 @@ from app.infrastructure.persistence.tables import (
     pets,
     vaccinations,
 )
+
+
+def _shelter() -> LoaderOption:
+    return joinedload(class_mapper(User).relationships["shelter"].class_attribute)
 
 
 def _photos() -> LoaderOption:
@@ -102,7 +106,7 @@ class SqlAlchemyUserRepository:
         self.session = session
 
     def get(self, user_id: UUID) -> User | None:
-        return self.session.get(User, user_id)
+        return self.session.get(User, user_id, options=(_shelter(),))
 
     def add(self, user: User) -> None:
         self.session.add(user)
