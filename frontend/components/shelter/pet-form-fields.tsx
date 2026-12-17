@@ -1,8 +1,13 @@
+"use client";
+
+import { useState } from "react";
+
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import type { FormErrors } from "@/lib/api/validation";
-import { SEXES, SIZES, SPECIES } from "@/lib/pets/filters";
+import { LISTED_SPECIES, SEXES, SIZES } from "@/lib/pets/filters";
 import { sexLabel, sizeLabel, speciesLabel } from "@/lib/pets/format";
-import { PET_LIMITS, SPAY_NEUTER, type PetFormValues } from "@/lib/shelter/pet-form";
+import type { Species } from "@/lib/api/types";
+import { BIRD_TYPES, birdType, PET_LIMITS, SPAY_NEUTER, type PetFormValues } from "@/lib/shelter/pet-form";
 
 const SPAY_LABELS = { yes: "Yes", no: "No", unknown: "Unknown" } as const;
 
@@ -17,6 +22,14 @@ export function PetFormFields({
 }) {
   const e = errors.fields;
   const ageHint = "Leave both empty if the age isn’t known.";
+  const [species, setSpecies] = useState(values.species);
+  const speciesOptions: Species[] = [...LISTED_SPECIES];
+  if (values.species !== "" && !speciesOptions.includes(values.species as Species)) {
+    speciesOptions.push(values.species as Species);
+  }
+  const startedAsBird = values.species === "bird";
+  const legacyBird = startedAsBird && values.breed.trim() !== "" && birdType(values.breed) === null;
+  const birdDefault = startedAsBird ? (birdType(values.breed) ?? values.breed) : "";
   return (
     <div className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -35,30 +48,55 @@ export function PetFormFields({
         </Field>
         <Field label="Species" error={e.species}>
           {(control) => (
-            <Select {...control} name="species" defaultValue={values.species} required disabled={disabled}>
+            <Select
+              {...control}
+              name="species"
+              defaultValue={values.species}
+              onChange={(event) => setSpecies(event.target.value)}
+              required
+              disabled={disabled}
+            >
               <option value="" disabled>
                 Choose…
               </option>
-              {SPECIES.map((species) => (
-                <option key={species} value={species}>
-                  {speciesLabel(species)}
+              {speciesOptions.map((option) => (
+                <option key={option} value={option}>
+                  {LISTED_SPECIES.includes(option) ? speciesLabel(option) : `${speciesLabel(option)} (no longer listed)`}
                 </option>
               ))}
             </Select>
           )}
         </Field>
-        <Field label="Breed" hint="Optional" error={e.breed}>
-          {(control) => (
-            <Input
-              {...control}
-              name="breed"
-              defaultValue={values.breed}
-              maxLength={PET_LIMITS.breed}
-              autoComplete="off"
-              disabled={disabled}
-            />
-          )}
-        </Field>
+        {species === "bird" ? (
+          <Field key="bird-type" label="Type of bird" error={e.breed}>
+            {(control) => (
+              <Select {...control} name="breed" defaultValue={birdDefault} required disabled={disabled}>
+                <option value="" disabled>
+                  Choose…
+                </option>
+                {BIRD_TYPES.map((bird) => (
+                  <option key={bird} value={bird}>
+                    {bird}
+                  </option>
+                ))}
+                {legacyBird && <option value={values.breed}>{`${values.breed} (no longer listed)`}</option>}
+              </Select>
+            )}
+          </Field>
+        ) : (
+          <Field key="breed" label="Breed" hint="Optional" error={e.breed}>
+            {(control) => (
+              <Input
+                {...control}
+                name="breed"
+                defaultValue={startedAsBird ? "" : values.breed}
+                maxLength={PET_LIMITS.breed}
+                autoComplete="off"
+                disabled={disabled}
+              />
+            )}
+          </Field>
+        )}
         <Field label="Sex" error={e.sex}>
           {(control) => (
             <Select {...control} name="sex" defaultValue={values.sex} disabled={disabled}>

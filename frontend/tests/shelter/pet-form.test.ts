@@ -3,11 +3,15 @@ import { test } from "node:test";
 
 import {
   ageFrom,
+  BIRD_RULE,
+  BIRD_TYPES,
+  birdType,
   buildPetCreate,
   buildPetUpdate,
   EMPTY_PET_FORM,
   formValuesFromPet,
   petFormFrom,
+  SPECIES_RULE,
   validatePetForm,
   type PetFormValues,
 } from "@/lib/shelter/pet-form";
@@ -117,4 +121,36 @@ test("form data is read by field name, with missing fields as empty strings", ()
   assert.equal(values.ageYears, "1");
   assert.equal(values.spayNeuter, "yes");
   assert.equal(values.species, "");
+});
+
+test("listable animals: only dogs, cats, rabbits and birds can be chosen for a new pet", () => {
+  for (const species of ["dog", "cat", "rabbit"]) {
+    assert.deepEqual(validatePetForm({ ...valid, species }).fields, {}, species);
+  }
+  assert.equal(validatePetForm({ ...valid, species: "other" }).fields.species, SPECIES_RULE);
+  assert.equal(validatePetForm({ ...valid, species: "" }).fields.species, "Choose a species");
+});
+
+test("listable animals: birds must be a budgie, cockatiel, lovebird or finch", () => {
+  for (const breed of BIRD_TYPES) {
+    assert.deepEqual(validatePetForm({ ...valid, species: "bird", breed }).fields, {}, breed);
+  }
+  assert.deepEqual(validatePetForm({ ...valid, species: "bird", breed: " budgie " }).fields, {});
+  for (const breed of ["", "Ringneck parrot", "Tiger"]) {
+    assert.equal(validatePetForm({ ...valid, species: "bird", breed }).fields.breed, BIRD_RULE, breed);
+  }
+  assert.equal(birdType(" LOVEBIRD "), "Lovebird");
+  assert.equal(birdType("parrot"), null);
+});
+
+test("listable animals: legacy pets can still be edited if species and breed are left alone", () => {
+  const other = formValuesFromPet(pet({ species: "other", breed: null }));
+  assert.deepEqual(validatePetForm({ ...other, description: "Still here" }, other).fields, {});
+  const ringneck = formValuesFromPet(pet({ species: "bird", breed: "Ringneck parrot" }));
+  assert.deepEqual(validatePetForm({ ...ringneck, name: "Pista" }, ringneck).fields, {});
+  assert.equal(validatePetForm({ ...ringneck, breed: "Macaw" }, ringneck).fields.breed, BIRD_RULE);
+  assert.deepEqual(validatePetForm({ ...ringneck, breed: "Finch" }, ringneck).fields, {});
+  const dog = formValuesFromPet(pet());
+  assert.equal(validatePetForm({ ...dog, species: "other" }, dog).fields.species, SPECIES_RULE);
+  assert.equal(validatePetForm({ ...dog, species: "bird" }, dog).fields.breed, BIRD_RULE);
 });

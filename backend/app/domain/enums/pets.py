@@ -9,6 +9,13 @@ class Species(StrEnum):
     OTHER = "other"
 
 
+class BirdType(StrEnum):
+    BUDGIE = "Budgie"
+    COCKATIEL = "Cockatiel"
+    LOVEBIRD = "Lovebird"
+    FINCH = "Finch"
+
+
 class PetSex(StrEnum):
     MALE = "male"
     FEMALE = "female"

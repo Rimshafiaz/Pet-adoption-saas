@@ -1,6 +1,6 @@
 import type { PetCreate, PetRead, PetSex, PetSize, PetUpdate, SpayNeuterStatus, Species } from "@/lib/api/types";
 import { emptyFormErrors, type FormErrors } from "@/lib/api/validation";
-import { SEXES, SIZES, SPECIES } from "@/lib/pets/filters";
+import { LISTED_SPECIES, SEXES, SIZES } from "@/lib/pets/filters";
 
 export const PET_LIMITS = {
   name: 80,
@@ -11,6 +11,14 @@ export const PET_LIMITS = {
 } as const;
 export const MAX_AGE_MONTHS = 600;
 export const SPAY_NEUTER: readonly SpayNeuterStatus[] = ["yes", "no", "unknown"];
+export const BIRD_TYPES = ["Budgie", "Cockatiel", "Lovebird", "Finch"] as const;
+export const SPECIES_RULE = "Shelters can only list dogs, cats, rabbits and birds";
+export const BIRD_RULE = "Birds must be a budgie, cockatiel, lovebird or finch";
+
+export function birdType(breed: string): string | null {
+  const typed = breed.trim().toLowerCase();
+  return BIRD_TYPES.find((bird) => bird.toLowerCase() === typed) ?? null;
+}
 
 export type PetFormValues = {
   name: string;
@@ -102,14 +110,18 @@ function oneOf<T extends string>(allowed: readonly T[], value: string): value is
   return (allowed as readonly string[]).includes(value);
 }
 
-export function validatePetForm(values: PetFormValues): FormErrors {
+export function validatePetForm(values: PetFormValues, original: PetFormValues = EMPTY_PET_FORM): FormErrors {
   const errors = emptyFormErrors();
   const tooLong = (key: string, value: string, max: number) => {
     if (value.trim().length > max) errors.fields[key] = `Use ${max} characters or fewer`;
   };
   if (values.name.trim() === "") errors.fields.name = "Enter the pet’s name";
   tooLong("name", values.name, PET_LIMITS.name);
-  if (!oneOf(SPECIES, values.species)) errors.fields.species = "Choose a species";
+  const speciesChanged = values.species !== original.species;
+  if (values.species === "") errors.fields.species = "Choose a species";
+  else if (speciesChanged && !oneOf(LISTED_SPECIES, values.species)) errors.fields.species = SPECIES_RULE;
+  const breedChanged = speciesChanged || values.breed.trim() !== original.breed.trim();
+  if (values.species === "bird" && breedChanged && birdType(values.breed) === null) errors.fields.breed = BIRD_RULE;
   if (!oneOf(SEXES, values.sex)) errors.fields.sex = "Choose an option";
   if (!oneOf(SIZES, values.size)) errors.fields.size = "Choose a size";
   if (!oneOf(SPAY_NEUTER, values.spayNeuter)) errors.fields.spay_neuter_status = "Choose an option";

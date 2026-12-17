@@ -11,7 +11,7 @@ import {
   type PetFilters,
   SEXES,
   SIZES,
-  SPECIES,
+  LISTED_SPECIES,
 } from "@/lib/pets/filters";
 import { speciesPlural } from "@/lib/pets/format";
 
@@ -29,7 +29,7 @@ function groups(filters: PetFilters): { id: string; label: string; options: Opti
       label: "Species",
       options: [
         any("species"),
-        ...SPECIES.map((species) => ({
+        ...LISTED_SPECIES.map((species) => ({
           label: speciesPlural(species),
           changes: { species },
           current: filters.species === species,

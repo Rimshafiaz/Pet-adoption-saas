@@ -5,6 +5,7 @@ export const PAGE_SIZE = 24;
 const MAX_PAGE = 10_000;
 
 export const SPECIES: readonly Species[] = ["dog", "cat", "rabbit", "bird", "other"];
+export const LISTED_SPECIES: readonly Species[] = ["dog", "cat", "rabbit", "bird"];
 export const SIZES: readonly PetSize[] = ["small", "medium", "large", "unknown"];
 export const SEXES: readonly PetSex[] = ["female", "male", "unknown"];
 

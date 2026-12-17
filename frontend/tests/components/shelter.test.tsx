@@ -52,6 +52,32 @@ test("pet form fields: an empty form asks for a species and disables everything 
   for (const control of controls) assert.match(control, /disabled=""/);
 });
 
+test("pet form fields: new pets can't pick Other, and birds choose from the approved list", () => {
+  const empty = renderToStaticMarkup(<PetFormFields values={EMPTY_PET_FORM} errors={emptyFormErrors()} disabled={false} />);
+  assert.deepEqual(
+    [...empty.matchAll(/<option value="(\w+)">/g)].map((match) => match[1]).filter((v) => ["dog", "cat", "rabbit", "bird", "other"].includes(v)),
+    ["dog", "cat", "rabbit", "bird"],
+  );
+  assert.match(empty, /name="breed"/);
+  const bird = renderToStaticMarkup(
+    <PetFormFields values={formValuesFromPet(pet({ species: "bird", breed: "Cockatiel" }))} errors={emptyFormErrors()} disabled={false} />,
+  );
+  assert.match(bird, />Type of bird</);
+  for (const name of ["Budgie", "Cockatiel", "Lovebird", "Finch"]) assert.match(bird, new RegExp(`<option value="${name}"`));
+  assert.match(bird, /<option value="Cockatiel" selected="">/);
+});
+
+test("pet form fields: legacy values stay selectable and are marked as no longer listed", () => {
+  const other = renderToStaticMarkup(
+    <PetFormFields values={formValuesFromPet(pet({ species: "other", breed: null }))} errors={emptyFormErrors()} disabled={false} />,
+  );
+  assert.match(other, /<option value="other" selected="">Other \(no longer listed\)<\/option>/);
+  const ringneck = renderToStaticMarkup(
+    <PetFormFields values={formValuesFromPet(pet({ species: "bird", breed: "Ringneck parrot" }))} errors={emptyFormErrors()} disabled={false} />,
+  );
+  assert.match(ringneck, /<option value="Ringneck parrot" selected="">Ringneck parrot \(no longer listed\)<\/option>/);
+});
+
 test("photo manager: shows the count, the main photo badge, and actions only for non-main photos", () => {
   const detail = petDetail({
     photos: [

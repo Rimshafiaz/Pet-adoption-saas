@@ -40,6 +40,10 @@ class InvalidHealthRecordError(FieldValidationError):
     pass
 
 
+class UnlistableAnimalError(FieldValidationError):
+    pass
+
+
 class PetNotAvailableError(ConflictError):
     message = "This pet is not available for adoption"
 

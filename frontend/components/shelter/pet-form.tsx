@@ -34,12 +34,14 @@ export function PetForm({
   const [notice, setNotice] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const navigated = useRef(false);
+  const [generation, setGeneration] = useState(0);
 
   useLayoutEffect(
     () => () => {
       if (!navigated.current) return;
       navigated.current = false;
       form.current?.reset();
+      setGeneration((value) => value + 1);
       setErrors(emptyFormErrors());
       setNotice(null);
       setPending(false);
@@ -52,7 +54,7 @@ export function PetForm({
     if (pending || disabled) return;
     setNotice(null);
     const values = petFormFrom(new FormData(event.currentTarget));
-    const nextErrors = validatePetForm(values);
+    const nextErrors = validatePetForm(values, initial);
     setErrors(nextErrors);
     if (hasFormErrors(nextErrors)) {
       event.currentTarget.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
@@ -84,7 +86,7 @@ export function PetForm({
 
   return (
     <form ref={form} onSubmit={handleSubmit} noValidate className="grid gap-5">
-      <PetFormFields values={initial} errors={errors} disabled={pending || disabled} />
+      <PetFormFields key={generation} values={initial} errors={errors} disabled={pending || disabled} />
       <FormErrorList errors={errors.form} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" disabled={pending || disabled}>

@@ -6,7 +6,14 @@ from uuid import UUID
 from app.domain.entities.changes import check_editable_fields
 from app.domain.entities.health import HealthCheckup, Vaccination
 from app.domain.entities.photo import PetPhoto
-from app.domain.enums.pets import PetSex, PetSize, PetStatus, SpayNeuterStatus, Species
+from app.domain.enums.pets import (
+    BirdType,
+    PetSex,
+    PetSize,
+    PetStatus,
+    SpayNeuterStatus,
+    Species,
+)
 from app.domain.exceptions import (
     PetHealthLockedError,
     PetNotArchivableError,
@@ -15,9 +22,12 @@ from app.domain.exceptions import (
     PetNotReservedError,
     PetPhotosLockedError,
     PhotoLimitReachedError,
+    UnlistableAnimalError,
 )
 
 MAX_PHOTOS = 10
+
+LISTABLE_SPECIES = frozenset({Species.DOG, Species.CAT, Species.RABBIT, Species.BIRD})
 
 EDITABLE_STATUSES = frozenset({PetStatus.AVAILABLE, PetStatus.RESERVED})
 EDITABLE_FIELDS = frozenset(
@@ -59,6 +69,9 @@ class Pet:
     health_checkups: list[HealthCheckup] = field(default_factory=list, repr=False)
     photos: list[PetPhoto] = field(default_factory=list, repr=False)
 
+    def __post_init__(self) -> None:
+        self.breed = listable_breed(self.species, self.breed)
+
     @property
     def is_editable(self) -> bool:
         return self.status in EDITABLE_STATUSES
@@ -67,6 +80,14 @@ class Pet:
         if not self.is_editable:
             raise PetNotEditableError
         check_editable_fields("Pet", changes, EDITABLE_FIELDS)
+        if "species" in changes or "breed" in changes:
+            species = changes.get("species", self.species)
+            breed = changes.get("breed", self.breed)
+            if not isinstance(species, Species) or not (
+                breed is None or isinstance(breed, str)
+            ):
+                raise TypeError("species and breed must be a Species and a string")
+            changes = {**changes, "breed": listable_breed(species, breed)}
         for name, value in changes.items():
             setattr(self, name, value)
 
@@ -159,3 +180,25 @@ class Pet:
     def _ensure_attached(self, photo: PetPhoto) -> None:
         if not any(existing is photo for existing in self.photos):
             raise ValueError("Photo does not belong to this pet")
+
+
+def listable_breed(species: Species, breed: str | None) -> str | None:
+    if species not in LISTABLE_SPECIES:
+        raise UnlistableAnimalError(
+            "species", "Shelters can only list dogs, cats, rabbits and birds"
+        )
+    if species != Species.BIRD:
+        return breed
+    match = next(
+        (
+            bird
+            for bird in BirdType
+            if breed is not None and bird.casefold() == breed.strip().casefold()
+        ),
+        None,
+    )
+    if match is None:
+        raise UnlistableAnimalError(
+            "breed", "Birds must be a budgie, cockatiel, lovebird or finch"
+        )
+    return match.value
