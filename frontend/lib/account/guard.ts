@@ -60,6 +60,7 @@ export function destinationAfterSignIn(state: AccountState, next: string | null)
   if (!next) return home;
   const target = safeNext(next, home);
   const path = new URL(target, "http://localhost").pathname;
+  if (path === "/") return home;
   if (role === "shelter" && !underPrefix(path, home)) return home;
   const required = requiredRoleFor(path);
   if (required && required !== role) return home;

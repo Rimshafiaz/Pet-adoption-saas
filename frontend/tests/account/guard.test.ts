@@ -111,6 +111,9 @@ test("after signing in, shelters land on their dashboard unless the destination 
   assert.equal(destinationAfterSignIn(ready("shelter"), "/shelter/applications?status=pending"), "/shelter/applications?status=pending");
   assert.equal(destinationAfterSignIn(ready("shelter"), "/shelterx"), "/shelter");
   assert.equal(destinationAfterSignIn(ready("adopter"), "/me"), "/me");
+  assert.equal(destinationAfterSignIn(ready("adopter"), "/"), "/pets");
+  assert.equal(destinationAfterSignIn(ready("shelter"), "/"), "/shelter");
+  assert.equal(destinationAfterSignIn(ready("adopter"), "/pets/abc/apply"), "/pets/abc/apply");
   assert.equal(destinationAfterSignIn(ready("adopter"), "/pets/abc"), "/pets/abc");
 });
 
